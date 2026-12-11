@@ -38,10 +38,13 @@ def test_validation_does_not_echo_input() -> None:
         response = client.post("/test-validation", json={"password": "never-echo-this"})
         assert response.status_code == 422
         assert "never-echo-this" not in response.text
-        assert response.json() == {"error": {
-            "code": "VALIDATION_ERROR", "message": "Some fields are invalid.",
-            "fields": [{"field": "password", "code": "invalid", "message": "Invalid value."}],
-        }}
+        assert response.json() == {
+            "error": {
+                "code": "VALIDATION_ERROR",
+                "message": "Some fields are invalid.",
+                "fields": [{"field": "password", "code": "invalid", "message": "Invalid value."}],
+            }
+        }
 
 
 def test_unexpected_error_is_sanitized() -> None:
@@ -54,6 +57,10 @@ def test_unexpected_error_is_sanitized() -> None:
     with TestClient(app, raise_server_exceptions=False) as client:
         response = client.get("/test-failure")
         assert response.status_code == 500
-        assert response.json() == {"error": {
-            "code": "INTERNAL_ERROR", "message": "An unexpected error occurred.", "fields": [],
-        }}
+        assert response.json() == {
+            "error": {
+                "code": "INTERNAL_ERROR",
+                "message": "An unexpected error occurred.",
+                "fields": [],
+            }
+        }
