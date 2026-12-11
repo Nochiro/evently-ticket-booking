@@ -1,0 +1,103 @@
+name: evently
+
+x-backend: &backend
+  image: evently-api:dev
+  build: ./backend
+  init: true
+
+x-test-environment: &test-environment
+  EVENTLY_ENVIRONMENT: test
+  EVENTLY_DATABASE_URL: postgresql+psycopg://evently_test:${TEST_DB_PASSWORD:?Set TEST_DB_PASSWORD in .env}@test-db:5432/evently_test
+
+services:
+  db:
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    environment:
+      POSTGRES_USER: evently_dev
+      POSTGRES_PASSWORD: ${DEV_DB_PASSWORD:?Set DEV_DB_PASSWORD in .env}
+      POSTGRES_DB: evently_dev
+    volumes:
+      - dev-data:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U evently_dev -d evently_dev']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [development]
+
+  migrate:
+    <<: *backend
+    environment:
+      EVENTLY_DATABASE_URL: postgresql+psycopg://evently_dev:${DEV_DB_PASSWORD:?Set DEV_DB_PASSWORD in .env}@db:5432/evently_dev
+    command: [alembic, upgrade, head]
+    depends_on:
+      db: {condition: service_healthy}
+    networks: [development]
+
+  backend:
+    <<: *backend
+    environment:
+      EVENTLY_DATABASE_URL: postgresql+psycopg://evently_dev:${DEV_DB_PASSWORD:?Set DEV_DB_PASSWORD in .env}@db:5432/evently_dev
+      EVENTLY_CORS_ORIGINS: '["http://localhost:5173"]'
+    ports: ["127.0.0.1:8000:8000"]
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:8000/health/ready", timeout=2)']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [development]
+
+  frontend:
+    image: evently-web:dev
+    build: ./frontend
+    init: true
+    ports: ["127.0.0.1:5173:5173"]
+    depends_on:
+      backend: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, node, -e, 'fetch("http://localhost:5173").then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))']
+      interval: 5s
+      timeout: 3s
+      retries: 12
+    networks: [development]
+
+  test-db:
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    profiles: [test]
+    environment:
+      POSTGRES_USER: evently_test
+      POSTGRES_PASSWORD: ${TEST_DB_PASSWORD:?Set TEST_DB_PASSWORD in .env}
+      POSTGRES_DB: evently_test
+    tmpfs: [/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U evently_test -d evently_test']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+    networks: [testing]
+
+  backend-test:
+    <<: *backend
+    profiles: [test]
+    environment: *test-environment
+    command: [pytest]
+    depends_on:
+      test-db: {condition: service_healthy}
+    networks: [testing]
+
+  frontend-test:
+    image: evently-web:dev
+    build: ./frontend
+    profiles: [test]
+    init: true
+    command: [npm, test]
+    networks: [testing]
+
+volumes:
+  dev-data:
+
+networks:
+  development:
+  testing:
