@@ -1,0 +1,60 @@
+# Proposed dependency baseline
+
+Research date: 11 December 2026. Package versions below were read from publisher metadata at PyPI/npm; no packages were installed and this is **not a resolved or tested lockfile**. Use this as a compatible candidate set for Phase 1. Recheck yanked releases, security advisories, Python wheels, engine ranges and transitive peers during lock generation. Do not accept dependency warnings with force/legacy-peer-deps.
+
+## Runtime
+
+| Component | Candidate | Evidence / rationale |
+|---|---|---|
+| Python | 3.14.11 | [Official releases](https://www.python.org/downloads/) list this bugfix release; choose supported 3.14 over newly introduced 3.15 to reduce wheel risk. Host Python not found |
+| Node.js | 24.24.0 LTS | [Official release index](https://nodejs.org/dist/index.json), 7 Dec 2026, npm 11.21.3. Use isolated/container runtime; do not modify host Node 22.17.1 automatically |
+| PostgreSQL | 17.12 | [Version policy](https://www.postgresql.org/support/versioning/) lists supported 17 line through Nov 2029; sufficient transactions/locking. Pin available image digest in Phase 1 |
+| Docker / Compose | Installed 29.8.1 / 5.5.1 | Final review reaches Linux Engine 29.8.1/Desktop 4.93.0; disk space is limited. Modern `docker compose` command, Compose Specification (no obsolete version key) |
+| uv | 0.13.14 | [PyPI](https://pypi.org/project/uv/0.13.14/); proposed isolated resolver/lock tool, not yet installed |
+
+## Python candidates
+
+Each linked publisher record was queried for version and Python constraints. All listed direct runtime packages permit Python 3.14 according to their metadata; that is not proof that every platform wheel or behavior works.
+
+| Package | Pin candidate | Compatibility note |
+|---|---|---|
+| [fastapi](https://pypi.org/project/fastapi/0.167.0/) | 0.167.0 | Python >=3.11; requires Pydantic >=2.9 and Starlette >=1.6 |
+| [SQLAlchemy](https://pypi.org/project/SQLAlchemy/2.1.10/) | 2.1.10 | Python >=3.11; 2-style ORM/session APIs |
+| [alembic](https://pypi.org/project/alembic/1.20.1/) | 1.20.1 | SQLAlchemy >=2; Python >=3.10 |
+| [pydantic](https://pypi.org/project/pydantic/2.14.4/) | 2.14.4 | Pins matching pydantic-core; strict boundary schemas |
+| [pydantic-settings](https://pypi.org/project/pydantic-settings/2.16.4/) | 2.16.4 | Environment settings validation; Pydantic >=2.7 |
+| [psycopg](https://pypi.org/project/psycopg/3.3.10/) | 3.3.10 with binary extra | Sync PostgreSQL driver; confirm binary wheel, otherwise review build prerequisites |
+| [PyJWT](https://pypi.org/project/PyJWT/2.15.1/) | 2.15.1 | Fixed-algorithm token validation; no similarly named `jwt` package |
+| [argon2-cffi](https://pypi.org/project/argon2-cffi/25.1.0/) | 25.1.0 | Explicit Argon2id; benchmark memory/CPU |
+| [uvicorn](https://pypi.org/project/uvicorn/0.56.0/) | 0.56.0 | Python >=3.11; minimal install, add extras only if justified |
+| [email-validator](https://pypi.org/project/email-validator/2.4.0/) | 2.4.0 | Needed by Pydantic EmailStr; normalization remains our explicit policy |
+| [pytest](https://pypi.org/project/pytest/9.2.0/) / [pytest-cov](https://pypi.org/project/pytest-cov/7.1.0/) | 9.2.0 / 7.1.0 | Actual branch/line coverage later; verify plugin compatibility |
+| [httpx](https://pypi.org/project/httpx/0.28.1/) | 0.28.1 candidate | Current 0.29.0 exceeds Starlette 1.10.0 full-extra constraint `<0.29`; use 0.28 line and verify TestClient in Phase 1 |
+| [ruff](https://pypi.org/project/ruff/0.17.7/) | 0.17.7 | One formatter/linter, shared local/CI configuration |
+
+Starlette 1.10.0 metadata was also checked: Python >=3.11; full extra includes HTTPX >=0.27,<0.29 and httpx2 >=2. Avoid broad FastAPI `standard` extras merely for convenience; lock only necessary dependencies, validate the actual test-client transport, and record whether httpx2 is required. Do not independently force a transitive Starlette pin against FastAPI compatibility. Resolve versions, perform an import/TestClient smoke check, then test real DB wiring before calling this set verified.
+
+## Frontend candidates
+
+Metadata source for each package: npm registry `https://registry.npmjs.org/<package>/latest`; exact package records will be captured by package-lock in Phase 1. [Vite's guide](https://vite.dev/guide/) documents the runtime requirement; [Tailwind's Vite integration](https://tailwindcss.com/docs/installation/using-vite) is the current 4.x setup, not an older 3.x configuration recipe.
+
+| Package | Pin candidate | Fit / compatibility |
+|---|---|---|
+| react / react-dom | 19.3.1 / 19.3.1 | Keep matched; DOM peers require React ^19.3.1 |
+| typescript | **6.0.3** | Verified stable 6.0 release; current 7.0.2 exceeds typescript-eslint supported `<6.1.0` |
+| vite / @vitejs/plugin-react | 8.4.2 / 6.3.1 | Plugin peers include Vite ^8; Node >=22.12 supported |
+| tailwindcss / @tailwindcss/vite | 4.3.5 / 4.3.5 | Matched CSS/plugin release; Vite 8 permitted |
+| vitest | 5.1.2 | Vite 8 and Node 24 supported; matching coverage plugin only if added |
+| @testing-library/react | 16.3.3 | React 19 supported; requires DOM library 10.x |
+| @testing-library/dom | 10.4.2 | Explicit peer dependency |
+| @testing-library/user-event | 14.6.15 | DOM peer compatible |
+| @testing-library/jest-dom | 8.0.0 | Vitest >=5,<6 and DOM >=10,<11 |
+| jsdom | 31.2.0 | Node ^22.22.2 or ^24.15.0; **installed Node 22.17.1 fails this requirement** |
+| eslint / typescript-eslint | 10.16.0 / 8.75.0 | ESLint 10 permitted; TS must stay below 6.1 |
+| react-router | 8.5.4 | Node >=22.22.0, React >=19.2.7; use proposed Node 24 runtime |
+
+Choose matching @types/react/@types/react-dom 19.x, @types/node 24.x, compatible ESLint React hooks/refresh plugins and any browser runner during Phase 1/5 resolution; exact versions have not been researched yet. Vite React plugin lists compiler-related peers; inspect optional-peer metadata before enabling any React compiler. Compiler adoption is not a Phase 0 decision. No browser automation dependency has been installed.
+
+## Acceptance before adoption
+
+Lock the chosen complete set in an isolated environment. Require successful clean install, `pip check` or equivalent resolver validation, npm peer validation, minimal FastAPI/HTTPX interaction, SQLAlchemy/Psycopg connection to PostgreSQL, TypeScript compile, Vitest DOM render and Vite production build. Review advisories and lockfile licenses. If any check fails, document the version change and reason rather than claiming compatibility from version strings alone. Docker image tags/digests and GitHub Actions commit SHAs remain deliberately unresolved until this gate.

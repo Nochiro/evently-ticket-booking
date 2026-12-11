@@ -1,0 +1,111 @@
+# Requirements and planned acceptance evidence
+
+All implementation/test statuses are **planned / not run** in Phase 0. R IDs retain the baseline's meaning. Final Phase 0 review independently checked the complete supplied assessment (4 pages) and FAQ (2 pages); R01–R14 are supported, and R15 is optional. Specific technologies beyond the allowed backend choices/required React and Tailwind, numerical limits and A01–A18 policies are our engineering contract. T cases are inferred acceptance/adversarial scenarios, not leaked or official hidden tests. Test names are planning labels, not existing files. Source mapping is in [Phase 0 report](phase-0-report.md).
+
+## Requirement mapping
+
+| ID | Requirement | Planned module / route or artifact | Acceptance cases / phase |
+|---|---|---|---|
+| R01 | Approved REST backend, persistent DB | FastAPI/PostgreSQL; architecture, ADR-001/006 | T40–T45; phases 1,7 |
+| R02 | Register/login/token | Auth APIs, auth UI, ADR-004 | T01–T09, T50; phase 2/5 |
+| R03 | Protected upcoming list/search | GET /api/events and /search | T10–T14, T51; phase 3/5 |
+| R04 | Admin create/update/delete/add seats | Four admin mutations; admin UI | T09, T15–T24, T55; phase 3/5 |
+| R05 | Required event fields, unique ID/code | Schema/API validation, event forms | T15–T20, T40; phase 1/3 |
+| R06 | Positive whole tickets, no overbooking/past | POST /api/events/{id}/book; ADR-002 | T25–T31, T35–T39; phase 4 |
+| R07 | Persistent booking and historical total/status | Booking schema and GET /api/bookings/me | T28–T30, T33, T40–T45; phase 4 |
+| R08 | Owner cancellation before start, restore once | POST /api/bookings/{id}/cancel | T32–T39; phase 4 |
+| R09 | React/Tailwind SPA and complete workflows, including Book on each event | DESIGN.md, all customer/admin pages | T50–T58; phase 5/6 |
+| R10 | Disable unavailable/start booking and ineligible cancellation | UI + server checks | T27, T32–T33, T51–T54; phase 4/5 |
+| R11 | Genuine TDD, coverage, clean SOLID code | AGENTS.md, test strategy, actual commits/report | T60–T61; every feature phase |
+| R12 | Fresh original repository, descriptive commits | New main repository, originality rules | T62; Phase 0/submission |
+| R13 | AI attribution, My AI Usage, original histories | prompts/, README and commit audit | T63; every phase; exports pending |
+| R14 | Setup, screenshots, report, public repo or bundle | README, final evidence and submission | T64–T65; phases 7/8 |
+| R15 | Optional live deployment | P1 only, absent now | T70; after all P0 gates |
+
+## Authentication and authorization
+
+| Test | Behavior and assertions | Level |
+|---|---|---|
+| T01 | Register valid customer; normalized email/name; response no raw password/hash; DB contains verifiable Argon2id, not plaintext | API/DB |
+| T02 | Same normalized email including case/whitespace conflicts; concurrent registration on independent connections yields one row and one 409 | API/DB/race |
+| T03 | Missing/extra/malformed/null/oversized fields, invalid email, blank name, password min/max; role injection rejected, never creates admin | API |
+| T04 | Correct login; wrong password and unknown email share generic 401; wrong short password still 401 | API |
+| T05 | Missing bearer, malformed/tampered/expired token, wrong algorithm/signature/issuer/audience, missing claims, invalid/nonexistent/deleted subject reject | API/security |
+| T06 | Auth user/role read from DB; stale JWT role claim cannot elevate; next request reflects role downgrade | API/DB |
+| T07 | Every event/booking route, including detail and search, rejects unauthenticated access; no protected data leak | Parameterized API |
+| T08 | /bookings/me returns only current user's records; user selectors rejected; event/booking responses expose no other user email or hash | API/DB |
+| T09 | Customer denied all four admin operations; admin succeeds when valid; admin seed repeatable and no hardcoded/logged secret | API/DB/CLI |
+
+## Event administration and discovery
+
+| Test | Behavior and assertions | Level |
+|---|---|---|
+| T10 | Upcoming strictly future only; sold-out included; empty array; datetime then UUID ordering stable | API/clock/DB |
+| T11 | Each name/venue/category/date/price filter alone and combined AND; category exact vs substring; case behavior documented | API/DB |
+| T12 | Date-only IST day bounds (upper exclusive), inclusive datetime/price edges, free price, timezone-equivalent instants; reversed ranges, invalid formats, repeated/unknown/empty params rejected | API |
+| T13 | Literal `%`, `_`, backslash and quote characters cannot become wildcards/SQL; empty result; /search never parsed as UUID | API/DB |
+| T14 | Admin scope=all includes past; customer denied; default upcoming; detail historical ID works; missing ID 404/malformed 422 | API |
+| T15 | All required event fields persist; server UUID unique; normalized code; description optional/null | API/DB |
+| T16 | Duplicate code create/update and concurrent create yield 409/one winner; unchanged own code allowed; other fields unchanged on conflict | API/DB/race |
+| T17 | Missing/blank/oversized/string-type fields, naive/invalid/past timestamps, numeric/string prices accepted exactly; invalid syntax/negative/too precise/too large/nonfinite/bool rejected | API |
+| T18 | Initial seats 0 and max-bound accepted, negative/fractional/bool/string/null/huge rejected; capacity equals availability | API/DB |
+| T19 | PUT preserves omitted editable fields; rejects empty body/null for required fields; disallows capacity/available/id; even below-booked capacity injection rejected with no change | API/DB |
+| T20 | Schedule change with confirmed bookings 409; metadata/price edit allowed; cancelled-only time edit allowed if future; unchanged time allowed | API/DB |
+| T21 | Delete no-history event 204; any confirmed/cancelled history blocks 409; no orphan; missing/malformed ID correct | API/DB |
+| T22 | Add seats positive integer increments both quantities, including sold-out; zero/negative/fraction/bool/string/null/missing rejected | API/DB |
+| T23 | Add seats capacity overflow 409; all failed changes leave full prior state intact | API/DB |
+| T24 | Concurrent admin update/add/delete vs booking has a serializable outcome under event lock; price/time/capacity policies remain true | Race |
+
+## Booking, cancellation and contention
+
+| Test | Behavior and assertions | Level |
+|---|---|---|
+| T25 | 1/multiple/exact remaining tickets succeed; server owner, confirmed status and timestamp persisted; total exact | API/DB |
+| T26 | Tickets 0/negative/fraction/2.0/bool/string/missing/null/huge; extra user/price/total fields rejected; no writes | API |
+| T27 | Exceeds availability/sold-out 409; missing event 404; just before start succeeds, exactly at/after fails; recheck after lock wait | API/DB/clock |
+| T28 | Price update after booking cannot change unit/total snapshot; decimals such as 0.10 *3 yield 0.30; max arithmetic fits schema | Unit/API/DB |
+| T29 | Booking record persists across sessions/restart with IDs, tickets, timestamp/status; My Bookings order deterministic | DB/API |
+| T30 | Intentional repeated bookings create separate records; client cannot choose ownership or totals | API/DB |
+| T31 | Failure after inventory decrement/before insert/at commit rolls back inventory and booking; no false success | Fault-injected DB/API |
+| T32 | Owner cancellation just before start restores exact tickets once; record remains cancelled with timestamp and unchanged monetary history | API/DB/clock |
+| T33 | Missing/non-owner/other admin 404; already cancelled 409; at/after start 409; no inventory/status changes on failure | API/DB |
+| T34 | Failure after cancellation status write/before restoration or commit rolls back both; no partial cancellation | Fault-injected DB/API |
+| T35 | Two independent clients last seat: one success/one 409; final inventory 0 and one confirmed ticket | Real PG race |
+| T36 | 100 valid one-ticket requests/10 seats: 10 successes/90 business conflicts only if no infrastructure failures; totals/invariant checked | Real PG contention |
+| T37 | Two simultaneous cancellations: one 200/one 409, single restoration; booking+cancel+add seats conserve inventory | Real PG race |
+| T38 | Booking vs price/time/delete updates and lock wait over start; fresh locked values decide; no orphan or incorrect snapshot | Real PG race/clock |
+| T39 | Two separately started API instances share DB; mixed operations maintain inventory; lock timeout rolls back; uncertain commit never auto-replayed | Multi-instance/DB |
+
+## Persistence, UI and delivery
+
+| Test | Behavior and assertions | Level |
+|---|---|---|
+| T40 | Direct SQL violates unique/FK/check constraints: negative/excess inventory, invalid role/status, nonpositive tickets, incorrect total/timestamp consistency; transaction rejected | Real PG |
+| T41 | After every race, new connection checks available=capacity-SUM(confirmed), bounds, no orphans and stored totals | Real PG |
+| T42 | Alembic upgrades empty DB to head; tables/indexes/constraints present; second upgrade no-op; reviewed downgrade/re-upgrade only on disposable DB | Migration |
+| T43 | Stop/start services with named development volume retains users/events/bookings; test database isolated from dev | Compose |
+| T44 | Per-test committed fixtures isolated; separate race connections use visible seed rows; cleanup never targets non-test DB | Harness |
+| T45 | Readiness fails safely when DB/schema unavailable; recovery succeeds; no topology/secrets in output; rollback/session cleanup | Integration |
+| T50 | Register/login errors, password toggle, auth navigation, memory-session expiry/401 clearing, safe return path | Vitest/RTL/browser |
+| T51 | Loading/empty/error/retry, each filter and clear, reversed ranges, latest request wins, sold-out still visible; Book on each event opens quantity flow, disabled when sold out/started including while list remains open | Vitest/RTL/API |
+| T52 | Detail quantity input, exact preview, sold-out/started disable, pending duplicate-click prevention; keyboard booking | Vitest/RTL/browser |
+| T53 | Conflict refresh, success receipt from API, uncertain outcome points to My Bookings; no optimistic success or automatic retry | Vitest/RTL |
+| T54 | Own bookings/status/history, cancel eligibility/dialog/focus, concurrent eligibility loss, cancellation success | Vitest/RTL/browser |
+| T55 | Admin create/edit/delete/add seats incl. past events, backend role denial, history/schedule conflicts and field errors | Vitest/RTL/browser |
+| T56 | 360/390/768/1024/1440px, 320px reflow/zoom, long text, no overflow, 44px targets, sticky controls do not hide focus | Browser/manual |
+| T57 | Keyboard, landmarks/headings, labels, focus return/Escape, live status, text/nontext contrast and reduced motion | Browser/accessibility |
+| T58 | Full real API smoke: register/login -> discover/filter/detail -> book -> My Bookings -> cancel; admin create/edit/add/delete unbooked event and reject booked deletion | Browser |
+| T60 | Inspect genuine requirement-linked RED/GREEN/refactor commits and actual command evidence; final branch green | Process audit |
+| T61 | Ruff, ESLint, strict TS, meaningful coverage review, Vitest/Pytest, production build and no disabled failing checks | CI |
+| T62 | Fresh repo history, no copied application/previous projects, descriptive commits, original asset provenance | Review |
+| T63 | Every relevant AI session exported/original or complete-copy fallback; inventory/hash/redaction audit; truthful coauthors and My AI Usage | Evidence audit |
+| T64 | Clean checkout exact setup/test commands, screenshots of actual app, actual results/limitations, no secrets | Reproduction/review |
+| T65 | Owner-chosen public repository access or verified Git bundle/clone; final submission before deadline | Owner delivery |
+| T70 | P1 deployment HTTPS/real URL, smoke tests and CI/CD only if delivered | Deferred P1 |
+| T71 | P1 idempotency same-key replay, key/payload conflict, per-user scope and concurrent single booking; failure/expiry policies | Deferred P1 |
+
+P1 rate limits/observability/load results and all P2 technologies are outside Phase 0 implementation. No acceptance row is marked passed merely because a document exists. Owner resolves A01–A18 and missing AI evidence before implementation/submission gates as applicable. Original source reading is now complete; submission access/link verification is still outstanding.
+
+## Phase 1 foundation acceptance (defined before implementation)
+
+R01/R11/R14: T42 migration on empty PostgreSQL and repeat upgrade; T43 separate dev/test services/storage; T44 guarded test target and independent committed connections; T45 live/ready with DB/schema failure and recovery, session cleanup and safe errors. R09/R11: T56/T57 minimal semantic Evently shell, skip navigation, responsive/reduced-motion tokens (full visual gate stays Phase 5). T61 locked installs, lint/types/tests/build. Foundation tests are subsets, not completion of future domain cases. Typed settings must reject non-PostgreSQL URLs and unsafe production origins. HTTP errors must not echo input, SQL or secrets.

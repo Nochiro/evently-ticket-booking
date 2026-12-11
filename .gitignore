@@ -1,0 +1,52 @@
+# Local credentials and settings
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+.aws/
+.codex/
+.agents/
+.docker/
+
+# Python and JavaScript generated files
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+.coverage.*
+htmlcov/
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.vite/
+
+# Local runtime data; never commit a real database
+*.log
+*.db
+*.sqlite*
+postgres-data/
+*.dump
+*.bundle
+
+# OS/editor files
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+
+# Locally retained assessment sources; publication is not authorized
+/docs/reference/
+assessment.pdf
+DOC-20261210-WA0052(1).pdf
+Incubyte pre-placement talk FAQ.pdf
+
+# Unreviewed original AI archives remain private, not submission-ready.
+/prompts/private-originals/
+
+# Intentionally DO NOT ignore prompts/, lockfiles or test reports.
+!prompts/**/*.log
