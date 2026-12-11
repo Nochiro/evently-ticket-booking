@@ -1,7 +1,10 @@
 from typing import Literal
+from urllib.parse import urlsplit
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from sqlalchemy.engine import make_url
+from sqlalchemy.exc import ArgumentError
 
 
 class Settings(BaseSettings):
@@ -10,3 +13,34 @@ class Settings(BaseSettings):
     environment: Literal["development", "test", "production"] = "development"
     database_url: SecretStr
     cors_origins: list[str] = ["http://localhost:5173"]
+
+    @model_validator(mode="after")
+    def validate_targets(self) -> Settings:
+        try:
+            url = make_url(self.database_url.get_secret_value())
+        except ArgumentError:
+            raise ValueError("A valid PostgreSQL URL is required") from None
+        if url.drivername != "postgresql+psycopg" or not url.host or not url.database:
+            raise ValueError("An explicit PostgreSQL/Psycopg host and database are required")
+        if self.environment == "test" and (
+            url.host != "test-db"
+            or url.database != "evently_test"
+            or url.username != "evently_test"
+        ):
+            raise ValueError("Test mode requires the isolated evently_test target on test-db")
+        for origin in self.cors_origins:
+            parsed = urlsplit(origin)
+            if (
+                parsed.scheme not in {"https", "http"}
+                or not parsed.hostname
+                or "*" in origin
+                or parsed.username is not None
+                or parsed.password is not None
+                or parsed.path
+                or parsed.query
+                or parsed.fragment
+            ):
+                raise ValueError("CORS entries must be exact HTTP(S) origins")
+            if self.environment == "production" and parsed.scheme != "https":
+                raise ValueError("Production CORS origins require HTTPS")
+        return self

@@ -17,8 +17,13 @@ def test_postgres_configuration_hides_credentials() -> None:
 
 @pytest.mark.parametrize(
     "url",
-    ["sqlite:///local.db", "postgresql://user:pass@db/app", "not-a-url",
-     "postgresql+psycopg://user:pass@/app", "postgresql+psycopg://user:pass@db/"],
+    [
+        "sqlite:///local.db",
+        "postgresql://user:pass@db/app",
+        "not-a-url",
+        "postgresql+psycopg://user:pass@/app",
+        "postgresql+psycopg://user:pass@db/",
+    ],
 )
 def test_only_explicit_psycopg_postgres_targets_are_accepted(url: str) -> None:
     with pytest.raises(ValidationError):
@@ -27,9 +32,12 @@ def test_only_explicit_psycopg_postgres_targets_are_accepted(url: str) -> None:
 
 @pytest.mark.parametrize(
     "url",
-    [DEV_URL, TEST_URL.replace("test-db", "db"),
-     TEST_URL.replace("evently_test:private", "evently_dev:private"),
-     TEST_URL.replace("/evently_test", "/evently_dev")],
+    [
+        DEV_URL,
+        TEST_URL.replace("test-db", "db"),
+        TEST_URL.replace("evently_test:private", "evently_dev:private"),
+        TEST_URL.replace("/evently_test", "/evently_dev"),
+    ],
 )
 def test_test_mode_refuses_development_or_unrecognized_target(url: str) -> None:
     with pytest.raises(ValidationError):
@@ -42,8 +50,15 @@ def test_explicit_test_target_is_accepted() -> None:
 
 
 @pytest.mark.parametrize(
-    "origin", ["*", "https://*.example.com", "https://user:pass@example.com",
-               "https://example.com/path", "https://example.com?query=yes", "null"],
+    "origin",
+    [
+        "*",
+        "https://*.example.com",
+        "https://user:pass@example.com",
+        "https://example.com/path",
+        "https://example.com?query=yes",
+        "null",
+    ],
 )
 def test_cors_requires_exact_origins(origin: str) -> None:
     with pytest.raises(ValidationError):
@@ -52,11 +67,13 @@ def test_cors_requires_exact_origins(origin: str) -> None:
 
 def test_production_requires_https_origins() -> None:
     with pytest.raises(ValidationError):
-        Settings(environment="production", database_url=DEV_URL,
-                 cors_origins=["http://localhost:5173"])
+        Settings(
+            environment="production", database_url=DEV_URL, cors_origins=["http://localhost:5173"]
+        )
 
 
 def test_production_accepts_explicit_https_origin() -> None:
-    settings = Settings(environment="production", database_url=DEV_URL,
-                        cors_origins=["https://events.example.com"])
+    settings = Settings(
+        environment="production", database_url=DEV_URL, cors_origins=["https://events.example.com"]
+    )
     assert settings.cors_origins == ["https://events.example.com"]
