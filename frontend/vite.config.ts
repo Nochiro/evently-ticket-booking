@@ -13,6 +13,8 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    // Bound jsdom CPU/memory use on Docker Desktop and CI without relaxing timeouts.
+    maxWorkers: 2,
     setupFiles: ['./src/test-setup.ts'],
     restoreMocks: true,
   },

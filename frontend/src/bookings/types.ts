@@ -23,9 +23,9 @@ export function decodeBookings(value: unknown): Booking[] {
   if (!Array.isArray(value)) throw new Error('Invalid history')
   return value.map(decodeBooking)
 }
-export function quantity(value: string): number | null {
+export function quantity(value: string, minimum = 1): number | null {
   const parsed = Number(value)
-  return /^\d+$/.test(value) && Number.isInteger(parsed) && parsed > 0 && parsed <= 2147483647 ? parsed : null
+  return /^\d+$/.test(value) && Number.isInteger(parsed) && parsed >= minimum && parsed <= 2147483647 ? parsed : null
 }
 export function ticketTotal(price: string, tickets: number): string {
   const amount = cents(price) * BigInt(tickets)

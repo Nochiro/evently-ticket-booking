@@ -13,6 +13,10 @@ const messages: Record<string, string> = {
   INSUFFICIENT_SEATS: 'Availability changed. Check the latest seats before trying again.',
   EVENT_STARTED: 'This event has started. Booking and cancellation are no longer available.',
   ALREADY_CANCELLED: 'This booking has already been cancelled. Your latest history is shown below.',
+  EVENT_CODE_EXISTS: 'An event with this code already exists. Choose another code.',
+  EVENT_HAS_BOOKINGS: 'This event has booking history and cannot be deleted.',
+  SCHEDULE_LOCKED: 'Confirmed bookings lock the schedule. Other changes were not saved.',
+  CAPACITY_LIMIT: 'The resulting capacity exceeds the supported limit.',
 }
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly fields: FieldError[] = [], readonly uncertain = false) { super(message) }
