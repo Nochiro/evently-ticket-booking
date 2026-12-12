@@ -1,23 +1,35 @@
-export default function App() {
-  return (
-    <div className="site-shell">
-      <a className="skip-link" href="#main-content">Skip to content</a>
-      <header className="site-header flex items-center justify-between">
-        <a className="wordmark" href="/" aria-label="Evently home">evently<span aria-hidden="true">.</span></a>
-        <p className="edition-label">Time well spent</p>
-      </header>
-      <main id="main-content" tabIndex={-1}>
-        <p className="eyebrow">A little anticipation</p>
-        <h1>Find your next<br className="desktop-break" /> evening out.</h1>
-        <section className="programme-note" aria-labelledby="programme-title">
-          <h2 id="programme-title">The programme is taking shape.</h2>
-          <p>Event discovery and booking are being prepared.</p>
-        </section>
-      </main>
-      <footer className="site-footer">
-        <p>Good plans start here.</p>
-        <p>Evently</p>
-      </footer>
-    </div>
-  )
+import { useEffect, useRef } from 'react'
+import { AuthProvider } from './auth/AuthProvider'
+import { AuthPage } from './auth/AuthPage'
+import { useAuth } from './auth/context'
+import { Header } from './components/Header'
+import { Link } from './components/Link'
+import { navigate, useLocation } from './navigation'
+
+function Product() {
+  const location = useLocation()
+  const path = location.split('?')[0]!.split('#')[0]!
+  const { session } = useAuth()
+  const publicPath = path === '/login' || path === '/register'
+  const previous = useRef(path)
+  useEffect(() => {
+    if (!session && !publicPath) navigate(`/login?next=${encodeURIComponent(location === '/' ? '/events' : location)}`, true)
+    if (session && (publicPath || path === '/')) navigate('/events', true)
+    if (previous.current !== path) {
+      document.getElementById('main-content')?.focus()
+      window.scrollTo({ top: 0, behavior: 'instant' })
+      previous.current = path
+    }
+  }, [session, publicPath, path, location])
+  return <div className="site-shell">
+    <a className="skip-link" href="#main-content">Skip to content</a>
+    <Header path={path} />
+    <main id="main-content" tabIndex={-1}>
+      {!session ? <AuthPage key={path === '/register' ? 'register' : 'login'} register={path === '/register'} next={new URLSearchParams(window.location.search).get('next')} /> : path.startsWith('/admin') && session.user.role !== 'admin' ?
+        <section className="empty-state"><p className="eyebrow">403 / No access</p><h1>This area is for administrators.</h1><p>Your account can discover events and manage its own bookings.</p><Link className="button" href="/events">Explore events</Link></section> :
+        <section><p className="eyebrow">Good plans start here</p><h1>The programme</h1></section>}
+    </main>
+    <footer className="site-footer"><p>Good plans start here.</p><p>Evently · Time well spent</p></footer>
+  </div>
 }
+export default function App() { return <AuthProvider><Product /></AuthProvider> }

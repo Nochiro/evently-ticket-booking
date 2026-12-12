@@ -11,7 +11,7 @@ async function signIn() {
   const user = userEvent.setup()
   await user.type(screen.getByLabelText('Email address'), USER.email)
   await user.type(screen.getByLabelText('Password', { exact: true }), 'test-only-passphrase')
-  await user.click(screen.getByRole('button', { name: 'Sign in', exact: true }))
+  await user.click(screen.getByRole('button', { name: 'Sign in' }))
   return user
 }
 
@@ -20,7 +20,7 @@ describe('authentication', () => {
     route('/events/private-bookmark')
     render(<App />)
     expect(await screen.findByLabelText('Email address')).toBeVisible()
-    expect(screen.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible()
     expect(fetch).not.toHaveBeenCalled()
     expect(window.location.search).toContain('next=')
   })

@@ -12,7 +12,7 @@ describe('Evently foundation', () => {
     const main = screen.getByRole('main')
     expect(within(main).getByRole('heading', { level: 1, name: 'Find your next evening out.' }))
       .toBeVisible()
-    expect(within(main).getByText('Event discovery and booking are being prepared.'))
+    expect(within(main).getByText('A considered guide to time well spent.'))
       .toBeVisible()
     expect(screen.getByRole('contentinfo')).toBeVisible()
   })
