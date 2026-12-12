@@ -9,9 +9,15 @@ from sqlalchemy import Engine, text
 
 @pytest.mark.parametrize("field", ["name", "venue", "category", "description"])
 @pytest.mark.parametrize("invalid", ["bad\x00text", "bad\ud800text"])
-def test_unrepresentable_text_is_rejected_before_database_write(event_client, database: Engine, field, invalid):
+def test_unrepresentable_text_is_rejected_before_database_write(
+    event_client, database: Engine, field, invalid
+):
     client, admin, _ = event_client
-    response = client.post("/api/events", content=json.dumps({**EVENT, field: invalid}), headers={**admin, "Content-Type": "application/json"})
+    response = client.post(
+        "/api/events",
+        content=json.dumps({**EVENT, field: invalid}),
+        headers={**admin, "Content-Type": "application/json"},
+    )
     assert response.status_code == 422
     assert response.json()["error"]["code"] == "VALIDATION_ERROR"
     with database.connect() as connection:
@@ -22,7 +28,10 @@ def test_invalid_text_update_does_not_change_event(event_client):
     client, admin, _ = event_client
     original = create_event(client, admin)
     path = "/api/events/" + original["id"]
-    assert client.put(path, json={"description": "invalid\x00description"}, headers=admin).status_code == 422
+    assert (
+        client.put(path, json={"description": "invalid\x00description"}, headers=admin).status_code
+        == 422
+    )
     assert client.get(path, headers=admin).json() == original
 
 

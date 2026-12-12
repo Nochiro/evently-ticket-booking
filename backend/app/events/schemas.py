@@ -50,6 +50,16 @@ def timestamp_text(value: object) -> str:
     return value
 
 
+def database_text(value: str) -> str:
+    if "\x00" in value:
+        raise ValueError("Text cannot contain NUL")
+    try:
+        value.encode("utf-8")
+    except UnicodeError:
+        raise ValueError("Use valid Unicode text") from None
+    return value
+
+
 Code = Annotated[str, BeforeValidator(event_code)]
 Price = Annotated[Decimal, BeforeValidator(money)]
 EventTime = Annotated[
@@ -58,15 +68,23 @@ EventTime = Annotated[
     AfterValidator(lambda value: value.astimezone(UTC)),
 ]
 Name = Annotated[
-    str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=160)
+    str,
+    StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=160),
+    AfterValidator(database_text),
 ]
 Venue = Annotated[
-    str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=200)
+    str,
+    StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=200),
+    AfterValidator(database_text),
 ]
 Category = Annotated[
-    str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=60)
+    str,
+    StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=60),
+    AfterValidator(database_text),
 ]
-Description = Annotated[str, StringConstraints(strict=True, max_length=5000)]
+Description = Annotated[
+    str, StringConstraints(strict=True, max_length=5000), AfterValidator(database_text)
+]
 
 
 class EventCreate(BaseModel):
