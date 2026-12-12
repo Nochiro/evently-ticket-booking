@@ -19,16 +19,31 @@ def event_client(client: TestClient, database: Engine):
     from app.users import User
 
     with database.begin() as connection:
-        connection.execute(insert(User), [
-            {"id": ADMIN_ID, "name": "Admin", "email": "admin@example.com",
-             "role": "admin", "password_hash": "unused-test-hash"},
-            {"id": CUSTOMER_ID, "name": "Customer", "email": "customer@example.com",
-             "role": "customer", "password_hash": "unused-test-hash"},
-        ])
+        connection.execute(
+            insert(User),
+            [
+                {
+                    "id": ADMIN_ID,
+                    "name": "Admin",
+                    "email": "admin@example.com",
+                    "role": "admin",
+                    "password_hash": "unused-test-hash",
+                },
+                {
+                    "id": CUSTOMER_ID,
+                    "name": "Customer",
+                    "email": "customer@example.com",
+                    "role": "customer",
+                    "password_hash": "unused-test-hash",
+                },
+            ],
+        )
     client.app.state.clock = lambda session: NOW
     settings = Settings()
-    return client, AuthHeaders(Authorization="Bearer " + issue_token(ADMIN_ID, settings)), AuthHeaders(
-        Authorization="Bearer " + issue_token(CUSTOMER_ID, settings)
+    return (
+        client,
+        AuthHeaders(Authorization="Bearer " + issue_token(ADMIN_ID, settings)),
+        AuthHeaders(Authorization="Bearer " + issue_token(CUSTOMER_ID, settings)),
     )
 
 

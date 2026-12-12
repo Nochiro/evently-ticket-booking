@@ -17,11 +17,11 @@ def test_empty_database_upgrade_repeat_and_reupgrade(database: Engine) -> None:
     assert inspect(database).get_table_names() == []
     command.upgrade(config, "head")
     command.upgrade(config, "head")
-    assert set(inspect(database).get_table_names()) == {"alembic_version", "users"}
+    assert set(inspect(database).get_table_names()) == {"alembic_version", "users", "events"}
     command.downgrade(config, "base")
     command.upgrade(config, "head")
     with database.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0002_users"
+        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0003_events"
 
 
 def test_session_rolls_back_failure_and_releases_connection(database: Engine) -> None:

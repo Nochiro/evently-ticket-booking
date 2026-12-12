@@ -12,10 +12,13 @@ class AuthHeaders(dict[str, str]):
 ADMIN_ID = UUID(int=1)
 CUSTOMER_ID = UUID(int=2)
 EVENT = {
-    "event_code": "  evening-1  ", "name": "  Evening Concert  ",
-    "venue": "  Paper Hall  ", "category": " Music ",
+    "event_code": "  evening-1  ",
+    "name": "  Evening Concert  ",
+    "venue": "  Paper Hall  ",
+    "category": " Music ",
     "event_datetime": "2030-01-02T18:00:00+05:30",
-    "ticket_price": "125.50", "available_seats": 10,
+    "ticket_price": "125.50",
+    "available_seats": 10,
 }
 
 

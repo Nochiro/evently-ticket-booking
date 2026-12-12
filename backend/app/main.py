@@ -6,9 +6,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.auth.routes import router as auth_router
+from app.clock import database_now
 from app.config import Settings
 from app.database import Database
 from app.errors import install_error_handlers
+from app.events.routes import router as events_router
 
 
 def create_app() -> FastAPI:
@@ -19,6 +21,7 @@ def create_app() -> FastAPI:
     async def lifespan(app: FastAPI) -> AsyncIterator[None]:
         app.state.database = database
         app.state.settings = settings
+        app.state.clock = database_now
         try:
             yield
         finally:
@@ -34,6 +37,7 @@ def create_app() -> FastAPI:
     )
     install_error_handlers(app)
     app.include_router(auth_router)
+    app.include_router(events_router)
 
     @app.get("/health/live")
     def live() -> dict[str, str]:

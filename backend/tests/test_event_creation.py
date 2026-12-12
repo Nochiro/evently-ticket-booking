@@ -15,12 +15,28 @@ from sqlalchemy.exc import IntegrityError
 def test_admin_creates_persistent_normalized_event(event_client, database: Engine):
     client, admin, _ = event_client
     body = create_event(client, admin)
-    assert set(body) == {"id", "event_code", "name", "venue", "category", "description",
-                         "event_datetime", "ticket_price", "currency", "total_capacity",
-                         "available_seats", "created_at", "updated_at"}
+    assert set(body) == {
+        "id",
+        "event_code",
+        "name",
+        "venue",
+        "category",
+        "description",
+        "event_datetime",
+        "ticket_price",
+        "currency",
+        "total_capacity",
+        "available_seats",
+        "created_at",
+        "updated_at",
+    }
     UUID(body["id"])
     assert body["event_code"] == "EVENING-1"
-    assert (body["name"], body["venue"], body["category"]) == ("Evening Concert", "Paper Hall", "Music")
+    assert (body["name"], body["venue"], body["category"]) == (
+        "Evening Concert",
+        "Paper Hall",
+        "Music",
+    )
     assert body["event_datetime"] == "2030-01-02T12:30:00Z"
     assert body["ticket_price"] == "125.50"
     assert body["currency"] == "INR"
@@ -37,27 +53,60 @@ def test_create_requires_auth_and_current_admin(event_client):
     client, admin, customer = event_client
     assert client.post("/api/events", json=EVENT).status_code == 401
     assert client.post("/api/events", json=EVENT, headers=customer).status_code == 403
-    assert client.post("/api/events", json={"unknown": "field"}, headers=customer).status_code == 403
+    assert (
+        client.post("/api/events", json={"unknown": "field"}, headers=customer).status_code == 403
+    )
 
 
-@pytest.mark.parametrize("change", [
-    {"event_code": " "}, {"event_code": "x" * 41}, {"event_code": "a\nb"},
-    {"event_code": "a\x00b"}, {"event_code": "a\u200bb"}, {"event_code": True},
-    {"event_code": "ß" * 21}, {"name": " "}, {"name": "x" * 161}, {"name": 12},
-    {"venue": " "}, {"venue": "x" * 201}, {"category": " "}, {"category": "x" * 61},
-    {"description": "x" * 5001}, {"description": 12},
-    {"event_datetime": "2030-01-02T12:30:00"}, {"event_datetime": 1893587400},
-    {"event_datetime": "not-a-date"}, {"event_datetime": "2030-01-01T00:00:00Z"},
-    {"event_datetime": "2029-12-31T23:59:59Z"},
-    {"ticket_price": True}, {"ticket_price": None}, {"ticket_price": "-1"},
-    {"ticket_price": -1}, {"ticket_price": "1.001"}, {"ticket_price": "1e2"},
-    {"ticket_price": "+1.00"}, {"ticket_price": " 1.00 "}, {"ticket_price": "NaN"},
-    {"ticket_price": "Infinity"}, {"ticket_price": "100000000.00"},
-    {"available_seats": -1}, {"available_seats": True}, {"available_seats": 2.0},
-    {"available_seats": 1.5}, {"available_seats": "2"}, {"available_seats": None},
-    {"available_seats": 2147483648}, {"total_capacity": 99}, {"id": "chosen"},
-    {"created_at": "chosen"}, {"updated_at": "chosen"}, {"owner_id": "chosen"},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"event_code": " "},
+        {"event_code": "x" * 41},
+        {"event_code": "a\nb"},
+        {"event_code": "a\x00b"},
+        {"event_code": "a\u200bb"},
+        {"event_code": True},
+        {"event_code": "ß" * 21},
+        {"name": " "},
+        {"name": "x" * 161},
+        {"name": 12},
+        {"venue": " "},
+        {"venue": "x" * 201},
+        {"category": " "},
+        {"category": "x" * 61},
+        {"description": "x" * 5001},
+        {"description": 12},
+        {"event_datetime": "2030-01-02T12:30:00"},
+        {"event_datetime": 1893587400},
+        {"event_datetime": "not-a-date"},
+        {"event_datetime": "2030-01-01T00:00:00Z"},
+        {"event_datetime": "2029-12-31T23:59:59Z"},
+        {"ticket_price": True},
+        {"ticket_price": None},
+        {"ticket_price": "-1"},
+        {"ticket_price": -1},
+        {"ticket_price": "1.001"},
+        {"ticket_price": "1e2"},
+        {"ticket_price": "+1.00"},
+        {"ticket_price": " 1.00 "},
+        {"ticket_price": "NaN"},
+        {"ticket_price": "Infinity"},
+        {"ticket_price": "100000000.00"},
+        {"available_seats": -1},
+        {"available_seats": True},
+        {"available_seats": 2.0},
+        {"available_seats": 1.5},
+        {"available_seats": "2"},
+        {"available_seats": None},
+        {"available_seats": 2147483648},
+        {"total_capacity": 99},
+        {"id": "chosen"},
+        {"created_at": "chosen"},
+        {"updated_at": "chosen"},
+        {"owner_id": "chosen"},
+    ],
+)
 def test_invalid_creation_does_not_write(event_client, database: Engine, change):
     client, admin, _ = event_client
     response = client.post("/api/events", json={**EVENT, **change}, headers=admin)
@@ -80,20 +129,26 @@ def test_printable_unicode_code_is_normalized_before_length_check(event_client, 
     assert create_event(client, admin, event_code=code)["event_code"] == code.upper()
 
 
-@pytest.mark.parametrize("price", ['0', '0.10', '1e2', '1.25e1', '99999999.99'])
+@pytest.mark.parametrize("price", ["0", "0.10", "1e2", "1.25e1", "99999999.99"])
 def test_numeric_tokens_are_exact_decimals(event_client, price):
     client, admin, _ = event_client
     body = json.dumps({**EVENT, "ticket_price": "PRICE"}).replace('"PRICE"', price)
-    response = client.post("/api/events", content=body, headers={**admin, "Content-Type": "application/json"})
+    response = client.post(
+        "/api/events", content=body, headers={**admin, "Content-Type": "application/json"}
+    )
     assert response.status_code == 201
     assert response.json()["ticket_price"] == format(Decimal(price), ".2f")
 
 
-@pytest.mark.parametrize("price", ["0.10000000000000000001", "99999999.990000001", "1e-3", "1e100", "NaN", "Infinity"])
+@pytest.mark.parametrize(
+    "price", ["0.10000000000000000001", "99999999.990000001", "1e-3", "1e100", "NaN", "Infinity"]
+)
 def test_numeric_precision_cannot_be_lost_to_float_parsing(event_client, price):
     client, admin, _ = event_client
     body = json.dumps({**EVENT, "ticket_price": "PRICE"}).replace('"PRICE"', price)
-    response = client.post("/api/events", content=body, headers={**admin, "Content-Type": "application/json"})
+    response = client.post(
+        "/api/events", content=body, headers={**admin, "Content-Type": "application/json"}
+    )
     assert response.status_code == 422
 
 
@@ -128,8 +183,13 @@ def test_concurrent_duplicate_creations_have_one_committed_winner(event_client, 
     event.listen(engine, "before_cursor_execute", synchronize)
     try:
         with ThreadPoolExecutor(max_workers=2) as pool:
-            responses = [pool.submit(client.post, "/api/events", json=EVENT, headers=admin) for _ in range(2)]
-            assert sorted(future.result(timeout=20).status_code for future in responses) == [201, 409]
+            responses = [
+                pool.submit(client.post, "/api/events", json=EVENT, headers=admin) for _ in range(2)
+            ]
+            assert sorted(future.result(timeout=20).status_code for future in responses) == [
+                201,
+                409,
+            ]
     finally:
         event.remove(engine, "before_cursor_execute", synchronize)
     assert len(set(pids)) == 2
@@ -137,12 +197,23 @@ def test_concurrent_duplicate_creations_have_one_committed_winner(event_client, 
         assert connection.scalar(text("SELECT count(*) FROM events")) == 1
 
 
-@pytest.mark.parametrize("assignment", [
-    "total_capacity = -1", "available_seats = -1", "available_seats = total_capacity + 1",
-    "ticket_price = -0.01", "ticket_price = 'NaN'", "event_code = 'lower'",
-    "event_code = ' PADDED '", "event_code = ''", "name = ''",
-])
-def test_database_constraints_reject_invalid_event_state(event_client, database: Engine, assignment):
+@pytest.mark.parametrize(
+    "assignment",
+    [
+        "total_capacity = -1",
+        "available_seats = -1",
+        "available_seats = total_capacity + 1",
+        "ticket_price = -0.01",
+        "ticket_price = 'NaN'",
+        "event_code = 'lower'",
+        "event_code = ' PADDED '",
+        "event_code = ''",
+        "name = ''",
+    ],
+)
+def test_database_constraints_reject_invalid_event_state(
+    event_client, database: Engine, assignment
+):
     client, admin, _ = event_client
     create_event(client, admin)
     with pytest.raises(IntegrityError), database.begin() as connection:
@@ -153,4 +224,10 @@ def test_database_unique_code_constraint(event_client, database: Engine):
     client, admin, _ = event_client
     create_event(client, admin)
     with pytest.raises(IntegrityError), database.begin() as connection:
-        connection.execute(text("INSERT INTO events SELECT gen_random_uuid(), event_code, name, venue, category, description, event_datetime, ticket_price, total_capacity, available_seats, created_at, updated_at FROM events"))
+        connection.execute(
+            text(
+                "INSERT INTO events SELECT gen_random_uuid(), event_code, name, venue, "
+                "category, description, event_datetime, ticket_price, total_capacity, "
+                "available_seats, created_at, updated_at FROM events"
+            )
+        )

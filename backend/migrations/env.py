@@ -2,9 +2,11 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from app.config import Settings
+from app.events.model import Event
 from app.users import Base
 
 target_metadata = Base.metadata
+assert Event.__table__.metadata is target_metadata
 
 
 def run_migrations() -> None:

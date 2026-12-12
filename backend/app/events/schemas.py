@@ -1,0 +1,101 @@
+import re
+from datetime import UTC, datetime
+from decimal import Decimal
+from typing import Annotated, Literal
+from uuid import UUID
+
+from pydantic import (
+    AfterValidator,
+    AwareDatetime,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    Field,
+    StringConstraints,
+    field_serializer,
+)
+
+MAX_SEATS = 2147483647
+
+
+def event_code(value: object) -> str:
+    if not isinstance(value, str):
+        raise ValueError("Code must be a string")
+    code = value.strip().upper()
+    if not 1 <= len(code) <= 40 or not code.isprintable():
+        raise ValueError("Invalid event code")
+    return code
+
+
+def money(value: object) -> Decimal:
+    if isinstance(value, str):
+        if not re.fullmatch(r"[0-9]+(?:\.[0-9]{1,2})?", value):
+            raise ValueError("Invalid decimal string")
+    elif type(value) not in (int, Decimal):
+        raise ValueError("Price must be an exact number or decimal string")
+    amount = Decimal(value)
+    if not amount.is_finite() or not 0 <= amount <= Decimal("99999999.99"):
+        raise ValueError("Price outside bounds")
+    if amount != amount.quantize(Decimal("0.01")):
+        raise ValueError("Price has fractional paise")
+    return abs(amount) if amount == 0 else amount
+
+
+def timestamp_text(value: object) -> str:
+    if not isinstance(value, str):
+        raise ValueError("Use an aware timestamp string")
+    return value
+
+
+Code = Annotated[str, BeforeValidator(event_code)]
+Price = Annotated[Decimal, BeforeValidator(money)]
+EventTime = Annotated[
+    AwareDatetime,
+    BeforeValidator(timestamp_text),
+    AfterValidator(lambda value: value.astimezone(UTC)),
+]
+Name = Annotated[
+    str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=160)
+]
+Venue = Annotated[
+    str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=200)
+]
+Category = Annotated[
+    str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=60)
+]
+Description = Annotated[str, StringConstraints(strict=True, max_length=5000)]
+
+
+class EventCreate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    event_code: Code
+    name: Name
+    venue: Venue
+    category: Category
+    description: Description | None = None
+    event_datetime: EventTime
+    ticket_price: Price
+    available_seats: Annotated[int, Field(strict=True, ge=0, le=MAX_SEATS)]
+
+
+class EventResponse(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: UUID
+    event_code: str
+    name: str
+    venue: str
+    category: str
+    description: str | None
+    event_datetime: datetime
+    ticket_price: Decimal
+    currency: Literal["INR"] = "INR"
+    total_capacity: int
+    available_seats: int
+    created_at: datetime
+    updated_at: datetime
+
+    @field_serializer("ticket_price")
+    def serialize_price(self, value: Decimal) -> str:
+        return format(value, ".2f")
