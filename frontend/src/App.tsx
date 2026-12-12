@@ -4,7 +4,9 @@ import { AuthPage } from './auth/AuthPage'
 import { useAuth } from './auth/context'
 import { Header } from './components/Header'
 import { Link } from './components/Link'
-import { navigate, useLocation } from './navigation'
+import { navigate, safeDestination, useLocation } from './navigation'
+import { ExplorePage } from './events/ExplorePage'
+import { DetailPage } from './events/DetailPage'
 
 function Product() {
   const location = useLocation()
@@ -14,7 +16,7 @@ function Product() {
   const previous = useRef(path)
   useEffect(() => {
     if (!session && !publicPath) navigate(`/login?next=${encodeURIComponent(location === '/' ? '/events' : location)}`, true)
-    if (session && (publicPath || path === '/')) navigate('/events', true)
+    if (session && (publicPath || path === '/')) navigate(safeDestination(new URLSearchParams(window.location.search).get('next')), true)
     if (previous.current !== path) {
       document.getElementById('main-content')?.focus()
       window.scrollTo({ top: 0, behavior: 'instant' })
@@ -27,7 +29,7 @@ function Product() {
     <main id="main-content" tabIndex={-1}>
       {!session ? <AuthPage key={path === '/register' ? 'register' : 'login'} register={path === '/register'} next={new URLSearchParams(window.location.search).get('next')} /> : path.startsWith('/admin') && session.user.role !== 'admin' ?
         <section className="empty-state"><p className="eyebrow">403 / No access</p><h1>This area is for administrators.</h1><p>Your account can discover events and manage its own bookings.</p><Link className="button" href="/events">Explore events</Link></section> :
-        <section><p className="eyebrow">Good plans start here</p><h1>The programme</h1></section>}
+        path.startsWith('/events/') ? <DetailPage key={path} id={path.slice('/events/'.length)} /> : <ExplorePage search={path === '/events' ? window.location.search : ''} />}
     </main>
     <footer className="site-footer"><p>Good plans start here.</p><p>Evently · Time well spent</p></footer>
   </div>
