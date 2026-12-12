@@ -1,8 +1,8 @@
 # Evently API contract
 
-Status: owner-approved on 11 December 2026 with the Phase 1 amendments; the eleven required methods and paths are fixed. Policies reference [A01–A18](assumptions.md). Phase 2 implements register/login/current-user plus the two health routes. Event and booking routes remain deferred. All request JSON objects reject unknown fields. API version is implicit in `/api` for this assessment; a later version must not silently break these paths.
+Status: owner-approved on 11 December 2026 with the Phase 1 amendments; the eleven required methods and paths are fixed. Policies reference [A01–A18](assumptions.md). Phase 3 implements event creation, catalogue/search/detail, metadata updates, deletion and seat additions alongside authentication/health. Booking APIs, booking-history deletion restrictions, confirmed-booking schedule restrictions and booking/admin contention checks remain Phase 4. All request JSON objects reject unknown fields. API version is implicit in `/api` for this assessment; a later version must not silently break these paths.
 
-Final source review verified all eleven routes/access rules and `tickets`/`seats` names against assessment pages 1–2. Other schema types, status codes and query names are approved engineering choices rather than official assessment mandates. Approved policy amendments are recorded in assumptions.md; event and booking routes remain deferred.
+Final source review verified all eleven routes/access rules and `tickets`/`seats` names against assessment pages 1–2. Other schema types, status codes and query names are approved engineering choices rather than official assessment mandates. Approved policy amendments are recorded in assumptions.md. Booking-dependent error codes below are approved future requirements, not Phase 3 verified behavior.
 
 ## Common types and schemas
 

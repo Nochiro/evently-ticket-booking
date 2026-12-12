@@ -40,6 +40,8 @@ Observed Phase 2: R02 T01–T06 and reusable authorization/provisioning subset o
 
 ## Event administration and discovery
 
+Phase 3 observed scope: T07 protects all seven implemented event methods; T09 checks all four admin mutations. T10–T19 and T22–T23 cover actual PostgreSQL catalogue/search/metadata/inventory behavior, including duplicate creation/update races. T20 covers only future/unchanged historical time validation; T21 covers only no-history deletion. Booking-history/FK restrictions, confirmed-booking rescheduling and T24 booking/admin races remain Phase 4. Event-only row-lock waits, post-wait decision time, atomic addition races and failure classification are exercised now. See [actual evidence](test-report.md); no booking-dependent case is marked complete.
+
 | Test | Behavior and assertions | Level |
 |---|---|---|
 | T10 | Upcoming strictly future only; sold-out included; empty array; datetime then UUID ordering stable | API/clock/DB |

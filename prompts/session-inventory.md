@@ -2,6 +2,8 @@
 
 Phase 3 began in the same native Codex thread `01a267be-1025-78d0-b5da-d6d5d9d46577` on 12 December 2026. Preserve the entire original JSONL (exact source already allowlisted), including Phase 2, publication approval and Phase 3; do not split or reconstruct it. Phase 3 post-final archive is pending. Earlier active snapshots remain incomplete; previous ChatGPT exports/submission review gaps remain outstanding. No subagents or other AI tools contribute to this phase.
 
+Phase 3 capture is now explicitly allowlisted as `archive-session.ps1 -Session phase3`, destination `private-originals/codex-phase-3.original.jsonl`. The active-session CheckOnly guard returned expected exit 1; no complete Phase 3 capture or checksum is claimed before the final response is saved. The original has not been edited; the client continues storing this multi-phase conversation. Phase 3 contributions and actual TDD/verification evidence are recorded in README.md and docs/test-report.md. No original snapshot was overwritten or pushed.
+
 Updated 12 December 2026 (IST), during the resumed Phase 1 session. Native originals are never rewritten for workspace relocation. Private ignored archives preserve evidence but are absent from a Git bundle/repository until reviewed original-format submission artifacts are prepared.
 
 | ID | Tool / scope | Identity / dates | Artifact | Completeness | SHA-256 / redactions | Required action |

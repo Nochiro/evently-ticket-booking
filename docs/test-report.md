@@ -141,3 +141,41 @@ A14 passwords preserve exact input, 8–128 Unicode characters; Argon2id RFC 910
 Coverage gaps remain in defensive non-email integrity failure handling, canonical-subject rejection and configuration/handler branches; CLI branches are partially covered even though every CLI statement is measured. No rate limiting, immediate revocation, refresh tokens, email verification, password reset or comprehensive CVE/security scan is claimed. T07/T08 and actual admin event-route protection await their feature phases; frontend auth pages and full browser auth/booking flows are deferred. The existing HTTPX deprecation warning is unsuppressed. CI configuration is updated but hosted CI was not run.
 
 Native Phase 0/1 originals are privately preserved. Phase 2 remains active and requires post-final capture; earlier ChatGPT originals and submission/privacy review remain outstanding. See prompts/session-inventory.md. Stop here for Phase 2 owner review; Phase 3 is not authorized.
+
+## Phase 3 event management/search — 12 December 2026 (IST)
+
+The required complete `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` exited **0**. Private local output: `.verification/phase-3-verification.log`. Actual results:
+
+| Check | Observed result |
+|---|---|
+| Backend `pytest --cov=app --cov-branch` on PostgreSQL | **340 passed, 0 failed/skipped**, 1 existing unsuppressed HTTPX deprecation warning; 144.54 s |
+| Backend combined coverage | **98%**; 666 statements / 10 missed, 122 branches / 9 partial; no exclusions added |
+| Ruff check / format check | Exit 0; 49 Python files formatted |
+| Strict TypeScript, ESLint, Vitest, production build | Each exit 0; **2 frontend tests passed**, no failures/skips |
+| Development migration/startup and live/ready/proxy | Exit 0; healthy at `0003_events`; HTTP checks return ok/ready/ready |
+| `docker compose run --rm --no-deps migrate alembic check` | Exit 0; no new upgrade operations |
+| Development/test isolation check | `evently_dev`: 0 users / 0 events; separate `evently_test` database/user |
+| `npm.cmd test` in tools/browser | Exit 0; Edge 159.0.4402.55; all six widths 320–1440px, keyboard focus, no overflow/errors, reduced motion and readiness proxy passed; minimum text contrast 5.21:1 |
+
+New tests trace R03/R04/R05 to T07/T09–T19, no-history T21, T22/T23 and event-only portions of T24/T40/T42/T45. They exercise real constraints, exact numeric/decimal-string prices, UTC/IST bounds, literal filters, partial updates, protected fields, strict quantities, overflow and rollback. Concurrent creation, duplicate updates and additions synchronize separate PostgreSQL connections at actual INSERT/UPDATE/lock statements and verify committed state. A lock-holder handshake plus `pg_blocking_pids` proves a real wait before advancing the injected clock. Production clock integration proves time advances within one transaction rather than freezing at its start.
+
+### Genuine commit evidence
+
+Focused runs used `docker compose --profile test run --rm --no-deps --volume 'D:\Event Booking Project\backend:/app' backend-test pytest <test files> -q`; initial REDs added `-x` (later ones also `--tb=short`). Each RED exited 1 for the intended behavior, not infrastructure failure.
+
+| Slice | Verified RED | Verified GREEN |
+|---|---|---|
+| Creation/schema/constraints | `58f6765`: POST 404 instead of 201 | `73c9be7`: 91 focused passes |
+| Catalogue/detail/search | `c9e6ad9`: GET catalogue 405 instead of 200 | `2a008a1`: 133 creation/discovery passes |
+| Updates/deletion/add-seats | `5d53ca6`: PUT 405 instead of 200 | `9ba9ebd`: 97 mutation/discovery passes |
+| Unsupported PostgreSQL text | `3cd04f5`: NUL metadata 500 instead of 422 | `8db7de8`: 137 focused text/clock/creation/mutation passes |
+
+`2473726` adds 14 passing lock/failure/OpenAPI regression tests; no invented RED is claimed. Genuine refactor `d12509c` separates shared HTTP/ORM boundaries and consolidates event transactions; **245 relevant regressions pass afterward**. `be7bde3` strengthens an existing positive future-rescheduling assertion after coverage review: **1 targeted pass**, unchanged implementation/test count. Full verification coverage above was measured before this additional assertion; no new coverage percentage is inferred. All Phase 3 commits use verified verbatim Codex trailers, and published history remains an ancestor without rewriting. No Phase 3 push or hosted run occurred.
+
+The gate review checks the 34 changed Phase 3 files: valid UTF-8, no actual generated local secrets/private artifacts detected, unchanged dependency manifests/locks and no application change after full verification. The strengthened test's Ruff/format checks also pass (exit 0). This targeted diff review does not claim a comprehensive security scan.
+
+Initial nonfinite JSON assertions exposed 400 instead of 422; corrected parsing now returns sanitized validation errors. Initial Ruff findings were corrected. A first RED traceback included a test-only JWT header representation; event fixtures now mask authorization headers. No production secret is embedded in those fixtures. These failures are not substituted for the missing-feature REDs. Commit-failure injection occurs before physical commit; it verifies rollback/error classification and absence of retry, not an actual lost commit acknowledgement. Remaining coverage gaps include defensive Unicode/integrity paths, read-outage handling and existing auth/config branches.
+
+**Deferred, not verified:** any-booking-history deletion prevention/FKs, confirmed-booking rescheduling restrictions, cancellation/booking behavior, inventory SUM invariants and booking/admin races remain Phase 4. Complete frontend pages and browser event workflows remain Phase 5. No dependency or business-policy change, booking scaffold or optional infrastructure was added. The existing shell browser regression is not a full product walkthrough.
+
+Phase 3 runs in the original Phase 2 native thread. Complete post-final capture is pending: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File prompts/archive-session.ps1 -Session phase3`. Its active-session guard was checked and correctly refused premature capture (expected exit 1). Preserve the entire native JSONL, not a split/summary; previous ChatGPT originals and private submission review remain outstanding. **Stop at the Phase 3 owner review gate; Phase 4 and pushing these commits require owner approval.**
