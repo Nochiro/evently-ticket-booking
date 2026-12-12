@@ -7,12 +7,11 @@ import jwt
 import pytest
 from argon2 import PasswordHasher
 from fastapi import Depends
-from fastapi.testclient import TestClient
 from sqlalchemy import Engine, text
-
-from app.config import Settings
 from test_registration import VALID
 from test_registration import client as client
+
+from app.config import Settings
 
 
 def register(client):
@@ -22,7 +21,9 @@ def register(client):
 
 
 def login(client, **changes):
-    return client.post("/api/auth/login", json={"email": VALID["email"], "password": VALID["password"], **changes})
+    return client.post(
+        "/api/auth/login", json={"email": VALID["email"], "password": VALID["password"], **changes}
+    )
 
 
 def test_login_and_current_user_use_safe_contract(client, database: Engine):
@@ -35,12 +36,22 @@ def test_login_and_current_user_use_safe_contract(client, database: Engine):
     assert body["token_type"] == "bearer"
     assert body["expires_in"] == 1800
     settings = Settings()
-    claims = jwt.decode(body["access_token"], settings.jwt_secret.get_secret_value(),
-                        algorithms=["HS256"], issuer=settings.jwt_issuer, audience=settings.jwt_audience)
+    claims = jwt.decode(
+        body["access_token"],
+        settings.jwt_secret.get_secret_value(),
+        algorithms=["HS256"],
+        issuer=settings.jwt_issuer,
+        audience=settings.jwt_audience,
+    )
     assert claims["sub"] == user["id"]
     assert claims["exp"] - claims["iat"] == 1800
     assert "role" not in claims
-    assert client.get("/api/auth/me", headers={"Authorization": "Bearer " + body["access_token"]}).json() == user
+    assert (
+        client.get(
+            "/api/auth/me", headers={"Authorization": "Bearer " + body["access_token"]}
+        ).json()
+        == user
+    )
     with database.connect() as connection:
         password_hash = connection.scalar(text("SELECT password_hash FROM users"))
     assert PasswordHasher().verify(password_hash, VALID["password"])
@@ -48,27 +59,47 @@ def test_login_and_current_user_use_safe_contract(client, database: Engine):
 
 def test_invalid_credentials_are_generic_and_preserve_exact_password(client):
     register(client)
-    responses = [login(client, password=value) for value in ["incorrect", "x", VALID["password"].strip()]]
+    responses = [
+        login(client, password=value) for value in ["incorrect", "x", VALID["password"].strip()]
+    ]
     responses.append(login(client, email="unknown@example.com"))
     for response in responses:
         assert response.status_code == 401
         assert response.headers["www-authenticate"] == "Bearer"
-        assert response.json() == {"error": {"code": "INVALID_CREDENTIALS", "message": "Invalid email or password.", "fields": []}}
+        assert response.json() == {
+            "error": {
+                "code": "INVALID_CREDENTIALS",
+                "message": "Invalid email or password.",
+                "fields": [],
+            }
+        }
 
 
-@pytest.mark.parametrize("changes", [
-    {"email": "bad"}, {"email": None}, {"password": ""}, {"password": "x" * 129},
-    {"password": 123}, {"role": "admin"}, {"other": True},
-])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"email": "bad"},
+        {"email": None},
+        {"password": ""},
+        {"password": "x" * 129},
+        {"password": 123},
+        {"role": "admin"},
+        {"other": True},
+    ],
+)
 def test_login_validation_is_safe(client, changes):
     response = login(client, **changes)
     assert response.status_code == 422
     assert VALID["password"] not in response.text
 
 
-@pytest.mark.parametrize("header", [None, "", "Bearer", "Basic abc", "Bearer garbage", "Bearer a.b.c", "Bearer abc def"])
+@pytest.mark.parametrize(
+    "header", [None, "", "Bearer", "Basic abc", "Bearer garbage", "Bearer a.b.c", "Bearer abc def"]
+)
 def test_missing_and_malformed_bearer(client, header):
-    response = client.get("/api/auth/me", headers={} if header is None else {"Authorization": header})
+    response = client.get(
+        "/api/auth/me", headers={} if header is None else {"Authorization": header}
+    )
     assert response.status_code == 401
     assert response.headers["www-authenticate"] == "Bearer"
     assert response.json()["error"]["code"] == "UNAUTHENTICATED"
@@ -77,20 +108,42 @@ def test_missing_and_malformed_bearer(client, header):
 def token_for(user_id, **overrides):
     settings = Settings()
     now = int(datetime.now(UTC).timestamp())
-    claims = {"sub": user_id, "iat": now, "exp": now + 1800,
-              "iss": settings.jwt_issuer, "aud": settings.jwt_audience, **overrides}
+    claims = {
+        "sub": user_id,
+        "iat": now,
+        "exp": now + 1800,
+        "iss": settings.jwt_issuer,
+        "aud": settings.jwt_audience,
+        **overrides,
+    }
     return jwt.encode(claims, settings.jwt_secret.get_secret_value(), algorithm="HS256")
 
 
-@pytest.mark.parametrize("changes", [
-    {"exp": 1}, {"iat": 9999999999}, {"iss": "other"}, {"aud": "other"},
-    {"sub": "invalid"}, {"sub": 123}, {"sub": str(uuid4())}, {"sub": None},
-    {"exp": "9999999999"}, {"exp": True}, {"exp": 9999999999.5},
-    {"iat": "1"}, {"iat": False}, {"iat": 1.5}, {"exp": None},
-])
+@pytest.mark.parametrize(
+    "changes",
+    [
+        {"exp": 1},
+        {"iat": 9999999999},
+        {"iss": "other"},
+        {"aud": "other"},
+        {"sub": "invalid"},
+        {"sub": 123},
+        {"sub": str(uuid4())},
+        {"sub": None},
+        {"exp": "9999999999"},
+        {"exp": True},
+        {"exp": 9999999999.5},
+        {"iat": "1"},
+        {"iat": False},
+        {"iat": 1.5},
+        {"exp": None},
+    ],
+)
 def test_invalid_claims_are_rejected(client, changes):
     user = register(client)
-    response = client.get("/api/auth/me", headers={"Authorization": "Bearer " + token_for(user["id"], **changes)})
+    response = client.get(
+        "/api/auth/me", headers={"Authorization": "Bearer " + token_for(user["id"], **changes)}
+    )
     assert response.status_code == 401
     assert response.json()["error"]["code"] == "UNAUTHENTICATED"
 
@@ -102,7 +155,9 @@ def test_required_claims(client, missing):
     claims = jwt.decode(token_for(user["id"]), options={"verify_signature": False})
     del claims[missing]
     token = jwt.encode(claims, settings.jwt_secret.get_secret_value(), algorithm="HS256")
-    assert client.get("/api/auth/me", headers={"Authorization": "Bearer " + token}).status_code == 401
+    assert (
+        client.get("/api/auth/me", headers={"Authorization": "Bearer " + token}).status_code == 401
+    )
 
 
 @pytest.mark.parametrize("kind", ["wrong-key", "wrong-algorithm", "none", "tampered"])
@@ -116,11 +171,20 @@ def test_bad_signatures_and_algorithms(client, kind):
         parts[2] = ("a" if parts[2][0] != "a" else "b") + parts[2][1:]
         token = ".".join(parts)
     else:
-        token = jwt.encode(claims, "" if kind == "none" else (
-            "wrong-key-with-at-least-thirty-two-bytes" if kind == "wrong-key"
-            else settings.jwt_secret.get_secret_value()),
-            algorithm={"wrong-key": "HS256", "wrong-algorithm": "HS384", "none": "none"}[kind])
-    assert client.get("/api/auth/me", headers={"Authorization": "Bearer " + token}).status_code == 401
+        token = jwt.encode(
+            claims,
+            ""
+            if kind == "none"
+            else (
+                "wrong-key-with-at-least-thirty-two-bytes"
+                if kind == "wrong-key"
+                else settings.jwt_secret.get_secret_value()
+            ),
+            algorithm={"wrong-key": "HS256", "wrong-algorithm": "HS384", "none": "none"}[kind],
+        )
+    assert (
+        client.get("/api/auth/me", headers={"Authorization": "Bearer " + token}).status_code == 401
+    )
 
 
 def test_deleted_user_cannot_use_token_or_login(client, database: Engine):
@@ -128,11 +192,15 @@ def test_deleted_user_cannot_use_token_or_login(client, database: Engine):
     token = login(client).json()["access_token"]
     with database.begin() as connection:
         connection.execute(text("DELETE FROM users"))
-    assert client.get("/api/auth/me", headers={"Authorization": "Bearer " + token}).status_code == 401
+    assert (
+        client.get("/api/auth/me", headers={"Authorization": "Bearer " + token}).status_code == 401
+    )
     assert login(client).status_code == 401
 
 
-def test_authorization_uses_current_database_role_and_closes_lookup_session(client, database: Engine):
+def test_authorization_uses_current_database_role_and_closes_lookup_session(
+    client, database: Engine
+):
     from app.auth.dependencies import require_admin
 
     @client.app.get("/test-admin", dependencies=[Depends(require_admin)])
@@ -155,7 +223,11 @@ def test_authorization_uses_current_database_role_and_closes_lookup_session(clie
 
 @pytest.mark.parametrize("path", ["/api/auth/register", "/api/auth/login"])
 def test_auth_rejects_non_json_content_type(client, path):
-    response = client.post(path, content='{"email":"a@example.com","password":"secret-value"}', headers={"Content-Type": "text/plain"})
+    response = client.post(
+        path,
+        content='{"email":"a@example.com","password":"secret-value"}',
+        headers={"Content-Type": "text/plain"},
+    )
     assert response.status_code == 415
     assert "secret-value" not in response.text
 

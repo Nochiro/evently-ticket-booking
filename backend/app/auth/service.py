@@ -1,14 +1,17 @@
+from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 
-from app.auth.passwords import hasher
-from app.auth.schemas import RegisterRequest, UserResponse
+from app.auth.passwords import hash_password, verify_password
+from app.auth.schemas import LoginRequest, LoginResponse, RegisterRequest, UserResponse
+from app.auth.tokens import issue_token
+from app.config import Settings
 from app.database import Database
 from app.errors import ApiError
 from app.users import User
 
 
 def register(database: Database, data: RegisterRequest) -> UserResponse:
-    password_hash = hasher.hash(data.password)
+    password_hash = hash_password(data.password)
     try:
         with database.session() as session, session.begin():
             user = User(
@@ -24,3 +27,15 @@ def register(database: Database, data: RegisterRequest) -> UserResponse:
             ) from None
         raise
     return result
+
+
+def login(database: Database, settings: Settings, data: LoginRequest) -> LoginResponse:
+    with database.session() as session:
+        user = session.scalar(select(User).where(User.email == str(data.email)))
+        principal = UserResponse.model_validate(user) if user else None
+        password_hash = user.password_hash if user else None
+    # Password work holds no connection/transaction, including unknown accounts.
+    valid = verify_password(password_hash, data.password)
+    if not valid or principal is None:
+        raise ApiError(401, "INVALID_CREDENTIALS", "Invalid email or password.")
+    return LoginResponse(access_token=issue_token(principal.id, settings), user=principal)

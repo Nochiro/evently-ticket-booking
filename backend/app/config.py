@@ -8,14 +8,22 @@ from sqlalchemy.exc import ArgumentError
 
 
 class Settings(BaseSettings):
-    model_config = SettingsConfigDict(env_prefix="EVENTLY_", extra="forbid")
+    model_config = SettingsConfigDict(env_prefix="EVENTLY_", extra="forbid", hide_input_in_errors=True)
 
     environment: Literal["development", "test", "production"] = "development"
     database_url: SecretStr
+    jwt_secret: SecretStr
+    jwt_issuer: str = "evently-api"
+    jwt_audience: str = "evently-web"
     cors_origins: list[str] = ["http://localhost:5173"]
 
     @model_validator(mode="after")
     def validate_targets(self) -> Settings:
+        key = self.jwt_secret.get_secret_value()
+        if len(key.encode("utf-8")) < 32 or len(set(key)) < 8 or "replace-with" in key.lower():
+            raise ValueError("A strong environment signing key of at least 32 bytes is required")
+        if not self.jwt_issuer.strip() or not self.jwt_audience.strip():
+            raise ValueError("JWT issuer and audience must be nonblank")
         try:
             url = make_url(self.database_url.get_secret_value())
         except ArgumentError:
