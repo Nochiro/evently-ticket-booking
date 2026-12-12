@@ -21,7 +21,7 @@ export function AdminPage() {
   return <section className="admin-page" aria-busy={resource.loading}>
     <div className="page-intro"><div><p className="eyebrow">Behind the good evenings</p><h1>Programme desk</h1></div><Link className="button" href="/admin/new">Create event <span aria-hidden="true">+</span></Link></div>
     <p className="muted">Every date, every detail. Upcoming and past events, together.</p>
-    {message && <Notice kind="success">{message}</Notice>}
+    {message && <Notice kind="success" focus>{message}</Notice>}
     <div className="admin-toolbar"><Field id="admin-filter" label="Filter programme" placeholder="Event name, code, venue or category" value={search} onChange={e => setSearch(e.target.value)} /><span>{events.length} {events.length === 1 ? 'event' : 'events'}</span></div>
     {resource.loading && <p role="status">Loading the programme desk…</p>}
     {resource.error && <Notice><p>{resource.error.message}</p><button className="button button-secondary" onClick={resource.reload}>Try again</button></Notice>}

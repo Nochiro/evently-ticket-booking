@@ -30,8 +30,8 @@ export function BookingForm({ event, now, refreshing, reload, onBooked }: {
     submitEvent.preventDefault()
     if (locked.current || uncertain || unavailable || refreshing) return
     setIssue(null)
-    if (!tickets) { setInvalid('Enter a positive whole number, up to 2,147,483,647.'); return }
-    if (tickets > event.available_seats) { setInvalid(`Only ${event.available_seats} seats are currently available.`); return }
+    if (!tickets) { setInvalid('Enter a positive whole number, up to 2,147,483,647.'); input.current?.focus(); return }
+    if (tickets > event.available_seats) { setInvalid(`Only ${event.available_seats} seats are currently available.`); input.current?.focus(); return }
     setInvalid(''); locked.current = true; setPending(true)
     try {
       const result = await api(`/api/events/${event.id}/book`, decodeBooking, { method: 'POST', body: { tickets } })

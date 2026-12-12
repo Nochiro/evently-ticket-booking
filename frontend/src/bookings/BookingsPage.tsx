@@ -39,7 +39,7 @@ export function BookingsPage() {
   return <section className="bookings-page" aria-busy={resource.loading}>
     <div className="page-intro"><div><p className="eyebrow">Your time, well spent</p><h1>My Bookings</h1></div><Link className="button button-secondary" href="/events">Explore more evenings ↗</Link></div>
     <p className="muted history-note">Event details may change. Your ticket quantities and confirmed prices stay as booked.</p>
-    {message && <Notice kind="success">{message}</Notice>}
+    {message && <Notice kind="success" focus>{message}</Notice>}
     {issue && !selected && <Notice focus>{issue.message}</Notice>}
     {resource.loading && <p role="status">Loading your bookings…</p>}
     {resource.error && <Notice><p>{resource.error.message}</p><button className="button button-secondary" onClick={resource.reload}>Try again</button></Notice>}

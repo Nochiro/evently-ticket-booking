@@ -35,7 +35,7 @@ export function ExplorePage({ search }: { search: string }) {
     {resource.loading && <div className="programme-loading"><p role="status">Loading the programme…</p><div className="skeleton" aria-hidden="true" /></div>}
     {resource.error && <Notice><p>{resource.error.message}</p><button className="button button-secondary" onClick={resource.reload}>Try again</button></Notice>}
     {!resource.loading && !resource.error && events.length === 0 && <div className="empty-state"><p className="eyebrow">Room for a new plan</p><h2>{search ? 'No evenings match just yet.' : 'A little quiet, for now.'}</h2><p>{search ? 'Try a different date, venue or price. The next good plan might be a little outside your usual.' : 'There are no upcoming events in the programme. Come back for the next chapter.'}</p></div>}
-    {!!events.length && <><div className="section-rule"><h2>{search ? 'Your discoveries' : 'Coming up'}</h2><span>{events.length} upcoming {events.length === 1 ? 'event' : 'events'}</span></div><EventCard event={events[0]!} featured index={0} now={now} /><div className="programme-list">{events.slice(1).map((event, index) => <EventCard key={event.id} event={event} index={index + 1} now={now} />)}</div></>}
+    {!!events.length && <><div className="section-rule"><h2>{search ? 'Your discoveries' : 'Coming up'}</h2><span aria-live="polite">{events.length} upcoming {events.length === 1 ? 'event' : 'events'}</span></div><EventCard event={events[0]!} featured index={0} now={now} /><div className="programme-list">{events.slice(1).map((event, index) => <EventCard key={event.id} event={event} index={index + 1} now={now} />)}</div></>}
     {filters && <Filters search={search} categories={categories} onClose={() => setFilters(false)} />}
   </section>
 }

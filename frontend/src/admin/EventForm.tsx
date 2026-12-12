@@ -15,7 +15,7 @@ import type { EventDraft } from './form-values'
 
 export function EditEventPage({ id }: { id: string }) {
   const resource = useResource(`/api/events/${id}`, decodeEvent)
-  if (!resource.data) return <section><h1>Edit event</h1>{resource.loading ? <p role="status">Loading event…</p> : <Notice><p>{resource.error?.message}</p><Link href="/admin">Back to the programme desk</Link></Notice>}</section>
+  if (!resource.data) return <section><h1>Edit event</h1>{resource.loading ? <p role="status">Loading event…</p> : <Notice><p>{resource.error?.message}</p><div className="page-actions"><button className="button button-secondary" onClick={resource.reload}>Try again</button><Link href="/admin">Back to the programme desk</Link></div></Notice>}</section>
   return <EventForm event={resource.data} refreshing={resource.loading} reload={resource.reload} />
 }
 
