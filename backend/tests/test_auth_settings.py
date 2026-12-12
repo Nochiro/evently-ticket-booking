@@ -25,6 +25,10 @@ def test_signing_key_is_hidden():
     assert settings.jwt_secret.get_secret_value() not in repr(settings)
 
 
-def test_production_rejects_compose_test_key():
+@pytest.mark.parametrize("key", [
+    "test-only-signing-key-never-use-in-production-0123456789",
+    "ci-only-signing-key-never-use-in-production-0123456789",
+])
+def test_production_rejects_compose_test_key(key):
     with pytest.raises(ValidationError):
-        Settings(environment="production", cors_origins=["https://events.example.com"])
+        Settings(environment="production", cors_origins=["https://events.example.com"], jwt_secret=key)
