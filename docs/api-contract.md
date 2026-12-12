@@ -1,8 +1,8 @@
 # Evently API contract
 
-Status: owner-approved on 11 December 2026 with the Phase 1 amendments; the eleven required methods and paths are fixed. Policies reference [A01–A18](assumptions.md). Phase 3 implements event creation, catalogue/search/detail, metadata updates, deletion and seat additions alongside authentication/health. Booking APIs, booking-history deletion restrictions, confirmed-booking schedule restrictions and booking/admin contention checks remain Phase 4. All request JSON objects reject unknown fields. API version is implicit in `/api` for this assessment; a later version must not silently break these paths.
+Status: owner-approved on 11 December 2026 with the Phase 1 amendments; the eleven required methods and paths are fixed. Policies reference [A01–A18](assumptions.md). Phase 4 implements all eleven methods, supporting authentication/event detail/health routes, booking-history deletion restrictions, confirmed-booking schedule restrictions and booking/admin contention rules. All request JSON objects reject unknown fields. API version is implicit in `/api` for this assessment; a later version must not silently break these paths.
 
-Final source review verified all eleven routes/access rules and `tickets`/`seats` names against assessment pages 1–2. Other schema types, status codes and query names are approved engineering choices rather than official assessment mandates. Approved policy amendments are recorded in assumptions.md. Booking-dependent error codes below are approved future requirements, not Phase 3 verified behavior.
+Final source review verified all eleven routes/access rules and `tickets`/`seats` names against assessment pages 1–2. Other schema types, status codes and query names are approved engineering choices rather than official assessment mandates. Approved policy amendments are recorded in assumptions.md. Actual Phase 4 evidence is in the test report; full frontend flows remain Phase 5.
 
 ## Common types and schemas
 
@@ -54,7 +54,7 @@ All protected routes also return 401 for missing, expired, malformed, tampered, 
 
 ## Search and collection rules
 
-GET /api/events defaults to `scope=upcoming`; include only `event_datetime > now`, including sold-out. Proposed additive `scope=all` requires admin and includes past events for management; other values fail 422. Both use `(event_datetime ASC, id ASC)`. No pagination in P0; return a JSON array, including `[]` for no results. My Bookings returns both statuses and past/upcoming records ordered `(booked_at DESC, id ASC)`, only for the authenticated principal.
+GET /api/events defaults to `scope=upcoming`; include only `event_datetime > now`, including sold-out. Proposed additive `scope=all` requires admin and includes past events for management; other values fail 422. Both use `(event_datetime ASC, id ASC)`. No pagination in P0; return a JSON array, including `[]` for no results. My Bookings returns both statuses and past/upcoming records ordered `(booked_at DESC, id ASC)`, only for the authenticated principal. It accepts no query parameters: user selectors and other filters fail 422 (T08).
 
 | Parameter | Meaning / validation |
 |---|---|

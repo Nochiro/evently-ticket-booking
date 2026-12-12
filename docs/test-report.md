@@ -179,3 +179,54 @@ Initial nonfinite JSON assertions exposed 400 instead of 422; corrected parsing 
 **Deferred, not verified:** any-booking-history deletion prevention/FKs, confirmed-booking rescheduling restrictions, cancellation/booking behavior, inventory SUM invariants and booking/admin races remain Phase 4. Complete frontend pages and browser event workflows remain Phase 5. No dependency or business-policy change, booking scaffold or optional infrastructure was added. The existing shell browser regression is not a full product walkthrough.
 
 Phase 3 runs in the original Phase 2 native thread. Complete post-final capture is pending: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File prompts/archive-session.ps1 -Session phase3`. Its active-session guard was checked and correctly refused premature capture (expected exit 1). Preserve the entire native JSONL, not a split/summary; previous ChatGPT originals and private submission review remain outstanding. **Stop at the Phase 3 owner review gate; Phase 4 and pushing these commits require owner approval.**
+
+## Phase 4 transactional booking engine — 12 December 2026 (IST)
+
+Before implementation, the owner-authorized Phase 3 publication audited all 38 reachable main commits / 219 blobs (1,325,193 bytes): no flagged credentials, actual local secrets, private transcripts or reference PDFs. GitHub CLI is unavailable; the existing Git credential helper authenticated the private repository. Explicitly pushed only `main` with tag following disabled. Remote HEAD matched `cf6aecfbbd4cb2a6c5a3dcc9f87814ed34a85c1c`; GitHub had only `refs/heads/main`. [Hosted Phase 3 CI](https://github.com/Nochiro/evently-ticket-booking/actions/runs/48943809552) completed successfully. No backup references or Phase 4 commits were pushed; no published history was rewritten.
+
+The final sequential `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` exited **0**. Output is retained privately in `.verification/phase-4-verification.log`.
+
+| Check | Observed result |
+|---|---|
+| PostgreSQL backend `pytest --cov=app --cov-branch` | **447 passed, 0 failed/skipped**, 1 existing unsuppressed HTTPX deprecation warning; **200.19 s** |
+| Combined backend coverage | **98%**; 795 statements / 11 missed, 138 branches / 9 partial; no exclusions added |
+| Ruff check / format check | Exit 0; **63 Python files** formatted |
+| Strict TypeScript, ESLint, Vitest, production build | Each exit 0; **2 frontend tests passed**, no failures/skips |
+| Compose migration/startup and HTTP live/ready/proxy | Exit 0; `0004_bookings`, ok/ready/ready |
+| `docker compose run --rm --no-deps migrate alembic check` | Exit 0; no new upgrade operations |
+| Database isolation | `evently_dev` / user `evently_dev`: **0 users, 0 events, 0 bookings**; separate `evently_test` / user `evently_test` |
+
+### Transactions and concurrent outcomes
+
+R06–R08 / T25–T39: strict positive JSON integers, exact maximum totals, free tickets, server ownership, persisted monetary snapshots, current event metadata, private stable history and owner-only cancellation are exercised. Cancellation preserves records and prices, restores exactly once, rejects other owners (including admins), and rejects at/after start. T20/T21/T24 complete the Phase 3 deferrals: any history blocks deletion, confirmed bookings block changed schedules, cancelled-only history permits future rescheduling. PostgreSQL constraints/FKs reject invalid tickets, totals, prices, statuses/timestamps and orphaning/deletion; T42 upgrades Phase 3 data and checks disposable downgrade/re-upgrade and metadata drift.
+
+Races use separately started ASGI application instances and database pools within one test process, committed fixtures, independent physical PostgreSQL connections and barriers at actual event-lock statements. Ordered cases hold the first request's lock until `pg_blocking_pids` confirms the second is blocked. No process-local inventory lock is used. Observed results:
+
+- Last seat: **one 201 / one 409**, one confirmed ticket, zero available.
+- 100 one-ticket requests, ten workers, two applications, ten seats: **10 successes / 90 INSUFFICIENT_SEATS conflicts**, no infrastructure failures.
+- Duplicate cancellation: **one 200 / one ALREADY_CANCELLED 409**, one restoration and retained cancelled history.
+- Mixed booking/cancellation/addition: all three succeed; capacity 8, available 7, one confirmed ticket and one retained cancelled booking.
+- Both observed serial orders pass for booking versus cancellation, seat addition, price update, deletion and rescheduling; cancellation versus rescheduling also rechecks confirmed state after waiting. Deletion first produces booking 404 and no orphan; booking first makes deletion/rescheduling conflict. Price snapshots match the committed price observed under the event lock.
+- Every race checks final records, status/timestamp consistency, exact totals, no orphans, bounds and `available = capacity - SUM(confirmed tickets)` through a fresh connection.
+
+T31/T34/T38/T39: failures before insert and after actual inventory/history writes roll back all effects. Actual event-lock and booking-lock waits crossing start reject the operation without changes; real lock timeouts return sanitized 503 with released sessions. Commit-fault tests return sanitized 500 with exactly one attempt. Injection occurs before the physical commit: these tests do **not** simulate an actual lost commit acknowledgement. The approved uncertain-outcome policy remains no automatic retry; consult My Bookings. Eligibility is decided after required locks; an admitted operation can commit shortly after start. Aggregate accounting is maintained by this transaction protocol, not a cross-table SQL CHECK; direct operational writes must follow it.
+
+### Genuine TDD and refactoring
+
+Focused tests ran through `docker compose --profile test run --rm backend-test pytest ... -q`; development runs mounted the current backend into `/app`. Each listed RED exited 1 for the intended missing behavior; GREEN runs exited 0.
+
+| Slice | Executed RED commit / failure | GREEN commit / focused passes |
+|---|---|---|
+| Booking, snapshots, private history and constraints | `3bd180e`: book 404 instead of 201 | `e0e65ad`: **65** |
+| Owner cancellation and real multi-instance races | `fd94259`: cancellation 404 instead of 200 | `0b3c556`: **69** |
+| Administrator history and schedule guards | `3ed39e2`: confirmed-booking reschedule 200 instead of 409 | `025b5c4`: **64** |
+| Decrement-before-insert fault window | `d858027`: actual pre-insert inventory 10 instead of 9 | `57e5380`: **38** |
+| Rejected history user selectors (T08) | `d7c7ce9`: selector accepted 200 instead of 422 | `94282d0`: **84** |
+
+`5fd792e` adds passing migration/OpenAPI and cancel/reschedule regressions; no invented RED. Refactor `5356927` moves shared row locking into event transactions and owner lookup into booking queries, avoiding a booking-service dependency on event business services: **166 relevant regressions passed afterward**. All Phase 4 commits use verbatim, verified Codex trailers with two empty separator lines. Dependency manifests/locks, frontend code and CI configuration are unchanged; no application change followed this refactor/full verification.
+
+Initial constraint testing correctly exposed PostgreSQL's numeric-infinity overflow exception type; the expectation was corrected while retaining rejection/unchanged-state assertions. The first full verification reported **445 passed / 2 failed** and is discarded as gate evidence: one existing outage fixture could not drop users with the new restrictive FK; an overlapping targeted run then reset the shared test schema during a registration test. `610a909` adapts only the disposable outage setup to `DROP TABLE users CASCADE`, preserving all assertions. The final complete run above was sequential, with no competing test invocation. No infrastructure failure is counted as a feature RED. Ruff findings were corrected; no assertions/exclusions were weakened.
+
+Before the gate documentation commit, all 51 reachable main commits / 253 blobs were scanned again with no flagged local secrets/private artifacts. Changed files are also checked for valid UTF-8 and actual local secrets. This is a targeted repository hygiene review, not a comprehensive vulnerability audit. Coverage gaps include defensive locked-booking consistency revalidation and existing auth/config/catalogue/integrity branches. Persistence is verified across connections and independent API lifespans; a PostgreSQL crash/restart was not newly exercised. Concurrency tests are correctness evidence, not a production load benchmark or multi-process deployment test. Full frontend booking/admin workflows and browser product acceptance remain Phase 5; the existing shell was not changed. No payments, idempotency, optional infrastructure or new dependencies were added.
+
+Phase 4 continues the original native Phase 2–4 thread. The documented CheckOnly invocation correctly refused premature capture (expected exit 1); originals remain untouched and private. After the final reply is saved, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase4` to preserve the entire JSONL under a new private filename. Complete capture/checksum, earlier ChatGPT exports and private submission review remain pending. **Stop at the Phase 4 owner review gate. Phase 4 push and Phase 5 require owner approval.**
