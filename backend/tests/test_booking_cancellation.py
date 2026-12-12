@@ -88,7 +88,10 @@ def test_other_owner_cannot_be_selected_by_query_or_body(event_client):
     client, admin, customer = event_client
     event = create_event(client, admin)
     booking = book(client, customer, event["id"])
-    assert client.get(f"/api/bookings/me?user_id={booking['user_id']}", headers=admin).json() == []
+    assert (
+        client.get(f"/api/bookings/me?user_id={booking['user_id']}", headers=admin).status_code
+        == 422
+    )
     denied = client.post(
         f"/api/bookings/{booking['id']}/cancel", json={"user_id": booking["user_id"]}, headers=admin
     )
