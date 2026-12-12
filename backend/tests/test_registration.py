@@ -80,9 +80,12 @@ def test_invalid_registration_never_writes(client, database: Engine, change):
 
 @pytest.mark.parametrize("body", [{}, {"name": "Ada"}, None, [], "invalid"])
 def test_missing_or_malformed_registration(client, body):
-    assert client.post(
-        "/api/auth/register", json=body, headers={"Content-Type": "application/json"}
-    ).status_code == 422
+    assert (
+        client.post(
+            "/api/auth/register", json=body, headers={"Content-Type": "application/json"}
+        ).status_code
+        == 422
+    )
 
 
 @pytest.mark.parametrize("password", ["x" * 8, "界" * 128, " " * 8])

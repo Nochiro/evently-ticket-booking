@@ -1,5 +1,7 @@
 """R01/R11/R14, T44/T45/T61: refuse unsafe configuration before connecting."""
 
+from secrets import token_urlsafe
+
 import pytest
 from pydantic import ValidationError
 
@@ -74,7 +76,10 @@ def test_production_requires_https_origins() -> None:
 
 def test_production_accepts_explicit_https_origin() -> None:
     settings = Settings(
-        environment="production", database_url=DEV_URL, cors_origins=["https://events.example.com"]
+        environment="production",
+        database_url=DEV_URL,
+        cors_origins=["https://events.example.com"],
+        jwt_secret=token_urlsafe(48),
     )
     assert settings.cors_origins == ["https://events.example.com"]
 
