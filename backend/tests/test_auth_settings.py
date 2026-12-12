@@ -23,3 +23,8 @@ def test_signing_key_is_required(monkeypatch):
 def test_signing_key_is_hidden():
     settings = Settings()
     assert settings.jwt_secret.get_secret_value() not in repr(settings)
+
+
+def test_production_rejects_compose_test_key():
+    with pytest.raises(ValidationError):
+        Settings(environment="production", cors_origins=["https://events.example.com"])
