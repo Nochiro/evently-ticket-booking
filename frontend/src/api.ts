@@ -10,6 +10,9 @@ const messages: Record<string, string> = {
   VALIDATION_ERROR: 'Please check the highlighted fields.',
   INVALID_RANGE: 'Check the order of your date and price ranges.',
   TEMPORARILY_UNAVAILABLE: 'The service is temporarily unavailable. Please try again shortly.',
+  INSUFFICIENT_SEATS: 'Availability changed. Check the latest seats before trying again.',
+  EVENT_STARTED: 'This event has started. Booking and cancellation are no longer available.',
+  ALREADY_CANCELLED: 'This booking has already been cancelled. Your latest history is shown below.',
 }
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly fields: FieldError[] = [], readonly uncertain = false) { super(message) }

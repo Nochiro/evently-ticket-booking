@@ -7,6 +7,7 @@ import { Link } from './components/Link'
 import { navigate, safeDestination, useLocation } from './navigation'
 import { ExplorePage } from './events/ExplorePage'
 import { DetailPage } from './events/DetailPage'
+import { BookingsPage } from './bookings/BookingsPage'
 
 function Product() {
   const location = useLocation()
@@ -29,7 +30,7 @@ function Product() {
     <main id="main-content" tabIndex={-1}>
       {!session ? <AuthPage key={path === '/register' ? 'register' : 'login'} register={path === '/register'} next={new URLSearchParams(window.location.search).get('next')} /> : path.startsWith('/admin') && session.user.role !== 'admin' ?
         <section className="empty-state"><p className="eyebrow">403 / No access</p><h1>This area is for administrators.</h1><p>Your account can discover events and manage its own bookings.</p><Link className="button" href="/events">Explore events</Link></section> :
-        path.startsWith('/events/') ? <DetailPage key={path} id={path.slice('/events/'.length)} /> : <ExplorePage search={path === '/events' ? window.location.search : ''} />}
+        path === '/bookings' ? <BookingsPage /> : path.startsWith('/events/') ? <DetailPage key={path} id={path.slice('/events/'.length)} /> : <ExplorePage search={path === '/events' ? window.location.search : ''} />}
     </main>
     <footer className="site-footer"><p>Good plans start here.</p><p>Evently · Time well spent</p></footer>
   </div>

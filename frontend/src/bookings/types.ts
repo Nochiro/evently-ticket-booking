@@ -1,0 +1,33 @@
+import { identifier, object, timestamp } from '../api'
+import { decimal, decodeSummary, integer } from '../events/types'
+import type { EventSummary } from '../events/types'
+import { cents } from '../presentation'
+
+export interface Booking {
+  id: string; user_id: string; event_id: string; event: EventSummary; tickets: number
+  unit_price_snapshot: string; total_price: string; currency: 'INR'
+  booked_at: string; status: 'confirmed' | 'cancelled'; cancelled_at: string | null
+}
+export function decodeBooking(value: unknown): Booking {
+  const item = object(value)
+  if (item.status !== 'confirmed' && item.status !== 'cancelled' || item.currency !== 'INR') throw new Error('Invalid booking')
+  const tickets = integer(item.tickets, 1), unit = decimal(item.unit_price_snapshot), total = decimal(item.total_price)
+  const event = decodeSummary(item.event), eventId = identifier(item.event_id)
+  const cancelled = item.cancelled_at === null ? null : timestamp(item.cancelled_at)
+  const booked = timestamp(item.booked_at)
+  if (event.id !== eventId || cents(unit) * BigInt(tickets) !== cents(total) || (item.status === 'cancelled') !== (cancelled !== null) || cancelled && Date.parse(cancelled) < Date.parse(booked)) throw new Error('Invalid history')
+  return { id: identifier(item.id), user_id: identifier(item.user_id), event_id: eventId, event,
+    tickets, unit_price_snapshot: unit, total_price: total, currency: 'INR', booked_at: booked, status: item.status, cancelled_at: cancelled }
+}
+export function decodeBookings(value: unknown): Booking[] {
+  if (!Array.isArray(value)) throw new Error('Invalid history')
+  return value.map(decodeBooking)
+}
+export function quantity(value: string): number | null {
+  const parsed = Number(value)
+  return /^\d+$/.test(value) && Number.isInteger(parsed) && parsed > 0 && parsed <= 2147483647 ? parsed : null
+}
+export function ticketTotal(price: string, tickets: number): string {
+  const amount = cents(price) * BigInt(tickets)
+  return `${amount / 100n}.${String(amount % 100n).padStart(2, '0')}`
+}
