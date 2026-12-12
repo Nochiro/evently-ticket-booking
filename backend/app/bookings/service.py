@@ -23,6 +23,8 @@ def book_event(
                 409, "INSUFFICIENT_SEATS", "The requested number of tickets is no longer available."
             )
         event.available_seats -= tickets
+        # Flush the inventory write before inserting history, still in this transaction.
+        session.flush()
         booking = Booking(
             user_id=user_id,
             event_id=event.id,
