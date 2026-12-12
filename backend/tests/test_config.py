@@ -91,3 +91,16 @@ def test_connection_query_cannot_override_verified_target(query: str) -> None:
 def test_invalid_origin_port_and_whitespace_are_rejected(origin: str) -> None:
     with pytest.raises(ValidationError):
         Settings(environment="development", database_url=DEV_URL, cors_origins=[origin])
+
+
+@pytest.mark.parametrize(
+    "overrides,secret",
+    [
+        ({"database_url": DEV_URL + "?host=other"}, "private"),
+        ({"cors_origins": ["https://user:never-print-this@example.com"]}, "never-print-this"),
+    ],
+)
+def test_configuration_failures_do_not_print_credentials(overrides: dict, secret: str) -> None:
+    with pytest.raises(ValidationError) as error:
+        Settings(environment="development", **{"database_url": DEV_URL, **overrides})
+    assert secret not in str(error.value)
