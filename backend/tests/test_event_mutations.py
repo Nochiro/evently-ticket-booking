@@ -23,6 +23,25 @@ def test_partial_update_preserves_omitted_fields_and_inventory(event_client):
     for field in original.keys() - {"name", "ticket_price", "updated_at"}:
         assert updated[field] == original[field]
     assert client.get("/api/events/" + original["id"], headers=admin).json() == updated
+    response = client.put(
+        "/api/events/" + original["id"],
+        json={
+            "venue": " New Hall ",
+            "category": " Theatre ",
+            "event_datetime": "2030-01-04T12:30:00+05:30",
+        },
+        headers=admin,
+    )
+    assert response.status_code == 200
+    scheduled = response.json()
+    assert (scheduled["venue"], scheduled["category"], scheduled["event_datetime"]) == (
+        "New Hall",
+        "Theatre",
+        "2030-01-04T07:00:00Z",
+    )
+    assert scheduled["name"] == updated["name"]
+    assert scheduled["ticket_price"] == updated["ticket_price"]
+    assert scheduled["available_seats"] == scheduled["total_capacity"] == 10
 
 
 def test_clear_description_and_keep_own_normalized_code(event_client):
