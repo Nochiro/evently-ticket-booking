@@ -1,6 +1,6 @@
-# Proposed dependency baseline
+# Dependency baseline and verified Phase 1 versions
 
-Research date: 11 December 2026. Package versions below were read from publisher metadata at PyPI/npm; no packages were installed and this is **not a resolved or tested lockfile**. Use this as a compatible candidate set for Phase 1. Recheck yanked releases, security advisories, Python wheels, engine ranges and transitive peers during lock generation. Do not accept dependency warnings with force/legacy-peer-deps.
+Original research date: 11 December 2026. The candidate tables below are historical; installed Phase 1 versions/lockfiles take precedence. Package versions below were read from publisher metadata at PyPI/npm; no packages were installed and this is **not a resolved or tested lockfile**. Use this as a compatible candidate set for Phase 1. Recheck yanked releases, security advisories, Python wheels, engine ranges and transitive peers during lock generation. Do not accept dependency warnings with force/legacy-peer-deps.
 
 ## Runtime
 
@@ -57,4 +57,28 @@ Choose matching @types/react/@types/react-dom 19.x, @types/node 24.x, compatible
 
 ## Acceptance before adoption
 
+Phase 1 browser-check tooling: propose a separate, locally locked Playwright 1.66.0 runner using the already-installed Windows Edge browser. This verifies rendered foundation widths/keyboard/proxy without adding a product dependency or downloading another browser/container image. Trade-off: installed Edge version is observed rather than pinned; CI will initially run container checks only. This is within the authorized browser verification scope; no external skill/application code is imported.
+
 Lock the chosen complete set in an isolated environment. Require successful clean install, `pip check` or equivalent resolver validation, npm peer validation, minimal FastAPI/HTTPX interaction, SQLAlchemy/Psycopg connection to PostgreSQL, TypeScript compile, Vitest DOM render and Vite production build. Review advisories and lockfile licenses. If any check fails, document the version change and reason rather than claiming compatibility from version strings alone. Docker image tags/digests and GitHub Actions commit SHAs remain deliberately unresolved until this gate.
+
+## Verified Phase 1 installation
+
+| Layer | Actual versions |
+|---|---|
+| Runtimes | Python 3.14.11; Node 24.24.0 / npm 11.21.3; PostgreSQL 17.12; uv 0.13.14 (container only) |
+| Backend | FastAPI 0.167.0; SQLAlchemy 2.1.10; Alembic 1.20.1; Pydantic 2.14.4; pydantic-settings 2.16.4; Psycopg/binary 3.3.10; Uvicorn 0.56.0 |
+| Backend tests/lint | Pytest 9.2.0; pytest-cov 7.1.0; HTTPX 0.28.1; Ruff 0.17.7 |
+| Frontend | React/react-dom 19.3.1; TypeScript 6.0.3; Vite 8.4.2; React plugin 6.3.1; Tailwind/plugin 4.3.5 |
+| Frontend tests/lint | Vitest 5.1.2; RTL 16.3.3; DOM 10.4.2; user-event 14.6.15; jest-dom 8.0.0; jsdom 31.2.0; ESLint 10.16.0; typescript-eslint 8.75.0 |
+| Types/lint plugins | @types/react 19.3.3; @types/react-dom 19.3.0; @types/node 24.19.5; @eslint/js 10.0.1; react-hooks 7.1.1; react-refresh 0.5.8 |
+| Separate browser runner | Playwright 1.66.0; host Node 22.17.1/npm 10.9.2; installed Edge 159.0.4402.55 |
+
+`backend/uv.lock`, `frontend/package-lock.json` and `tools/browser/package-lock.json` lock transitive dependencies. Backend installed 33 packages; frontend installed 234/audited 241 including optional-platform records. `uv pip check` passes; npm reports zero advisories for frontend/browser tooling. No force/legacy-peer-deps used. Auth/router packages in the research tables are deliberately deferred.
+
+Verified immutable image references (also in Dockerfiles/Compose):
+
+- Python `3.14.11-slim-bookworm@sha256:b295aff0442bf828c71e01c8e6f4eab2076635fd84acc31099132efda6baffb7`
+- Node `24.24.0-bookworm-slim@sha256:115c0283a4266dd3efe6c0cd3841738842d8fd66fb8b4fd2eebbaee2ff7d27b8`
+- PostgreSQL `17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7`
+
+FastAPI/Starlette 1.10.0 works with HTTPX 0.28.1, but TestClient emits a deprecation warning recommending httpx2. Retain the approved HTTPX foundation; warnings are not suppressed. Alembic's path-separator warning was fixed explicitly. No comprehensive Python CVE/image scan is claimed. [Official Vite guidance](https://vite.dev/guide/) and [existing Edge support](https://playwright.dev/docs/browsers) informed tool selection. CI pins official checkout v6.0.2 at `de0fac2e4500dabe0009e67214ff5f5447ce83dd` (tag/node24 action metadata verified); v6.0.3 raw metadata returned 404 and was not selected. Hosted CI remains unexecuted.

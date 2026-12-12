@@ -38,6 +38,7 @@ postgres-data/
 Thumbs.db
 .idea/
 .vscode/
+.verification/
 
 # Locally retained assessment sources; publication is not authorized
 /docs/reference/

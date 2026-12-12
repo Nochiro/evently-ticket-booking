@@ -33,3 +33,11 @@ Phase 1 prerequisites: running Docker Linux engine, adequate disk/memory, approv
 Both PDFs are present under docs/reference and were read completely using the existing Git-bundled pdftotext executable (no installation). `docker version` now succeeds for the server: Docker Desktop 4.93.0, Engine 29.8.1, linux/amd64. The reviewer did not start Docker or any containers. A filesystem check reported 360,681,472 free bytes on C: (about 0.36 GB); disk capacity is now the material local build concern. No cleanup was performed. Native Python/PostgreSQL installs are unnecessary for the proposed container workflow.
 
 The active session's metadata path differs only in drive-letter casing; normalized Windows paths match. The native JSONL parsed successfully with expected conversation checkpoints. Preserve it by copying exact bytes after the final reply, following prompts/README.md; no unrelated sessions were read.
+
+## Phase 1 relocated-workspace verification ? 11 December 2026
+
+Workspace: `D:\Event Booking Project`, with existing `.git`, main branch and initially zero commits/no remotes; no replacement repository was initialized. All 25 foundation files and both PDFs were inspected. Docker is sandbox-restricted but works with authorized escalation: desktop-linux, Desktop 4.93.0/Engine 29.8.1 linux/amd64, Compose 5.5.1. Settings specify `D:\Docker\DockerDesktopWSL`, containing disk/docker_data.vhdx and main/ext4.vhdx. Engine-internal root is /var/lib/docker. No unrelated Docker resource, WSL distribution or project was modified/pruned.
+
+Initial free bytes: C 20,976,300,032; D 141,879,996,416. Later sample after installs/builds: C 19,669,721,088; D 141,778,210,816. These are observed snapshots, not reserved capacity. Git 2.49.0.windows.1, native Node 22.17.1/npm 10.9.2, Python 3.13.14 and uv 0.9.30 are available. App/test runtimes use containers. No global software/configuration was changed. Native script execution is restricted in the sandbox; documented commands use process-scoped ExecutionPolicy Bypass.
+
+Backend/frontend/database startup, locked installs and real PostgreSQL tests execute; see test-report.md. Development storage is named/persistent; tests use separate tmpfs/network/credentials. A temporary development marker survived the test suite and DB restart, then was removed. The Incident Postmortem Copilot project was not accessed.

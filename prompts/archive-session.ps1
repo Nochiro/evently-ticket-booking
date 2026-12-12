@@ -1,0 +1,37 @@
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateSet('phase0', 'phase1')]
+    [string] $Session,
+    [switch] $CheckOnly
+)
+$ErrorActionPreference = 'Stop'
+$sessions = @{
+    phase0 = @('rollout-2026-12-11T19-45-13-01a26575-41a3-78f0-9b64-19f314971fc5.jsonl', '01a26575-41a3-78f0-9b64-19f314971fc5', 'codex-phase-0-final-review.original.jsonl')
+    phase1 = @('rollout-2026-12-11T21-28-22-01a265d3-affc-7061-a042-09759145282a.jsonl', '01a265d3-affc-7061-a042-09759145282a', 'codex-phase-1.original.jsonl')
+}
+$entry = $sessions[$Session]
+$source = Join-Path $env:USERPROFILE ('.codex\sessions\2026\12\11\' + $entry[0])
+$rows = @(Get-Content -LiteralPath $source -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json })
+if ($rows[0].payload.id -ne $entry[1]) { throw 'Session identity mismatch.' }
+$lastUser = -1
+$lastFinal = -1
+for ($index = 0; $index -lt $rows.Count; $index++) {
+    $row = $rows[$index]
+    if ($row.type -eq 'response_item' -and $row.payload.role -eq 'user') { $lastUser = $index }
+    if ($row.type -eq 'response_item' -and $row.payload.role -eq 'assistant' -and $row.payload.phase -eq 'final_answer') { $lastFinal = $index }
+}
+if ($lastUser -lt 0 -or $lastFinal -le $lastUser -or $rows[-1].payload.type -ne 'task_complete') {
+    throw 'Session is still active or lacks a final reply after its last request. Capture only after the turn finishes.'
+}
+$before = (Get-FileHash -Algorithm SHA256 -LiteralPath $source).Hash
+if ($CheckOnly) { Write-Output "Verified saved session $Session : $before"; return }
+$directory = Join-Path $PSScriptRoot 'private-originals'
+New-Item -ItemType Directory -Path $directory -Force | Out-Null
+$destination = Join-Path $directory $entry[2]
+if (Test-Path -LiteralPath $destination) { throw 'Archive exists; do not overwrite an original.' }
+Copy-Item -LiteralPath $source -Destination $destination
+$after = (Get-FileHash -Algorithm SHA256 -LiteralPath $source).Hash
+$captured = (Get-FileHash -Algorithm SHA256 -LiteralPath $destination).Hash
+if ($before -ne $after -or $after -ne $captured) { throw 'Source changed; capture is incomplete. Retain it as a snapshot and capture again after saving stops.' }
+Write-Output "$destination : $captured"
+Write-Output 'Private preservation only. Review and prepare an original-format submission artifact, then update the inventory.'

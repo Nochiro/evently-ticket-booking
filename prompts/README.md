@@ -51,3 +51,17 @@ Co-authored-by: Codex <AI@users.noreply.github.com>
 ```
 
 If the baseline was authored with ChatGPT, also add `Co-authored-by: ChatGPT <AI@users.noreply.github.com>` to the same trailer block when committing that contribution. Do not add a tool merely because it appears in an example.
+
+## Phase 1 preservation update ? 12 December 2026
+
+Earlier investigation/proposed-attribution statements above are historical. The owner explicitly confirmed ChatGPT's planning contribution and authorized the foundation commit; `c33840e` credits Codex and ChatGPT. Phase 1 implementation commits credit Codex only. The completed Phase 0 native session is now preserved privately and hash-verified; see session-inventory.md. Earlier ChatGPT original exports remain missing.
+
+Current Phase 1 thread: `01a265d3-affc-7061-a042-09759145282a`, exact native source `C:\Users\Admin\.codex\sessions\2026\12\11\rollout-2026-12-11T21-28-22-01a265d3-affc-7061-a042-09759145282a.jsonl`. It includes the resumed request; do not split it into a summary or mark a pre-final snapshot complete. After the final reply and client save:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File prompts/archive-session.ps1 -Session phase1
+```
+
+The process-scoped policy option makes no persistent policy change. The script reads only allowlisted exact sessions, verifies identity, final-response ordering and terminal task_complete, refuses overwrite, copies original bytes and checks source/copy hashes. It does not modify originals or publish anything. The phase0 CheckOnly path was executed successfully. Phase1 capture deliberately remains unexecuted until this active session finishes. If further turns append to a captured source, preserve each earlier original and use a new capture filename after saving stops; never silently overwrite it.
+
+Both this script and the older copy instructions produce ignored private evidence only. Record the final checksum/completeness in the inventory, review privacy/assessment redistribution, then include an approved original-format artifact in nonignored prompts/ or an approved accessible share link. A Git bundle excludes ignored archives. Preserve every ChatGPT export too; private preservation alone does not satisfy submission.

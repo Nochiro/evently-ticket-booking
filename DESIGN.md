@@ -1,6 +1,6 @@
 # Evently — design contract
 
-Status: original Phase 0 direction approved by the owner for Phase 1; rendered visual acceptance remains Phase 5. No frontend, assets, rendered pages or accessibility certification exist yet. Implementation follows [API contract](docs/api-contract.md) and [assumptions](docs/assumptions.md).
+Status: original Phase 0 direction approved by the owner for Phase 1; rendered visual acceptance remains Phase 5. Phase 1 now has a minimal shell and rendered screenshots; full product visual acceptance and accessibility certification are not claimed. Implementation follows [API contract](docs/api-contract.md) and [assumptions](docs/assumptions.md).
 
 ## Identity and design philosophy
 

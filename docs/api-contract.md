@@ -1,8 +1,8 @@
 # Evently API contract
 
-Status: owner-approved on 11 December 2026 with the Phase 1 amendments; the eleven required methods and paths are fixed. Policies reference [A01–A18](assumptions.md). No routes are implemented. All JSON objects reject unknown fields. API version is implicit in `/api` for this assessment; a later version must not silently break these paths.
+Status: owner-approved on 11 December 2026 with the Phase 1 amendments; the eleven required methods and paths are fixed. Policies reference [A01–A18](assumptions.md). Only the two health routes are implemented in Phase 1; business routes remain deferred. All JSON objects reject unknown fields. API version is implicit in `/api` for this assessment; a later version must not silently break these paths.
 
-Final source review verified all eleven routes/access rules and `tickets`/`seats` names against assessment pages 1–2. Other schema types, status codes and query names remain proposals. Approved policy amendments are recorded in assumptions.md; feature routes remain deferred beyond Phase 1.
+Final source review verified all eleven routes/access rules and `tickets`/`seats` names against assessment pages 1–2. Other schema types, status codes and query names are approved engineering choices rather than official assessment mandates. Approved policy amendments are recorded in assumptions.md; feature routes remain deferred beyond Phase 1.
 
 ## Common types and schemas
 
@@ -70,7 +70,7 @@ All present filters combine with AND and the upcoming condition. Reject reversed
 
 Register static `/api/events/search` before additive `GET /api/events/{id}`. Tests exercise literal `/search`, UUID detail, nonexistent ID and malformed ID separately. Dynamic routes use the exact `{id}` contract.
 
-## Additive endpoints (proposed, not replacements)
+## Approved additive endpoints (not replacements)
 
 - `GET /api/events/{id}`: authenticated, 200 Event including past event for history links; 404 missing, 422 malformed. Booking eligibility still comes from server time/inventory.
 - `GET /api/auth/me`: authenticated, 200 User for current DB role; 401 invalid subject/token.

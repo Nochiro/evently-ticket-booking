@@ -1,6 +1,6 @@
 # Proposed architecture
 
-Status: Phase 0 design only. Scope/authority: [baseline](../PROJECT_SPEC.md), [assumptions](assumptions.md), [ADRs](adr/README.md). No application, schema or deployment has been implemented.
+Status: approved design; Phase 1 implements only runtime/configuration/session/migration/health and shell infrastructure. Domain modules/schema below remain planned. Scope/authority: [baseline](../PROJECT_SPEC.md), [assumptions](assumptions.md), [ADRs](adr/README.md). Only foundation runtime is implemented; domain schema and deployment remain unimplemented.
 
 ```mermaid
 flowchart LR
@@ -49,3 +49,5 @@ Phase 1 will introduce Compose services for PostgreSQL, explicit one-shot migrat
 The frontend dev server proxies `/api`; deployed static assets and API should use the same origin where practical. The API remains stateless except PostgreSQL. Keep DB private in production, bind local development ports to loopback, use environment configuration and non-root containers where supported. No image pulls, containers, migration scaffolding or workflows were created in Phase 0.
 
 CI will run backend lint/tests against the same PostgreSQL major, frontend lint/types/tests/build, migration-from-empty verification and smoke checks. Pin toolchain, lock transitive dependencies and pin reviewed Actions revisions. Actual startup commands and screenshots belong in README only after verified. Architectural scaling limits and triggers are in [scaling strategy](scaling-strategy.md).
+
+Phase 1: migration completion gates API startup; health probes verify both services. Tests have separate credentials, tmpfs/network and URL/server identity guards before cleanup. No domain tables exist. Non-root images copy source and rebuild after edits; live-reload mounts remain a later convenience. CI is authored but has no hosted run.

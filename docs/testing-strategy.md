@@ -1,12 +1,12 @@
 # Test-first engineering strategy
 
-Status: planned. No executable application tests exist or ran during Phase 0. [Traceability](requirements-traceability.md) defines planned cases; [Phase 0 report](phase-0-report.md) separates documentation checks from application evidence.
+Status: Phase 1 foundation harness/tests now execute; future domain acceptance remains planned. No executable application tests existed or ran during Phase 0. [Traceability](requirements-traceability.md) defines planned cases; [Phase 0 report](phase-0-report.md) separates documentation checks from application evidence.
 
 ## RED, GREEN, REFACTOR
 
 For each small behavior: name Rxx/Txx, write the acceptance statement and focused test, run it and inspect why it fails. A missing database, dependency or broken import is infrastructure failure, not proof of the intended business behavior. Preserve the genuine RED commit only after that distinction is clear. Implement the minimum behavior, rerun focused plus impacted tests, preserve GREEN. Refactor only with a concrete benefit, rerun tests and commit separately if changed. Do not generate a full service then write tests around it. Keep actual outputs and honest timestamps; no invented historical evidence.
 
-Commit messages identify behavior and real AI contributors with two blank lines before trailers. Phase 0 has no test-driven code change or fabricated RED/GREEN commit. The first foundation commit is deferred until owner review. Subsequent authorized feature phases preserve actual TDD history; intentional RED commits may fail CI, the final submission head must pass.
+Commit messages identify behavior and real AI contributors with two blank lines before trailers. Phase 0 has no test-driven code change or fabricated RED/GREEN commit. The owner approved the foundation commit and Phase 1; c33840e preserves that baseline. Subsequent authorized feature phases preserve actual TDD history; intentional RED commits may fail CI, the final submission head must pass.
 
 ## Layers and boundaries
 
@@ -39,7 +39,7 @@ Inject a clock returning aware UTC; production mutation adapter uses post-lock P
 
 ## CI and evidence
 
-Backend job: locked install, Ruff check/format check, migration from empty, Pytest unit/integration/races and coverage. Frontend job: npm ci, ESLint, strict typecheck, Vitest interactions and production build. Integration job: Compose startup and real browser smoke where feasible. Pin reviewed GitHub Actions SHAs with minimal read permissions; no deployment secrets needed for checks. CI files are Phase 1/7 work, not created yet.
+Backend job: locked install, Ruff check/format check, migration from empty, Pytest unit/integration/races and coverage. Frontend job: npm ci, ESLint, strict typecheck, Vitest interactions and production build. Integration job: Compose startup and real browser smoke where feasible. Pin reviewed GitHub Actions SHAs with minimal read permissions; no deployment secrets needed for checks. The Phase 1 CI file now exists; hosted execution remains unverified.
 
 Proposed backend line target >=90% if feasible, plus deliberate branch coverage of auth/booking/cancel failures. Report measured lines/branches and gaps; never hide important modules or disable tests to inflate numbers. Frontend coverage should concentrate on state transitions and required interactions, not a ceremonial percentage. Manual browser evidence is acceptable only where the baseline permits it and must be labelled manual with actual steps/outcomes, not automated coverage.
 

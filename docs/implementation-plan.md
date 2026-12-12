@@ -19,7 +19,7 @@ The owner approved Phase 0, the first foundation commit and Phase 1 on 11 Decemb
 
 Baseline total: 15 h 45 min including buffer. The remaining Phase 1–8 estimate is 13 h plus 2 h buffer, and may be longer. Do not cut official functionality, TDD evidence, transaction tests or AI transparency to fit this estimate. Cut P1/P2 first. Re-estimate after Docker starts and dependency resolution; if the remaining P0 work does not fit, tell the owner early with concrete remaining requirements.
 
-## Phase 1 entry checklist (not executed)
+## Phase 1 entry checklist (historical plan; actual evidence in test-report.md)
 
 1. Owner reviews proposed assumptions/API/ADRs and gives permission for the first foundation commit and next phase. Confirm earlier planning provenance for trailers.
 2. Confirm adequate disk/memory; the final review now reaches Docker Desktop's Linux engine, but C: has very little free space. No automatic pruning/deleting unrelated images or files. Python and PostgreSQL can run entirely in approved containers; native installs are unnecessary for this workflow.
@@ -36,3 +36,5 @@ State requirement IDs implemented, actual commands/results and failures, genuine
 P1 order: live deployment/CI-CD -> richer observability -> measured load tests -> idempotency/rate limits -> useful product refinements -> optional metrics tooling. Check provider costs/limits and obtain explicit deployment/publication approval at that time. P2 follows [scaling triggers](scaling-strategy.md), never automatic. The assessment PDF's submission section is now verified, but its upload link is a placeholder; obtain the actual submission destination from the owner's email. CI/CD and deployment are official differentiators, not required core functionality; simple CI remains our own P0 commitment.
 
 Documentation budget after this review: freeze the initial environment/Phase 0 reports as dated evidence, keep ADRs stable until a decision changes, and update API/assumptions/test mapping only for real changes. Use lockfiles as installed-version authority once resolved. No new planning documents or general documentation rewrite before implementation; prioritize test-first slices when the next phase is authorized.
+
+Phase 1 completion work is recorded in test-report.md. Stop at owner review; Phase 2 auth/RBAC remains unauthorized until that gate.
