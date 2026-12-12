@@ -4,7 +4,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 UV_LINK_MODE=copy UV_PROJECT_EN
 RUN pip install --no-cache-dir uv==0.13.14 && useradd --create-home --uid 10001 evently
 WORKDIR /app
 COPY pyproject.toml uv.lock ./
-RUN uv sync --locked && uv pip check
+RUN uv sync --locked && uv pip check && chown evently:evently /app
 COPY --chown=evently:evently . .
 USER evently
 EXPOSE 8000

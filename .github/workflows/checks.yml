@@ -1,0 +1,40 @@
+name: Foundation checks
+on: [push, pull_request, workflow_dispatch]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      DEV_DB_PASSWORD: ci-only-development-password
+      TEST_DB_PASSWORD: ci-only-test-password
+    steps:
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
+      - name: Build locked toolchains
+        run: |
+          docker compose config --quiet
+          docker compose build backend frontend
+      - name: Backend checks on isolated PostgreSQL
+        run: |
+          docker compose --profile test run --rm backend-test ruff check .
+          docker compose --profile test run --rm backend-test ruff format --check .
+          docker compose --profile test run --rm backend-test pytest --cov=app --cov-branch
+      - name: Frontend checks
+        run: |
+          docker compose --profile test run --rm frontend-test npm run typecheck
+          docker compose --profile test run --rm frontend-test npm run lint
+          docker compose --profile test run --rm frontend-test npm test
+          docker compose --profile test run --rm frontend-test npm run build
+      - name: Startup and whitespace
+        run: |
+          docker compose up -d --wait
+          curl --fail http://localhost:8000/health/live
+          curl --fail http://localhost:8000/health/ready
+          curl --fail http://localhost:5173/health/ready
+          git diff --check
+      - name: Stop project services
+        if: always()
+        run: docker compose --profile test down
