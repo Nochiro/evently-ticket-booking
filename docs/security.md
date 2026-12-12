@@ -37,4 +37,18 @@ No credentials, identity documents, private contact data or unrelated AI convers
 
 ## Known gaps
 
-No implementation has been tested. P0 has no immediate JWT revocation, refresh rotation, distributed rate limiting, email verification or password reset. Unknown booking outcomes are not safely auto-retriable without P1 idempotency. Dependency metadata review is not a vulnerability scan. No cloud/public service was created; deployment safety must be reviewed in that later context.
+Phase 2 implements and tests the authentication controls; observed results are in [the test report](test-report.md). P0 has no immediate JWT revocation, refresh rotation, distributed rate limiting, email verification or password reset. Unknown booking outcomes are not safely auto-retriable without P1 idempotency. Dependency metadata review is not a vulnerability scan. No cloud/public service was created; deployment safety must be reviewed in that later context.
+
+## Phase 2 implementation decisions
+
+The approved model has no disabled-user flag; a missing/deleted UUID subject is rejected. `current_user` returns an explicit DTO after closing its read session; `require_admin` checks its current database role. Future event/booking services must use fresh mutation sessions and wire these dependencies into each route. Those route-specific checks remain future-phase evidence.
+
+JWT issuance uses HS256 only, required canonical UUID subject, integer issued-at/expiry and configured issuer/audience (`EVENTLY_JWT_ISSUER` / `EVENTLY_JWT_AUDIENCE`, defaults `evently-api` / `evently-web`). Validation allows zero clock leeway: expired tokens and any future issued-at are rejected. Instances need synchronized clocks and identical signing/configuration values. `EVENTLY_JWT_SECRET` is required in every environment; obvious weak/placeholder material is rejected, and known test/CI fixture prefixes are rejected in production. Length/diversity checks cannot prove entropy: operators must generate independent random production material.
+
+Argon2id uses the library's RFC 9106 low-memory profile: 65,536 KiB, time cost 3, parallelism 4, 16-byte salt and 32-byte hash. At most two hash/verify operations run concurrently per process (128 MiB profile memory, excluding runtime overhead). This bounds active hash work; it is not request rate limiting or a bound on the request queue. Unknown accounts perform dummy verification; responses remain generic, without a claim of exact timing equality. Login reads close before password verification; registration and provisioning hash before opening write transactions. Hash rehash/rotation is not added speculatively.
+
+The CLI uses environment inputs and a conflict-safe PostgreSQL insert, never updates existing credentials or promotes customers, and reports sanitized failure with exit 1. Registration relies on normalized-email UNIQUE plus role/normalization CHECK constraints, handles only the named duplicate-email constraint as 409, and returns success after commit. SQLAlchemy hides bound parameters; database exceptions have a dedicated sanitized handler to prevent unredacted driver diagnostics escaping to server exception logging. This is not a comprehensive logging/security audit.
+
+Read-only database outages and registration flush failures return sanitized 503 only after their session/transaction has exited. A registration commit failure keeps the sanitized 500 path; no automatic retry or false rollback promise is introduced. The fault-injection test fails before the physical commit, so it verifies error classification/rollback and does not simulate an actual lost commit acknowledgement.
+
+Container measurement (five sequential operations, no test pass/fail timing threshold): hash min/median/max 124.64/144.97/197.45 ms; verification 118.78/121.81/133.93 ms. This local sample is not an abuse-resistance or capacity claim; retune and remeasure on the deployment runtime.

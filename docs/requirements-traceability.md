@@ -24,6 +24,8 @@ All implementation/test statuses are **planned / not run** in Phase 0. R IDs ret
 
 ## Authentication and authorization
 
+Observed Phase 2: R02 T01–T06 and reusable authorization/provisioning subset of R04/T09 are exercised against real PostgreSQL. T02 synchronizes two actual INSERT connections and checks one committed row; T03 includes A14 boundaries and protected-field injection. T40 covers user role/normalization/uniqueness constraints; T42 verifies empty/repeat/downgrade/re-upgrade migrations and metadata drift. T45 includes sanitized failure handling and known-outage/commit-ambiguity distinction. R11 T60/T61 preserves executed RED/GREEN/refactor history and complete verification. T07/T08 and the four actual admin event operations remain Phase 3/4 work; no unimplemented routes are claimed protected. T50 auth pages remain Phase 5. See the [actual Phase 2 results](test-report.md).
+
 | Test | Behavior and assertions | Level |
 |---|---|---|
 | T01 | Register valid customer; normalized email/name; response no raw password/hash; DB contains verifiable Argon2id, not plaintext | API/DB |

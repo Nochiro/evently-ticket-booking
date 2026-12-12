@@ -1,16 +1,18 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('phase0', 'phase1')]
+    [ValidateSet('phase0', 'phase1', 'phase2')]
     [string] $Session,
     [switch] $CheckOnly
 )
 $ErrorActionPreference = 'Stop'
 $sessions = @{
     phase0 = @('rollout-2026-12-11T19-45-13-01a26575-41a3-78f0-9b64-19f314971fc5.jsonl', '01a26575-41a3-78f0-9b64-19f314971fc5', 'codex-phase-0-final-review.original.jsonl')
-    phase1 = @('rollout-2026-12-11T21-28-22-01a265d3-affc-7061-a042-09759145282a.jsonl', '01a265d3-affc-7061-a042-09759145282a', 'codex-phase-1.original.jsonl')
+    phase1 = @('rollout-2026-12-11T21-28-22-01a265d3-affc-7061-a042-09759145282a.jsonl', '01a265d3-affc-7061-a042-09759145282a', 'codex-phase-1-final.original.jsonl')
+    phase2 = @('rollout-2026-12-12T06-23-59-01a267be-1025-78d0-b5da-d6d5d9d46577.jsonl', '01a267be-1025-78d0-b5da-d6d5d9d46577', 'codex-phase-2.original.jsonl')
 }
 $entry = $sessions[$Session]
-$source = Join-Path $env:USERPROFILE ('.codex\sessions\2026\12\11\' + $entry[0])
+$sessionDate = if ($Session -eq 'phase2') { '2026\12\12' } else { '2026\12\11' }
+$source = Join-Path $env:USERPROFILE ('.codex\sessions\' + $sessionDate + '\' + $entry[0])
 $rows = @(Get-Content -LiteralPath $source -Encoding UTF8 | ForEach-Object { $_ | ConvertFrom-Json })
 if ($rows[0].payload.id -ne $entry[1]) { throw 'Session identity mismatch.' }
 $lastUser = -1

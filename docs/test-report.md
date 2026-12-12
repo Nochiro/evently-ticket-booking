@@ -79,3 +79,48 @@ Run/start/stop commands are in [README](../README.md). Recommended next phase, *
 Staged review and `git diff --cached --check` pass. Audit inspected 72 intended tracked files and resolved 60 local Markdown links (zero missing); reference PDFs, original private transcripts, `.env`, dependencies and `.verification/` are untracked/ignored as intended. Both PDF SHA-256 values match the Phase 0 originals. No generated local password value or checked private-key/GitHub-token/AWS-key pattern was found in tracked files; this limited scan is not a security certification. All existing commits have truthful contributors and two empty lines before the trailers. No remote exists. Final Git status/hash are reported after the gate commit in chat.
 
 The rebuilt final backend image independently ran all 38 tests with the same 99% combined coverage and one deprecation warning (exit 0, 3.00 seconds). Current generated OpenAPI lists only `/health/live` and `/health/ready`. Development PostgreSQL/backend/frontend are healthy; migration service exited 0. No feature phase was started beyond this foundation.
+
+## Phase 2 authentication/RBAC — 12 December 2026 (IST)
+
+Observed evidence, not planned acceptance: final `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` exited **0**. Its private local log is `.verification/phase-2-final-verification.log`; the earlier complete 133-test run is separately retained in `.verification/phase-2-verification.log`.
+
+| Executed check | Final result |
+|---|---|
+| Compose config/build; locked uv install and pip check | Exit 0; 40 compatible installed Python packages |
+| `docker compose --profile test run --rm backend-test ruff check .` | Exit 0 |
+| Same runner: `ruff format --check .` | Exit 0; 29 Python files formatted |
+| Same runner: `pytest --cov=app --cov-branch` | Exit 0; **137 passed, 0 failed/skipped**, 1 existing HTTPX deprecation warning; 94.28 s |
+| Backend coverage (real CLI subprocesses included) | **97% combined**; 331 statements / 4 missed, 50 branches / 7 partial. Statement coverage 327/331 = 98.79%; no exclusions added |
+| Frontend runner: `npm run typecheck`, `npm run lint`, `npm run test`, `npm run build` | Each exit 0; **2 Vitest tests passed**, 0 failed/skipped; production bundle built |
+| Development startup and live/ready/proxy HTTP checks | Exit 0; live=ok, ready=ready, proxied ready=ready |
+| `npm.cmd test` in tools/browser | Exit 0; Edge 159.0.4402.55, all six widths 320–1440px, keyboard skip/focus, no overflow/browser errors, reduced motion and proxy pass; rendered text contrast minimum 5.21:1 |
+| `docker compose run --rm --no-deps migrate alembic check` | Exit 0; no new upgrade operations |
+| PostgreSQL identity/data check | Development `evently_dev`, migration `0002_users`, **0 users**; separate test target/user `evently_test` |
+| Diff/secret/history review | `git diff --check` exit 0; 89 tracked files audited, no actual generated local secret found; .env/reference PDFs/private originals untracked; no remote |
+
+The pytest command uses actual PostgreSQL 17.12. Tests verify empty/repeated/downgrade/re-upgrade migrations; direct UNIQUE/role/normalization constraints; independent committed duplicate-registration connections synchronized immediately before INSERT; password boundaries/hash verification; prohibited fields; generic login failure; malformed/tampered/expired/wrong-key/wrong-algorithm/wrong-issuer/audience/missing-claim/invalid-subject tokens; deleted users; current-role authorization; CLI idempotence/no promotion/no reset; rollback and safe API failures. The commit fault is injected before the physical commit and does not prove behavior after a real lost commit acknowledgement.
+
+### Genuine development history
+
+Focused RED commands were `docker compose --profile test run --rm --no-deps --volume 'D:\Event Booking Project\backend:/app' backend-test pytest <file> -q` (registration initially used `--build` rather than the source mount). `-x` was used for the initial registration/login/CLI failures; privacy and availability ran all focused cases. Each observed missing behavior preceded its implementation commit.
+
+| Slice / requirements | Verified RED commit and observation | Verified GREEN commit / regression |
+|---|---|---|
+| Registration R02 T01–T03/T40 | `92d81ef`: 404 instead of 201 | `71cb9c4`: 68 passed |
+| Login/JWT/current roles R02/R04 T04–T06/T09 subset | `7f6374b`: login 404 instead of 200 | `8467ddb`: 120 passed |
+| Admin provisioning/production key R04 T09 | `9f724a2`: missing CLI; known test key accepted in production | `1a48c6f`: 129 passed |
+| Shared validation/fixtures | Genuine refactor `a3b9c94`, no behavior added | 129 passed after refactor |
+| Error privacy/OpenAPI R02/R11 T45/T61 | `90d408b`: 3 privacy/schema failures; CI key also accepted | `62c7d0c`: complete script, 133 backend/2 frontend passed |
+| Known outage vs commit ambiguity A17/T45 | `7071b22`: 3 wrong-status failures (500 vs 503), existing commit safeguard passed | `1a505e0`: complete final script, 137 backend/2 frontend passed |
+
+All commits have the correct Codex coauthor. Final audit found Git's default cleanup collapsed the required two empty lines to one in the first **ten** Phase 2 commits (`92d81ef` through `7071b22`). This is an agent formatting error; a message-only correction was requested because AGENTS.md requires explicit history-rewrite authorization. No history has been rewritten. `1a505e0` uses `--cleanup=verbatim` and its separator was verified. Preserve genuine RED/GREEN trees/order and an original-history backup if correction is authorized.
+
+Intermediate failures were retained honestly: the direct-role fixture initially exceeded VARCHAR length rather than exercising CHECK (changed to invalid role `owner`); the migration test assumed table enumeration order (changed to set equality); an HTTPX null-body test omitted JSON content type (made explicit); signing-key validation exposed its raw input before hide_input_in_errors was enabled. Initial Ruff findings were fixed. An inline benchmark failed on Windows quoting (exit 1), then the same measurement from a private script passed. None of these infrastructure/test-fixture errors substitutes for the verified missing-feature REDs above. Docker/git initially required sandbox escalation; no global install, remote, push or deployment occurred.
+
+### Security and remaining gate limitations
+
+A14 passwords preserve exact input, 8–128 Unicode characters; Argon2id RFC 9106 low-memory profile (64 MiB, time cost 3, parallelism 4) runs outside DB transactions with two concurrent operations per process. Five sequential local hash operations measured min/median/max 124.64/144.97/197.45 ms; verification 118.78/121.81/133.93 ms (exit 0). This is a small runtime sample, not throughput/abuse evidence. HS256 tokens require canonical UUID subject, integer iat/exp, issuer/audience and 30-minute expiry, with zero leeway; role claims cannot elevate privileges. The approved model has no disabled flag. Public registration is customer-only. The explicit CLI never promotes existing customers or resets existing admin credentials. Safe DTOs exclude hashes, and SQL/database failures are sanitized.
+
+Coverage gaps remain in defensive non-email integrity failure handling, canonical-subject rejection and configuration/handler branches; CLI branches are partially covered even though every CLI statement is measured. No rate limiting, immediate revocation, refresh tokens, email verification, password reset or comprehensive CVE/security scan is claimed. T07/T08 and actual admin event-route protection await their feature phases; frontend auth pages and full browser auth/booking flows are deferred. The existing HTTPX deprecation warning is unsuppressed. CI configuration is updated but hosted CI was not run.
+
+Native Phase 0/1 originals are privately preserved. Phase 2 remains active and requires post-final capture; earlier ChatGPT originals and submission/privacy review remain outstanding. See prompts/session-inventory.md. Stop here for Phase 2 owner review; Phase 3 is not authorized.

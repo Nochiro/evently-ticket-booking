@@ -1,6 +1,6 @@
 # Evently ? Event Ticket Booking System
 
-An original FastAPI/PostgreSQL API and React/TypeScript/Tailwind application for the Incubyte TDD assessment. **Phase 1 executable foundation is implemented; awaiting owner review before Phase 2.** Health endpoints and a minimal editorial shell run. All eleven business endpoints and product workflows remain for later feature-specific TDD phases. No payment processing or deployment is claimed.
+An original FastAPI/PostgreSQL API and React/TypeScript/Tailwind application for the Incubyte TDD assessment. **Phase 2 authentication and RBAC are implemented; awaiting owner review.** Registration, login, current-user API, secure admin provisioning, health endpoints and the minimal editorial shell run. Event/booking APIs and product pages remain for later phases. No payment processing or deployment is claimed.
 
 Deadline: **13 December 2026, 22:00 IST**. The assessment/FAQ remain private. [Specification](PROJECT_SPEC.md), [approved policies](docs/assumptions.md), [API contract](docs/api-contract.md), [design](DESIGN.md), [architecture](docs/architecture.md), [ADRs](docs/adr/README.md) and [traceability](docs/requirements-traceability.md) define the contract. [Phase 0 report](docs/phase-0-report.md) is historical; [test report](docs/test-report.md) records current evidence.
 
@@ -14,7 +14,7 @@ From the project root, **on a clean checkout without an existing `.env`**:
 Copy-Item .env.example .env
 ```
 
-Replace both placeholder passwords in `.env` with different local URL-safe random values (hex is suitable). Do not overwrite an existing `.env`, commit it or use these development services as production configuration. This workspace already has generated local values. Both variables are required by Compose, even when targeting only one database.
+Replace both placeholder database passwords with different local URL-safe random values (hex is suitable). Replace `JWT_SECRET` with independently generated random material of at least 32 bytes; 48 random bytes encoded as hex/base64 is suitable. Never use a memorable phrase. Do not overwrite an existing `.env`, commit it or use these development services as production configuration. This workspace already has generated local values. All three variables are required by Compose, even when targeting only one database.
 
 ```powershell
 docker compose config --quiet
@@ -23,7 +23,7 @@ docker compose up --build -d --wait
 
 Open [frontend](http://localhost:5173), [API documentation](http://localhost:8000/docs), [liveness](http://localhost:8000/health/live) or [readiness](http://localhost:8000/health/ready). Only loopback HTTP ports are published; neither database publishes a host port. Vite proxies `/api` and `/health` to the backend. The shell has no event data or unimplemented controls.
 
-PostgreSQL health precedes the explicit one-shot `migrate` service; migration success precedes backend startup; backend readiness precedes frontend startup. Readiness checks DB connectivity and the Alembic head. `0001_environment` establishes a version marker without domain tables. Source is copied into images: after edits rerun `docker compose up --build -d --wait`. Live reload mounts are not configured yet.
+PostgreSQL health precedes the explicit one-shot `migrate` service; migration success precedes backend startup; backend readiness precedes frontend startup. Readiness checks DB connectivity and the Alembic head. `0001_environment` establishes the version marker; `0002_users` adds constrained user identities. Source is copied into images: after edits rerun `docker compose up --build -d --wait`. Live reload mounts are not configured yet.
 
 ```powershell
 docker compose logs --tail 50 backend frontend
@@ -72,12 +72,35 @@ Locks: [Python](backend/uv.lock), [frontend](frontend/package-lock.json), [brows
 
 **Contributions:** ChatGPT contributed the earlier planning baseline, explicitly confirmed by the owner. Codex reviewed the complete assessment/FAQ and baseline, researched publisher documentation/metadata, authored planning/design/API/test documents, and implemented/debugged Phase 1 containers, configuration, migrations, tests, health/errors, shell and verification scripts. Codex executed checks and inspected rendered screenshots. No subagents, third-party design skills, previous projects or external application implementations were used. Phase 0 archival investigation used the built-in OpenAI Docs skill; Phase 1 inspected only the two identified native session files.
 
-**Owner decisions:** the owner supplied requirements, stack, deadline, phase gates and Evently direction; approved A01?A18 with amendments; authorized local commits; and confirmed ChatGPT provenance. The owner has not yet reviewed the completed Phase 1 implementation. Generated code is not described as manual work.
+**Phase 2 contribution:** Codex authored and verified authentication, PostgreSQL user migration, JWT/RBAC dependencies, admin CLI, security/failure tests and the shared-validation refactor. Native originals are preserved privately; the active Phase 2 archive needs post-final capture. No subagents or external implementation code were used.
+
+**Owner decisions:** the owner supplied requirements, stack, deadline, phase gates and Evently direction; approved A01?A18 with amendments; approved Phase 1 and authorized Phase 2/local commits; and confirmed ChatGPT provenance. Generated code is not described as manual work. Phase 2 awaits owner review.
 
 **Impact and limits:** AI accelerated implementation and surfaced compatibility, test-target override and container-permission issues. Genuine executed failures precede settings, health/error and shell implementations, with separate RED/GREEN commits. PostgreSQL checks prove foundation isolation/lifecycle, not future booking correctness. The owner still needs to understand and review the code; AI output, coverage and passing tests do not establish hidden-test compliance.
 
-**History:** [inventory](prompts/session-inventory.md) tracks originals/hashes/missing exports. Completed Phase 0 JSONL is preserved byte-for-byte in an ignored private archive; submission/privacy review remains. Earlier ChatGPT exports are missing. Capture this active Phase 1 session after its final response using [the exact-session procedure](prompts/README.md). An ignored private copy is absent from a repository/bundle and does not satisfy submission. Do not summarize/convert originals; record any permitted redactions. AI-assisted commits credit only contributing tools with two empty lines before trailers.
+**History:** [inventory](prompts/session-inventory.md) tracks originals/hashes/missing exports. Completed Phase 0/1 native JSONL is privately preserved; submission/privacy review remains. Earlier ChatGPT exports are missing. Capture this active Phase 2 session after its final response using [the exact-session procedure](prompts/README.md). Its pre-gate snapshot is incomplete and source equality was not verified while the live file was locked. Ignored private copies are absent from a repository/bundle and do not satisfy submission. Do not summarize/convert originals; record permitted redactions. All Phase 2 commits credit Codex; ten early commits have a trailer-spacing defect pending permission for a message-only history correction. Later commits use verified verbatim spacing.
 
 ## Next gate
 
-Review Phase 1 and its [actual evidence](docs/test-report.md), then authorize Phase 2 auth/RBAC TDD. Authentication, event CRUD/search, booking/cancellation, domain schema and full product pages remain unimplemented. Remote, push, publication, deployment and optional infrastructure remain outside this phase.
+Review Phase 2 and its [actual evidence](docs/test-report.md) before Phase 3 event administration/search. Booking/cancellation and full product pages remain unimplemented. Remote, push, publication, deployment and optional infrastructure remain outside this phase.
+
+## Authentication and administrator setup
+
+Use JSON `POST /api/auth/register` (`name`, `email`, `password`), then `POST /api/auth/login` (`email`, `password`). Registration returns a customer without a token; login returns a 30-minute bearer token. Send `Authorization: Bearer <token>` to `GET /api/auth/me`. Passwords preserve all characters and must be 8–128 characters for registration; login accepts nonempty passwords up to 128. Unknown request fields, including `role`, fail. The frontend remains the foundation shell; authentication pages are Phase 5.
+
+After starting the stack, provision an administrator explicitly in PowerShell. The password is read without display and passed through the process environment, never a command argument or seed file:
+
+```powershell
+$env:EVENTLY_ADMIN_NAME = 'Administrator'
+$env:EVENTLY_ADMIN_EMAIL = 'admin@example.com'
+$adminPassword = Read-Host 'Initial admin password (8–128 characters)' -AsSecureString
+try {
+    $env:EVENTLY_ADMIN_PASSWORD = [System.Net.NetworkCredential]::new('', $adminPassword).Password
+    docker compose run --rm --no-deps --env EVENTLY_ADMIN_NAME --env EVENTLY_ADMIN_EMAIL --env EVENTLY_ADMIN_PASSWORD backend python -m app.auth.admin
+} finally {
+    Remove-Item Env:EVENTLY_ADMIN_PASSWORD -ErrorAction SilentlyContinue
+    $adminPassword.Dispose()
+}
+```
+
+Repeat provisioning preserves the existing admin password. An existing customer email fails and is never promoted. The CLI reports only generic success/failure (exit 0/1). Public registration cannot create admins. Current roles come from PostgreSQL on each protected request. Logout/reload behavior, rate-limit gaps and signing-key requirements are described in [security](docs/security.md). CI/test signing keys are public fixtures and rejected in production.

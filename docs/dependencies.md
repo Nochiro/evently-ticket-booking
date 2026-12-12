@@ -1,5 +1,7 @@
 # Dependency baseline and verified Phase 1 versions
 
+Phase 2 adds the approved candidate pins: PyJWT 2.15.1, argon2-cffi 25.1.0 and email-validator 2.4.0. `uv.lock` also pins their transitive dependencies; container `uv sync --locked` / `uv pip check` pass (40 installed packages). No dependency from the approved stack was replaced. Router remains deferred. Technical references: [fixed-algorithm JWT validation](https://pyjwt.readthedocs.io/en/stable/api.html), [Argon2 profile/measurement guidance](https://argon2-cffi.readthedocs.io/en/stable/parameters.html), and [pytest-cov subprocess collection](https://pytest-cov.readthedocs.io/en/latest/subprocess-support.html). Coverage enables the supported subprocess patch to measure the real CLI tests; no application lines are excluded.
+
 Original research date: 11 December 2026. The candidate tables below are historical; installed Phase 1 versions/lockfiles take precedence. Package versions below were read from publisher metadata at PyPI/npm; no packages were installed and this is **not a resolved or tested lockfile**. Use this as a compatible candidate set for Phase 1. Recheck yanked releases, security advisories, Python wheels, engine ranges and transitive peers during lock generation. Do not accept dependency warnings with force/legacy-peer-deps.
 
 ## Runtime
