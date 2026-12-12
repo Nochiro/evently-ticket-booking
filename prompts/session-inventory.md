@@ -1,5 +1,7 @@
 # AI session inventory
 
+Phase 5 continues native thread `01a267be-1025-78d0-b5da-d6d5d9d46577`; the owner's exact request attachment is `c99abbfd-fa56-47d2-8ec8-546a2f0158e7/Pasted text.txt`. Preserve the complete original multi-phase thread after the Phase 5 final reply. Approved Phase 4 publication and local Phase 5 TDD commits are authorized; Phase 5 push is not. Only Codex contributes; no subagents or external design installations. Current capture and earlier ChatGPT exports/submission review remain pending.
+
 Phase 4 continues native thread `01a267be-1025-78d0-b5da-d6d5d9d46577`. Preserve the entire original multi-phase JSONL after the final Phase 4 reply; do not split, reconstruct or overwrite prior originals. The owner approved publishing Phase 3 and local Phase 4 TDD commits only. Phase 4 capture is pending while this turn is active; earlier export/submission gaps below remain open. Only Codex contributes; no subagents are used.
 
 Phase 4 is allowlisted as `archive-session.ps1 -Session phase4`, with new private destination `private-originals/codex-phase-4.original.jsonl`. Its CheckOnly call under the documented process execution-policy override returned expected exit 1 for the active-session guard. No complete Phase 4 checksum/capture is claimed. The native source and all earlier originals remain untouched; no transcript was published.
