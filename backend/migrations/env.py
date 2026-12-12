@@ -3,10 +3,11 @@ from sqlalchemy import create_engine, pool
 
 from app.config import Settings
 from app.events.model import Event
-from app.users import Base
+from app.models import Base
+from app.users import User
 
 target_metadata = Base.metadata
-assert Event.__table__.metadata is target_metadata
+assert User.metadata is Event.metadata is target_metadata
 
 
 def run_migrations() -> None:

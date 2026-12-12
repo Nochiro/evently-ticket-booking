@@ -5,16 +5,8 @@ from fastapi import APIRouter, Depends, Request
 from app.auth.dependencies import current_user
 from app.auth.schemas import LoginRequest, LoginResponse, RegisterRequest, UserResponse
 from app.auth.service import login, register
-from app.errors import ApiError, ErrorResponse
-
-
-def require_json(request: Request) -> None:
-    if (
-        request.headers.get("content-type", "").split(";", 1)[0].strip().lower()
-        != "application/json"
-    ):
-        raise ApiError(415, "UNSUPPORTED_MEDIA_TYPE", "Use application/json.")
-
+from app.errors import ErrorResponse
+from app.http import require_json
 
 router = APIRouter(
     prefix="/api/auth",

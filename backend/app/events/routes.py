@@ -5,7 +5,6 @@ from fastapi import APIRouter, Depends, Query, Request
 from fastapi.responses import Response
 
 from app.auth.dependencies import current_user, require_admin
-from app.auth.routes import require_json
 from app.auth.schemas import UserResponse
 from app.errors import ErrorResponse
 from app.events.catalogue import event_detail, list_events
@@ -13,6 +12,7 @@ from app.events.filters import CatalogueQuery, SearchFilters, unique_query_param
 from app.events.json_route import ExactJSONRoute
 from app.events.schemas import AddSeats, EventCreate, EventResponse, EventUpdate
 from app.events.service import add_seats, create_event, delete_event, update_event
+from app.http import require_json
 
 router = APIRouter(
     prefix="/api/events",
