@@ -2,9 +2,9 @@ from alembic import context
 from sqlalchemy import create_engine, pool
 
 from app.config import Settings
+from app.users import Base
 
-# Domain metadata is added with its feature; Phase 1 has no domain tables.
-target_metadata = None
+target_metadata = Base.metadata
 
 
 def run_migrations() -> None:

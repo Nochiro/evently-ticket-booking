@@ -6,7 +6,22 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException
 
 
+class ApiError(Exception):
+    def __init__(self, status: int, code: str, message: str) -> None:
+        self.status = status
+        self.code = code
+        self.message = message
+
+
 def install_error_handlers(app: FastAPI) -> None:
+    @app.exception_handler(ApiError)
+    async def api_error(request: Request, exc: ApiError) -> JSONResponse:
+        return JSONResponse(
+            status_code=exc.status,
+            content={"error": {"code": exc.code, "message": exc.message, "fields": []}},
+            headers={"WWW-Authenticate": "Bearer"} if exc.status == 401 else None,
+        )
+
     @app.exception_handler(HTTPException)
     async def http_error(request: Request, exc: HTTPException) -> JSONResponse:
         code, message = {

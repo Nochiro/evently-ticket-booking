@@ -49,13 +49,26 @@ def test_duplicate_normalized_email_conflicts(client, database: Engine):
         assert connection.scalar(text("SELECT count(*) FROM users")) == 1
 
 
-@pytest.mark.parametrize("change", [
-    {"name": " "}, {"name": "x" * 101}, {"name": True}, {"name": None},
-    {"email": "invalid"}, {"email": "x" * 250 + "@example.com"}, {"email": 123},
-    {"password": "x" * 7}, {"password": "x" * 129}, {"password": None},
-    {"password": 12345678}, {"role": "admin"}, {"id": "chosen"},
-    {"password_hash": "chosen"}, {"created_at": "chosen"},
-])
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"name": " "},
+        {"name": "x" * 101},
+        {"name": True},
+        {"name": None},
+        {"email": "invalid"},
+        {"email": "x" * 250 + "@example.com"},
+        {"email": 123},
+        {"password": "x" * 7},
+        {"password": "x" * 129},
+        {"password": None},
+        {"password": 12345678},
+        {"role": "admin"},
+        {"id": "chosen"},
+        {"password_hash": "chosen"},
+        {"created_at": "chosen"},
+    ],
+)
 def test_invalid_registration_never_writes(client, database: Engine, change):
     response = client.post("/api/auth/register", json={**VALID, **change})
     assert response.status_code == 422
@@ -72,7 +85,9 @@ def test_missing_or_malformed_registration(client, body):
 
 @pytest.mark.parametrize("password", ["x" * 8, "界" * 128, " " * 8])
 def test_approved_password_boundaries(client, password):
-    assert client.post("/api/auth/register", json={**VALID, "password": password}).status_code == 201
+    assert (
+        client.post("/api/auth/register", json={**VALID, "password": password}).status_code == 201
+    )
 
 
 def test_concurrent_duplicate_registration_one_committed_winner(client, database: Engine):
@@ -90,7 +105,9 @@ def test_concurrent_duplicate_registration_one_committed_winner(client, database
     event.listen(engine, "before_cursor_execute", before_insert)
     try:
         with ThreadPoolExecutor(max_workers=2) as workers:
-            futures = [workers.submit(client.post, "/api/auth/register", json=VALID) for _ in range(2)]
+            futures = [
+                workers.submit(client.post, "/api/auth/register", json=VALID) for _ in range(2)
+            ]
             responses = [future.result(timeout=20) for future in futures]
     finally:
         event.remove(engine, "before_cursor_execute", before_insert)
@@ -100,9 +117,14 @@ def test_concurrent_duplicate_registration_one_committed_winner(client, database
         assert connection.scalar(text("SELECT count(*) FROM users")) == 1
 
 
-@pytest.mark.parametrize("column,value", [
-    ("role", "superuser"), ("email", "Ada@example.com"), ("email", " ada@example.com "),
-])
+@pytest.mark.parametrize(
+    "column,value",
+    [
+        ("role", "owner"),
+        ("email", "Ada@example.com"),
+        ("email", " ada@example.com "),
+    ],
+)
 def test_database_enforces_role_and_normalized_identity(client, database: Engine, column, value):
     assert client.post("/api/auth/register", json=VALID).status_code == 201
     with pytest.raises(IntegrityError), database.begin() as connection:
@@ -112,6 +134,10 @@ def test_database_enforces_role_and_normalized_identity(client, database: Engine
 def test_database_unique_email_constraint(client, database: Engine):
     assert client.post("/api/auth/register", json=VALID).status_code == 201
     with pytest.raises(IntegrityError), database.begin() as connection:
-        connection.execute(text("INSERT INTO users (id, name, email, password_hash, role, created_at) "
-                                "SELECT gen_random_uuid(), name, email, password_hash, role, created_at "
-                                "FROM users"))
+        connection.execute(
+            text(
+                "INSERT INTO users (id, name, email, password_hash, role, created_at) "
+                "SELECT gen_random_uuid(), name, email, password_hash, role, created_at "
+                "FROM users"
+            )
+        )

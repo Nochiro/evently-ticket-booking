@@ -5,6 +5,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from app.auth.routes import router as auth_router
 from app.config import Settings
 from app.database import Database
 from app.errors import install_error_handlers
@@ -31,6 +32,7 @@ def create_app() -> FastAPI:
         allow_headers=["Authorization", "Content-Type"],
     )
     install_error_handlers(app)
+    app.include_router(auth_router)
 
     @app.get("/health/live")
     def live() -> dict[str, str]:
