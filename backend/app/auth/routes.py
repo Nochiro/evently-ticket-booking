@@ -19,7 +19,10 @@ def require_json(request: Request) -> None:
 router = APIRouter(
     prefix="/api/auth",
     tags=["Authentication"],
-    responses={500: {"model": ErrorResponse, "description": "Sanitized internal failure"}},
+    responses={
+        500: {"model": ErrorResponse, "description": "Sanitized internal failure"},
+        503: {"model": ErrorResponse, "description": "Known rolled-back database outage"},
+    },
 )
 
 input_errors = {

@@ -21,6 +21,10 @@ class FieldError(BaseModel):
     message: str
 
 
+def temporarily_unavailable() -> ApiError:
+    return ApiError(503, "TEMPORARILY_UNAVAILABLE", "The service is temporarily unavailable.")
+
+
 class ErrorDetail(BaseModel):
     code: str
     message: str

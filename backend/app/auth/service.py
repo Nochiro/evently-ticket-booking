@@ -1,12 +1,12 @@
 from sqlalchemy import select
-from sqlalchemy.exc import IntegrityError
+from sqlalchemy.exc import IntegrityError, OperationalError
 
 from app.auth.passwords import hash_password, verify_password
 from app.auth.schemas import LoginRequest, LoginResponse, RegisterRequest, UserResponse
 from app.auth.tokens import issue_token
 from app.config import Settings
 from app.database import Database
-from app.errors import ApiError
+from app.errors import ApiError, temporarily_unavailable
 from app.users import User
 
 
@@ -18,7 +18,12 @@ def register(database: Database, data: RegisterRequest) -> UserResponse:
                 name=data.name, email=str(data.email), password_hash=password_hash, role="customer"
             )
             session.add(user)
-            session.flush()
+            try:
+                session.flush()
+            except OperationalError:
+                # Exiting begin rolls back; no commit was attempted. Never apply
+                # this mapping around commit, whose outcome may be uncertain.
+                raise temporarily_unavailable() from None
             result = UserResponse.model_validate(user)
     except IntegrityError as exc:
         if getattr(exc.orig.diag, "constraint_name", None) == "uq_users_email":
@@ -30,10 +35,13 @@ def register(database: Database, data: RegisterRequest) -> UserResponse:
 
 
 def login(database: Database, settings: Settings, data: LoginRequest) -> LoginResponse:
-    with database.session() as session:
-        user = session.scalar(select(User).where(User.email == str(data.email)))
-        principal = UserResponse.model_validate(user) if user else None
-        password_hash = user.password_hash if user else None
+    try:
+        with database.session() as session:
+            user = session.scalar(select(User).where(User.email == str(data.email)))
+            principal = UserResponse.model_validate(user) if user else None
+            password_hash = user.password_hash if user else None
+    except OperationalError:
+        raise temporarily_unavailable() from None
     # Password work holds no connection/transaction, including unknown accounts.
     valid = verify_password(password_hash, data.password)
     if not valid or principal is None:

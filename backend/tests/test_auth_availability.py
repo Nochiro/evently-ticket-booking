@@ -20,15 +20,27 @@ def test_known_connection_failure_is_sanitized_503(database: Engine, monkeypatch
     command.upgrade(Config("alembic.ini"), "head")
     settings = Settings()
     token = issue_token(uuid4(), settings)
-    monkeypatch.setenv("EVENTLY_DATABASE_URL", settings.database_url.get_secret_value().replace(":5432/", ":1/"))
+    monkeypatch.setenv(
+        "EVENTLY_DATABASE_URL", settings.database_url.get_secret_value().replace(":5432/", ":1/")
+    )
     with TestClient(create_app()) as client:
         if path == "me":
             response = client.get("/api/auth/me", headers={"Authorization": "Bearer " + token})
         else:
-            body = VALID if path == "register" else {"email": VALID["email"], "password": VALID["password"]}
+            body = (
+                VALID
+                if path == "register"
+                else {"email": VALID["email"], "password": VALID["password"]}
+            )
             response = client.post("/api/auth/" + path, json=body)
         assert response.status_code == 503
-        assert response.json() == {"error": {"code": "TEMPORARILY_UNAVAILABLE", "message": "The service is temporarily unavailable.", "fields": []}}
+        assert response.json() == {
+            "error": {
+                "code": "TEMPORARILY_UNAVAILABLE",
+                "message": "The service is temporarily unavailable.",
+                "fields": [],
+            }
+        }
         assert client.app.state.database.engine.pool.checkedout() == 0
     with database.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM users")) == 0

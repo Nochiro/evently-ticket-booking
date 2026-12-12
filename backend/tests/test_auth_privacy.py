@@ -15,9 +15,9 @@ from app.main import create_app
 def test_auth_openapi_documents_actual_error_envelope():
     schema = create_app().openapi()
     expected = {
-        "/api/auth/register": ("post", {"201", "409", "415", "422", "500"}),
-        "/api/auth/login": ("post", {"200", "401", "415", "422", "500"}),
-        "/api/auth/me": ("get", {"200", "401", "500"}),
+        "/api/auth/register": ("post", {"201", "409", "415", "422", "500", "503"}),
+        "/api/auth/login": ("post", {"200", "401", "415", "422", "500", "503"}),
+        "/api/auth/me": ("get", {"200", "401", "500", "503"}),
     }
     for path, (method, statuses) in expected.items():
         responses = schema["paths"][path][method]["responses"]
