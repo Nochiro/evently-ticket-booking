@@ -1,12 +1,12 @@
 from typing import Annotated
 from uuid import UUID
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Query, Request
 
 from app.auth.dependencies import current_user
 from app.auth.schemas import UserResponse
 from app.bookings.queries import my_bookings
-from app.bookings.schemas import BookingResponse, BookRequest
+from app.bookings.schemas import BookingResponse, BookRequest, HistoryQuery
 from app.bookings.service import book_event, cancel_booking
 from app.errors import ErrorResponse
 from app.events.json_route import ExactJSONRoute
@@ -39,7 +39,9 @@ def book(
 
 @router.get("/bookings/me", response_model=list[BookingResponse])
 def history(
-    request: Request, user: Annotated[UserResponse, Depends(current_user)]
+    request: Request,
+    user: Annotated[UserResponse, Depends(current_user)],
+    query: Annotated[HistoryQuery, Query()],
 ) -> list[BookingResponse]:
     return my_bookings(request.app.state.database, user.id)
 

@@ -16,6 +16,12 @@ class BookRequest(BaseModel):
     tickets: Annotated[int, Field(strict=True, gt=0, le=MAX_SEATS)]
 
 
+class HistoryQuery(BaseModel):
+    """My Bookings accepts no client-controlled selectors or filters."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
 class EventSummary(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
