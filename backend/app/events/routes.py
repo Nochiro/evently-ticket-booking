@@ -2,6 +2,7 @@ from typing import Annotated
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, Query, Request
+from fastapi.responses import Response
 
 from app.auth.dependencies import current_user, require_admin
 from app.auth.routes import require_json
@@ -10,8 +11,8 @@ from app.errors import ErrorResponse
 from app.events.catalogue import event_detail, list_events
 from app.events.filters import CatalogueQuery, SearchFilters, unique_query_parameters
 from app.events.json_route import ExactJSONRoute
-from app.events.schemas import EventCreate, EventResponse
-from app.events.service import create_event
+from app.events.schemas import AddSeats, EventCreate, EventResponse, EventUpdate
+from app.events.service import add_seats, create_event, delete_event, update_event
 
 router = APIRouter(
     prefix="/api/events",
@@ -55,3 +56,34 @@ def search(request: Request, filters: Annotated[SearchFilters, Query()]) -> list
 @router.get("/{id}", response_model=EventResponse, responses={404: {"model": ErrorResponse}})
 def detail(id: UUID, request: Request) -> EventResponse:
     return event_detail(request.app.state.database, id)
+
+
+@router.put(
+    "/{id}",
+    response_model=EventResponse,
+    dependencies=[Depends(require_admin), Depends(require_json)],
+    responses={404: {"model": ErrorResponse}},
+)
+def update(id: UUID, data: EventUpdate, request: Request) -> EventResponse:
+    return update_event(request.app.state.database, request.app.state.clock, id, data)
+
+
+@router.delete(
+    "/{id}",
+    status_code=204,
+    dependencies=[Depends(require_admin)],
+    responses={404: {"model": ErrorResponse}},
+)
+def delete(id: UUID, request: Request) -> Response:
+    delete_event(request.app.state.database, id)
+    return Response(status_code=204)
+
+
+@router.post(
+    "/{id}/add-seats",
+    response_model=EventResponse,
+    dependencies=[Depends(require_admin), Depends(require_json)],
+    responses={404: {"model": ErrorResponse}},
+)
+def increase_seats(id: UUID, data: AddSeats, request: Request) -> EventResponse:
+    return add_seats(request.app.state.database, id, data.seats)

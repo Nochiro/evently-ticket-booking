@@ -12,7 +12,10 @@ from pydantic import (
     ConfigDict,
     Field,
     StringConstraints,
+    ValidationInfo,
     field_serializer,
+    field_validator,
+    model_validator,
 )
 
 MAX_SEATS = 2147483647
@@ -77,6 +80,37 @@ class EventCreate(BaseModel):
     event_datetime: EventTime
     ticket_price: Price
     available_seats: Annotated[int, Field(strict=True, ge=0, le=MAX_SEATS)]
+
+
+class EventUpdate(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    event_code: Code | None = None
+    name: Name | None = None
+    venue: Venue | None = None
+    category: Category | None = None
+    description: Description | None = None
+    event_datetime: EventTime | None = None
+    ticket_price: Price | None = None
+
+    @field_validator("*")
+    @classmethod
+    def only_description_can_be_null(cls, value: object, info: ValidationInfo) -> object:
+        if value is None and info.field_name != "description":
+            raise ValueError("This field cannot be null")
+        return value
+
+    @model_validator(mode="after")
+    def nonempty_update(self) -> EventUpdate:
+        if not self.model_fields_set:
+            raise ValueError("Provide an editable field")
+        return self
+
+
+class AddSeats(BaseModel):
+    model_config = ConfigDict(extra="forbid")
+
+    seats: Annotated[int, Field(strict=True, gt=0, le=MAX_SEATS)]
 
 
 class EventResponse(BaseModel):
