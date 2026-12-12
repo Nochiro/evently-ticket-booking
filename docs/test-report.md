@@ -1,6 +1,6 @@
-# Phase 1 implementation and verification report
+# Implementation and verification report
 
-Updated 12 December 2026 (IST), including the resumed completion request. Scope: executable foundation only. The owner approved Phase 0/A01–A18/DESIGN.md, the first commit and Phase 1. Stop for review before Phase 2. This report records observed results; future domain acceptance cases remain planned.
+Updated 12 December 2026 (IST), through Phase 5. Sections record the observed scope at each historical gate. Phase 4 is approved/published; Phase 5 remains local for owner review. The initial foundation report follows; current evidence is in the Phase 5 section below.
 
 ## Environment and delivery
 
@@ -230,3 +230,68 @@ Initial constraint testing correctly exposed PostgreSQL's numeric-infinity overf
 Before the gate documentation commit, all 51 reachable main commits / 253 blobs were scanned again with no flagged local secrets/private artifacts. Changed files are also checked for valid UTF-8 and actual local secrets. This is a targeted repository hygiene review, not a comprehensive vulnerability audit. Coverage gaps include defensive locked-booking consistency revalidation and existing auth/config/catalogue/integrity branches. Persistence is verified across connections and independent API lifespans; a PostgreSQL crash/restart was not newly exercised. Concurrency tests are correctness evidence, not a production load benchmark or multi-process deployment test. Full frontend booking/admin workflows and browser product acceptance remain Phase 5; the existing shell was not changed. No payments, idempotency, optional infrastructure or new dependencies were added.
 
 Phase 4 continues the original native Phase 2–4 thread. The documented CheckOnly invocation correctly refused premature capture (expected exit 1); originals remain untouched and private. After the final reply is saved, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase4` to preserve the entire JSONL under a new private filename. Complete capture/checksum, earlier ChatGPT exports and private submission review remain pending. **Stop at the Phase 4 owner review gate. Phase 4 push and Phase 5 require owner approval.**
+
+## Phase 5 original frontend and product experience — 12 December 2026 (IST)
+
+The owner approved Phase 4 `9688283` and authorized its publication before Phase 5. The outgoing reachable main audit inspected **52 commits / 260 blobs / 1,560,628 bytes**, with no flagged secrets, native transcripts or reference PDFs. Only main was pushed (`cf6aecf..9688283`), with follow-tags disabled. The remote symbolic HEAD and main matched `9688283004bebcbe3283c44e4e14b753fe18be67`. The private repository has only `refs/heads/main`; the local original-history backup was not pushed. Hosted [CI run 48947297145](https://github.com/Nochiro/evently-ticket-booking/actions/runs/48947297145) completed **success**, verified again at this gate. GitHub CLI remains unavailable; the existing Git credential helper supplied credentials in memory to the read-only verification API. No credential output or remote history rewrite occurred. Phase 5 has not been pushed and has no hosted Phase 5 CI result.
+
+### Observed verification
+
+| Command/check | Actual result |
+|---|---|
+| `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` | **Exit 0**: locked image builds, Ruff check/format, PostgreSQL Pytest, strict TypeScript, ESLint, Vitest, production build, migration/startup, three HTTP health checks and Git whitespace check |
+| Backend `pytest --cov=app --cov-branch` within that script | **447 passed**, no failures/skips; **98% combined statement/branch coverage** (795 statements, 11 missed; 138 branches, 9 partial); 147.86s |
+| Backend warning | One existing Starlette TestClient `httpx` deprecation warning; no dependency change or suppressed check |
+| Frontend `npm test` within complete verification | **52 passed**, six files, no failures/skips; 14.46s |
+| Final CSS correction regression: `docker compose --profile test run --rm frontend-test npm test` | **52 passed**, no failures/skips; 14.69s |
+| Final `docker compose --profile test run --rm frontend-test npm run build` | **Exit 0**, including `tsc --noEmit`; JS 271.98 kB / 83.05 kB gzip, CSS 27.41 kB / 6.58 kB gzip |
+| `npm.cmd test` in `tools/browser` | **Exit 0**: 12 product groups + four boundary groups + three keyboard groups; Edge 159.0.4402.55; zero uncaught browser exceptions |
+| Final dialog correction `node tools/browser/edges.mjs` | **Exit 0**, all four boundary groups including balanced mobile gutters and initial focus |
+| Screenshots | **18** real working-app PNGs, desktop/tablet/mobile, visually inspected; linked from README |
+| DB isolation/final accounting | `evently_dev` / `evently_dev`: **5 fictional users, 6 events, 7 retained cancelled bookings, 0 confirmed bookings**. Separate `evently_test` / `evently_test`. Fresh SQL check finds **0 inventory violations** |
+
+The complete script ran after the long-metadata reflow fix. A later one-property CSS correction restored native dialog centering; affected real-browser boundary checks, all 52 frontend tests, strict TypeScript/production build and affected captures were rerun afterward. Backend source, migrations, dependencies and all eleven API contracts are unchanged throughout Phase 5; the unchanged 447-test suite was not repeated for that CSS adjustment. Frontend coverage percentage was not measured and is not inferred from backend coverage.
+
+### Product/browser evidence (R02/R09/R10, T50–T58)
+
+`tools/browser/product.mjs` uses the actual Vite proxy/FastAPI/PostgreSQL stack. It executes customer registration, duplicate-registration errors, generic invalid credentials, empty own bookings, customer rejection of the admin destination, real upcoming discovery and all seven combined filters. An explicit IST date-only range and exact price bounds find the persisted event. It exercises detail quantity rejection, booking, server receipt/focus, private history and owner cancellation. Administrator flows create an event with explicit IST conversion and exact decimal price/zero capacity, partially edit metadata, add seats and delete it with real 204 handling. A confirmed booking disables schedule editing; a price update leaves its historical snapshot unchanged. Any retained booking history prevents deletion, including after cancellation. Primary customer/admin page layouts are captured at desktop/mobile sizes; catalogue reflow checks cover **320/360/390/768/1024/1440 CSS px**.
+
+An independent real API request takes the last available seat after the customer opens its detail page. The browser receives actual **409**, refreshes to sold-out and displays no confirmation. A separate fault injection calls `route.fetch()` to let the actual backend **commit a booking**, then discards only the response. The UI reports an uncertain outcome, disables replay, and exactly one new persisted booking is found through GET My Bookings. Owner cancellation restores inventory. This is a lost-response-after-commit browser test, distinct from the earlier Phase 4 pre-commit failure injection. A held read demonstrates honest loading; a deliberately aborted read offers a safe manual retry returning real data. No product response is fabricated.
+
+`edges.mjs` uses a real temporary unbooked event with maximum-length unbroken name/venue/category/description, maximum price and capacity. It verifies 320px catalogue/detail/admin reflow, 44px primary/quantity controls, ticket-input/final-button focus above the mobile shortcut, modal gutters and initial focus. A browser-clock transition disables detail/catalogue booking while still open; server time is deliberately unchanged. `product.mjs` separately advances the browser session clock to verify expiry/logout; backend JWT/start boundaries remain covered by PostgreSQL tests. `keyboard.mjs` navigates with real Tab/Enter/text input, without mouse clicks or scripted element focus: sign-in, bookmarked detail, booking, owner cancellation, administrator edit/add-seats/refused history deletion, Escape/focus return and restoration of demo copy all pass.
+
+Filters trap Tab, support Escape and restore origin focus; mobile menu and skip navigation are checked. Focus moves to acknowledged receipts/cancellation. Visible Explore text/control samples measure **5.21:1 minimum across 56 samples**; reduced-motion preference and empty local/session storage are checked. This is focused accessibility evidence, not WCAG certification. Native screen-reader announcements, OS-level 200% zoom and a Safari/Firefox/physical-device matrix were not independently verified. 320 CSS px reflow is exercised explicitly.
+
+`prepare-demo` is an explicit development utility, using random ignored credentials, the existing secure admin CLI and real registration/event APIs. It never resets owner data. Browser checks retain successful cancelled bookings, deliberately increase demo capacity and remove only their own unbooked temporary fixtures through the API. Screenshots show real fictional records at different points in those workflows, not a synthetic design mockup. Artwork/system-font provenance is recorded in DESIGN.md; no external application code, assets, skills, subagents or dependencies were imported.
+
+### Executed RED/GREEN and refactor evidence
+
+Each RED below exited **1 for the intended missing behavior** before implementation; each GREEN exited **0**. Focused Vitest RED commands used `docker compose --profile test run --rm --volume 'D:\Event Booking Project\frontend\src:/app/src' frontend-test npm test -- src/<suite>.test.tsx -t '<focused behavior>'`. Development GREEN runs used the same source mount and, after worker bounding, mounted `frontend/vite.config.ts` too. Full verification uses built committed sources.
+
+| Slice / trace group | Genuine RED | GREEN / observed result |
+|---|---|---|
+| Account forms, protected navigation T50 | `9aed4f5`: missing Email address on protected bookmark; one failure/eight filtered | `91617d2`: **11** tests pass |
+| Catalogue/detail/filter/stale results T51 | `f6970a2`: missing real event article; one failure/nine filtered | `597aa8c`: **21** pass |
+| Booking/history/owner cancellation T52–T54 | `21fc5e8`: missing Tickets input; one failure/twelve filtered | `6020231`: **34** pass |
+| Administrator workflows T55 | `46adf2e`: missing Programme desk; one failure/seven filtered | `d34a883`: **42** pass |
+| Route/read/focus/mobile recovery T50–T54 | `09cbf61`: four intended failures/six filtered | `bd7a0f2`: **52** pass |
+| Maximum valid metadata at 320px T56 | `60fb918`: actual Edge horizontal overflow | `bf127e7`: four real-browser boundary groups pass |
+| Mobile modal gutters T56/T57 | `b2ea193`: actual Edge left/right gutter assertion fails | `3c82648`: four browser boundary groups, **52** frontend tests and production build pass |
+
+Refactor `a9bdb36` replaces nested page-routing conditionals with explicit protected-page dispatch; **all 52 behavior tests pass unchanged** afterward. Browser evidence/captures are committed as `28b9390`. Every Phase 5 commit credits only Codex with two empty lines before its trailer; no history was manufactured, squashed or rewritten.
+
+An initial 42-test run produced **33 passes / nine timeouts** under unrestricted jsdom workers; it is discarded as GREEN evidence. Limiting workers to two produced **42 passes** with unchanged 5s test timeouts/assertions, then the final 52-test runs passed. No resource timeout is counted as feature RED. A browser-harness selector initially looked for Book links instead of the actual required Book buttons; the harness was corrected before successful runs. Screenshot inspection led to the two preserved browser RED/GREEN layout fixes above. An initial screenshot file-URL encoding mistake was corrected by copying only the two generated images into this workspace, verifying byte hashes and removing only those exact mistaken image files; no unrelated directory/data cleanup occurred.
+
+### Security, history and review gate
+
+The token stays only in tab memory. Login verifies current principal/role through `/auth/me`; protected 401 clears the matching session, and focus refreshes current role. Backend authorization remains authoritative. Registration sends only approved fields, preserves the 8–128 Unicode-character policy and never grants admin. API decoding validates server responses; raw diagnostics and secrets are not rendered. Prices/previews use exact decimal strings/BigInt, while only server-confirmed receipts establish successful bookings. Client pending guards prevent duplicate submissions; network/timeout/unreadable mutation success is treated conservatively as uncertain, with no automatic replay. Uncertain cancellation/admin outcomes have explicit read/review recovery. No refresh tokens, persistence cookies, payments, idempotency, unsupported password reset or optional infrastructure were added.
+
+Before the browser-evidence commit, the new Phase 5 history audit checked **15 commits / 73 new blobs plus 22 staged files**, found no local database/JWT/browser credentials, private artifacts or malformed trailers, and confirmed approved published history remained an ancestor. Final gate documentation is also scanned before commit. This is targeted repository hygiene, not a comprehensive security/vulnerability certification. Development fixtures remain isolated from disposable test storage. Known backend coverage/security/deployment limitations in earlier sections still apply.
+
+Native history continues in the original Phase 2–5 JSONL, without editing or splitting originals. The exact Phase 5 request attachment is privately preserved with its checksum in the inventory. `archive-session.ps1 -Session phase5 -CheckOnly` returned expected **exit 1** for the active-session guard. After this final reply and client save, run:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5
+```
+
+Complete Phase 5 capture/checksum remains pending until that command succeeds after save. Earlier ChatGPT exports and reviewed original-format submission delivery remain outstanding; ignored private archives are absent from the Git repository. **Stop at the Phase 5 owner review gate. Local Phase 5 implementation is complete; push requires owner approval.**

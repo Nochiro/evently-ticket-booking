@@ -6,6 +6,8 @@ Phase 3 continues the same native thread as Phase 2. After the final Phase 3 rep
 
 Phase 2 update: current exact session `01a267be-1025-78d0-b5da-d6d5d9d46577` is allowlisted by `archive-session.ps1`. After this turn's final response is saved, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File prompts/archive-session.ps1 -Session phase2`. The active-session guard was executed and correctly refused a premature complete capture. Phase 1's current source is now privately hash-verified in `codex-phase-1-final.original.jsonl`; the differing earlier snapshot is retained too. See the inventory for hashes and remaining ChatGPT/submission gaps. An active snapshot, if listed, is explicitly incomplete and never substitutes for post-final capture.
 
+Phase 5 continues the same original Phase 2–5 native thread. After its final reply and client save, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5`. The new private destination is `codex-phase-5.original.jsonl`; the script retains original bytes, checks final ordering/hashes and refuses overwrite. Its active-session CheckOnly guard was executed (expected exit 1). No complete Phase 5 archive/checksum is claimed while this turn is active. Earlier originals remain untouched. Original ChatGPT exports and reviewed original-format submission delivery are still outstanding.
+
 Status: archival process established; complete session evidence is still missing. This directory is an evidence register, not a substitute for original conversations. See [session inventory](session-inventory.md).
 
 ## What to preserve

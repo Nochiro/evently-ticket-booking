@@ -1,6 +1,10 @@
 # Evently ? Event Ticket Booking System
 
-An original FastAPI/PostgreSQL API and React/TypeScript/Tailwind application for the Incubyte TDD assessment. **Phase 4 transactional booking engine is implemented; awaiting owner review.** All eleven mandatory API methods, supporting detail/current-user/health endpoints, secure administrator provisioning and the minimal editorial shell run. Booking, cancellation, inventory accounting and booking-dependent administrator rules use PostgreSQL event-first transactions. Full product pages remain Phase 5. No payment processing or deployment is claimed.
+An original FastAPI/PostgreSQL API and React/TypeScript/Vite/Tailwind application for the Incubyte TDD assessment. **Phase 5 product experience is implemented; awaiting owner review.** Register, sign in, discover/filter events, choose tickets, receive a server-confirmed booking and manage cancellations. Administrators create/edit events, add seats and delete unbooked events. All eleven mandatory API methods retain PostgreSQL event-first transactions. No payment processing or deployment is claimed.
+
+![Evently's live event programme](screenshots/phase-5/explore-1440.png)
+
+Actual browser captures: [mobile programme](screenshots/phase-5/explore-390.png), [tablet](screenshots/phase-5/explore-768.png), [ticket confirmation](screenshots/phase-5/confirmation-1440.png), [My Bookings](screenshots/phase-5/bookings-1440.png), [administrator desk](screenshots/phase-5/admin-1440.png) and [mobile event form](screenshots/phase-5/create-event-390.png). All content is fictional demonstration data persisted through the real API. Original geometric SVG posters and system fonts require no remote assets; provenance is in [DESIGN.md](DESIGN.md).
 
 Deadline: **13 December 2026, 22:00 IST**. The assessment/FAQ remain private. [Specification](PROJECT_SPEC.md), [approved policies](docs/assumptions.md), [API contract](docs/api-contract.md), [design](DESIGN.md), [architecture](docs/architecture.md), [ADRs](docs/adr/README.md) and [traceability](docs/requirements-traceability.md) define the contract. [Phase 0 report](docs/phase-0-report.md) is historical; [test report](docs/test-report.md) records current evidence.
 
@@ -21,7 +25,7 @@ docker compose config --quiet
 docker compose up --build -d --wait
 ```
 
-Open [frontend](http://localhost:5173), [API documentation](http://localhost:8000/docs), [liveness](http://localhost:8000/health/live) or [readiness](http://localhost:8000/health/ready). Only loopback HTTP ports are published; neither database publishes a host port. Vite proxies `/api` and `/health` to the backend. The shell has no event data or unimplemented controls.
+Open [frontend](http://localhost:5173), [API documentation](http://localhost:8000/docs), [liveness](http://localhost:8000/health/live) or [readiness](http://localhost:8000/health/ready). Only loopback HTTP ports are published; neither database publishes a host port. Vite proxies `/api` and `/health` to the backend. Register a customer, or provision an administrator below to create your own programme. A fresh database starts empty.
 
 PostgreSQL health precedes the explicit one-shot `migrate` service; migration success precedes backend startup; backend readiness precedes frontend startup. Readiness checks DB connectivity and the Alembic head. `0001_environment` establishes the version marker; `0002_users` adds constrained user identities; `0003_events` adds exact prices, normalized unique codes and bounded inventory; `0004_bookings` retains ownership, monetary snapshots and status with restrictive foreign keys. Source is copied into images: after edits rerun `docker compose up --build -d --wait`. Live reload mounts are not configured yet.
 
@@ -55,18 +59,21 @@ docker compose --profile test run --rm frontend-test npm run build
 
 Tests require `test-db/evently_test`, user `evently_test`, explicit test mode, separate credentials/network and tmpfs storage. Configuration rejects URL query overrides. Before cleanup the fixture verifies configured target and PostgreSQL's actual database/user. Each DB test starts/ends with a fresh public schema. Independent physical connections and committed fixtures are supported; no shared outer transaction or SQLite substitute. Development data never enters this harness.
 
-Optional rendered shell checks on this Windows host with existing Edge and Node >=22:
+Rendered product checks on this Windows host with existing Edge and Node >=22, after starting the stack:
 
 ```powershell
 Push-Location tools/browser
 npm.cmd ci
+npm.cmd run prepare-demo
 npm.cmd test
 Pop-Location
 ```
 
-The separate Playwright lock adds no product dependency and installs no browser/global tool. It checks six widths, keyboard skip focus, rendered text contrast, reduced motion, browser errors and the real readiness proxy. [Desktop screenshot](screenshots/phase-1/shell-1440.png), [mobile screenshot](screenshots/phase-1/shell-390.png). Screenshots include keyboard focus on the main landmark. Full product/accessibility acceptance remains Phase 5.
+The separate Playwright lock adds no product dependency and installs no browser/global tool. `prepare-demo` explicitly creates fictional development-only accounts (random local passwords) and six events using the admin CLI/API; it never resets existing data. Credentials/fixture IDs remain ignored under `.verification/`. Tests exercise real customer/admin journeys, last-seat conflicts, a response lost after an actual booking commit, safe recovery, six widths, keyboard/focus, contrast and reduced motion. Boundary checks add/remove only their own unbooked event. Successful bookings are cancelled and retained in history; add-seats deliberately increases demo capacity. Run only against this local demonstration stack. Screenshots are refreshed from real data; no credentials enter output. The former `smoke.mjs` is retained as historical Phase 1 evidence and is no longer the product test command.
 
-Locks: [Python](backend/uv.lock), [frontend](frontend/package-lock.json), [browser checks](tools/browser/package-lock.json). Exact verified versions/digests: [dependencies](docs/dependencies.md). Hosted container/HTTP CI passed for published Phase 3 `cf6aecf`; Phase 4 remains local for review. No deployment has occurred.
+The current workspace contains these fictional accounts/events and retained cancelled verification bookings. To use their generated credentials locally, inspect the ignored credential file privately; never publish it. They are demonstration identities, not production provisioning. If the persisted demo dates have passed, create future events through the administrator UI before rerunning date-sensitive browser checks.
+
+Locks: [Python](backend/uv.lock), [frontend](frontend/package-lock.json), [browser checks](tools/browser/package-lock.json). Exact verified versions/digests: [dependencies](docs/dependencies.md). Hosted container/HTTP CI passed for published Phase 4 `9688283`; Phase 5 remains local for review. No dependencies were added in Phase 5. No deployment has occurred.
 
 ## My AI Usage
 
@@ -78,15 +85,17 @@ Locks: [Python](backend/uv.lock), [frontend](frontend/package-lock.json), [brows
 
 **Phase 4 contribution:** Codex implemented booking persistence/API, strict quantities, private history, monetary snapshots, owner cancellation, administrator history/schedule guards and PostgreSQL concurrency/failure tests. The refactor separates shared event locking and owner lookup persistence. No dependencies, subagents or full product pages were added. Capture the entire original thread after the Phase 4 final reply with `archive-session.ps1 -Session phase4`; earlier snapshots/exports remain as recorded in the inventory.
 
-**Owner decisions:** the owner supplied requirements, stack, deadline, phase gates and Evently direction; approved A01?A18 with amendments and Phases 1–3; authorized publishing Phase 3 and local Phase 4 commits; and confirmed ChatGPT provenance. Generated code is not described as manual work. Phase 4 awaits owner review and has not been pushed.
+**Phase 5 contribution:** Codex authored the product pages, typed API boundary, memory-only authentication, URL-backed filters, exact-money presentation, accessible dialogs, original SVG artwork and responsive layouts. Codex preserved genuine frontend RED/GREEN commits, refactored route dispatch, exercised real PostgreSQL-backed customer/admin browser journeys and inspected screenshots. The two owner-approved design repositories were consulted as guidance only; no application code or external skill was installed/copied. No subagents or new dependencies were used.
+
+**Owner decisions:** the owner supplied requirements, stack, deadline, phase gates and Evently direction; approved policies and Phases 1–4; authorized publishing Phase 4 and local Phase 5 commits; and confirmed ChatGPT provenance. Generated code is not described as manual work. Phase 5 awaits review and has not been pushed.
 
 **Impact and limits:** AI accelerated implementation and surfaced compatibility, transaction write-order and boundary-validation issues. Executed missing-behavior failures precede implementation, with separate RED/GREEN commits. PostgreSQL tests exercise actual constraints, commits, rollback and concurrent inventory accounting. These are correctness tests, not production capacity measurements. The owner still needs to understand and review the code; AI output, coverage and passing tests do not establish hidden-test compliance.
 
-**History:** [inventory](prompts/session-inventory.md) tracks originals/hashes/missing exports. Completed Phase 0/1 native JSONL is privately preserved; earlier ChatGPT exports and submission/privacy review remain outstanding. Capture the entire shared Phase 2–4 thread after the Phase 4 final reply using [the exact-session procedure](prompts/README.md). Earlier active snapshots are incomplete; ignored private copies are absent from a repository/bundle and do not satisfy submission. Do not summarize/convert originals; record permitted redactions. All Phase 2–4 commits credit Codex. The owner-approved Phase 2 trailer correction retained original history on `phase-2-before-trailer-correction`; no published history has been rewritten. The [test report](docs/test-report.md) records the correction map and subsequent TDD evidence.
+**History:** [inventory](prompts/session-inventory.md) tracks originals/hashes/missing exports. Completed Phase 0/1 native JSONL is privately preserved; earlier ChatGPT exports and submission/privacy review remain outstanding. After this final reply is saved, preserve the entire shared Phase 2–5 thread with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5`. Earlier active snapshots are incomplete; ignored private copies are absent from a repository/bundle and do not satisfy submission. Do not summarize/convert originals; record permitted redactions. All Phase 2–5 commits credit Codex. The owner-approved Phase 2 trailer correction retained original history on `phase-2-before-trailer-correction`; no published history has been rewritten. The [test report](docs/test-report.md) records the correction map and subsequent TDD evidence.
 
 ## Next gate
 
-Review Phase 4 and its [actual evidence](docs/test-report.md) before Phase 5. Full product pages remain unimplemented. The existing private GitHub origin contains approved Phase 3 `cf6aecf` with passing hosted CI; Phase 4 push requires owner approval. No published history was rewritten. Deployment and optional infrastructure remain outside this phase.
+Review Phase 5 and its [actual evidence](docs/test-report.md). The [private GitHub origin](https://github.com/Nochiro/evently-ticket-booking) contains approved Phase 4 `9688283` with passing hosted CI; Phase 5 push requires owner approval. No published history was rewritten or backup references pushed. Deployment and optional infrastructure remain outside this phase.
 
 Event APIs require bearer authentication; the four administrator mutations require the current database admin role. Catalogue/search are upcoming-only; admin `GET /api/events?scope=all` includes historical events. Prices accept exact JSON numbers or decimal strings and return two-place INR strings. PUT changes only supplied metadata; seat changes use `POST /api/events/{id}/add-seats` with `{"seats": 1}`. See the [API contract](docs/api-contract.md) for field/filter rules.
 
@@ -94,7 +103,7 @@ Book as the authenticated principal with `POST /api/events/{id}/book` and `{"tic
 
 ## Authentication and administrator setup
 
-Use JSON `POST /api/auth/register` (`name`, `email`, `password`), then `POST /api/auth/login` (`email`, `password`). Registration returns a customer without a token; login returns a 30-minute bearer token. Send `Authorization: Bearer <token>` to `GET /api/auth/me`. Passwords preserve all characters and must be 8–128 characters for registration; login accepts nonempty passwords up to 128. Unknown request fields, including `role`, fail. The frontend remains the foundation shell; authentication pages are Phase 5.
+Use JSON `POST /api/auth/register` (`name`, `email`, `password`), then `POST /api/auth/login` (`email`, `password`). Registration returns a customer without a token; login returns a 30-minute bearer token. Send `Authorization: Bearer <token>` to `GET /api/auth/me`. Passwords preserve all characters and must be 8–128 characters for registration; login accepts nonempty passwords up to 128. Unknown request fields, including `role`, fail. The frontend stores its session only in tab memory: reload/sign-out/expiry requires sign-in again. There is no unsupported remember-me or password-reset control.
 
 After starting the stack, provision an administrator explicitly in PowerShell. The password is read without display and passed through the process environment, never a command argument or seed file:
 

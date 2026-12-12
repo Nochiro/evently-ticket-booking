@@ -84,6 +84,8 @@ Phase 4 observed scope: R06–R08 T25–T39 exercise booking/cancellation, price
 
 ## Persistence, UI and delivery
 
+Phase 5 observed scope: R02/R09/R10 T50–T58 now have executed frontend/browser evidence. Six RTL files exercise authentication, protected navigation, URL-backed seven-filter discovery, stale responses, quantity/price presentation, server-confirmed receipts, uncertain mutation recovery, own cancellation and all four administrator operations. Real Edge against FastAPI/PostgreSQL executes registration through cancellation and admin create/edit/add/delete, an actual last-seat conflict and response loss after an actual committed booking. T56/T57 add six-width reflow, maximum-length metadata at 320 CSS px, mobile focus visibility, modal/menu keyboard behavior, rendered contrast and reduced motion. Browser-clock expiry/start checks describe client behavior; backend boundaries remain covered by real PostgreSQL tests. OS-level zoom, screen-reader announcements and a cross-browser/device matrix are not claimed. T60/T61 preserve executed RED/GREEN/refactor commits and the complete verification script; T62 records original SVG provenance. T63 remains incomplete until post-final native capture, earlier ChatGPT exports and submission review/delivery. See the [actual Phase 5 evidence](test-report.md).
+
 | Test | Behavior and assertions | Level |
 |---|---|---|
 | T40 | Direct SQL violates unique/FK/check constraints: negative/excess inventory, invalid role/status, nonpositive tickets, incorrect total/timestamp consistency; transaction rejected | Real PG |
