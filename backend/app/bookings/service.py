@@ -1,10 +1,13 @@
 from uuid import UUID
 
+from sqlalchemy import select
+from sqlalchemy.exc import OperationalError
+
 from app.bookings.model import Booking
 from app.bookings.schemas import BookingResponse, booking_response
 from app.clock import Clock
 from app.database import Database
-from app.errors import ApiError
+from app.errors import ApiError, temporarily_unavailable
 from app.events.service import locked_event
 
 
@@ -30,6 +33,38 @@ def book_event(
             status="confirmed",
         )
         session.add(booking)
+        session.flush()
+        result = booking_response(booking, event)
+    return result
+
+
+def cancel_booking(
+    database: Database, clock: Clock, booking_id: UUID, user_id: UUID
+) -> BookingResponse:
+    # This unlocked owner-filtered lookup learns only the immutable event ID.
+    # Close the read session before beginning the event-first mutation transaction.
+    try:
+        with database.session() as session:
+            event_id = session.scalar(
+                select(Booking.event_id).where(Booking.id == booking_id, Booking.user_id == user_id)
+            )
+    except OperationalError:
+        raise temporarily_unavailable() from None
+    if event_id is None:
+        raise ApiError(404, "NOT_FOUND", "Booking not found.")
+
+    with locked_event(database, event_id) as (session, event):
+        booking = session.scalar(select(Booking).where(Booking.id == booking_id).with_for_update())
+        if booking is None or booking.user_id != user_id or booking.event_id != event_id:
+            raise ApiError(404, "NOT_FOUND", "Booking not found.")
+        if booking.status != "confirmed":
+            raise ApiError(409, "ALREADY_CANCELLED", "This booking has already been cancelled.")
+        decision_time = clock(session)
+        if event.event_datetime <= decision_time:
+            raise ApiError(409, "EVENT_STARTED", "This event has started.")
+        booking.status = "cancelled"
+        booking.cancelled_at = decision_time
+        event.available_seats += booking.tickets
         session.flush()
         result = booking_response(booking, event)
     return result

@@ -7,7 +7,7 @@ from app.auth.dependencies import current_user
 from app.auth.schemas import UserResponse
 from app.bookings.queries import my_bookings
 from app.bookings.schemas import BookingResponse, BookRequest
-from app.bookings.service import book_event
+from app.bookings.service import book_event, cancel_booking
 from app.errors import ErrorResponse
 from app.events.json_route import ExactJSONRoute
 from app.http import require_json
@@ -42,3 +42,10 @@ def history(
     request: Request, user: Annotated[UserResponse, Depends(current_user)]
 ) -> list[BookingResponse]:
     return my_bookings(request.app.state.database, user.id)
+
+
+@router.post("/bookings/{id}/cancel", response_model=BookingResponse)
+def cancel(
+    id: UUID, request: Request, user: Annotated[UserResponse, Depends(current_user)]
+) -> BookingResponse:
+    return cancel_booking(request.app.state.database, request.app.state.clock, id, user.id)
