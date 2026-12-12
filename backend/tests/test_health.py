@@ -31,7 +31,7 @@ def test_readiness_tracks_missing_schema_migration_and_recovery(database: Engine
             connection.execute(text("UPDATE alembic_version SET version_num = 'unknown_revision'"))
         assert client.get("/health/ready").status_code == 503
         with database.begin() as connection:
-            connection.execute(text("UPDATE alembic_version SET version_num = '0003_events'"))
+            connection.execute(text("UPDATE alembic_version SET version_num = '0004_bookings'"))
         assert client.get("/health/ready").status_code == 200
         assert client.app.state.database.engine.pool.checkedout() == 0
 

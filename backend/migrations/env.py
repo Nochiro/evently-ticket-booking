@@ -1,13 +1,14 @@
 from alembic import context
 from sqlalchemy import create_engine, pool
 
+from app.bookings.model import Booking
 from app.config import Settings
 from app.events.model import Event
 from app.models import Base
 from app.users import User
 
 target_metadata = Base.metadata
-assert User.metadata is Event.metadata is target_metadata
+assert User.metadata is Event.metadata is Booking.metadata is target_metadata
 
 
 def run_migrations() -> None:

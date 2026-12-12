@@ -36,7 +36,7 @@ def test_database_failure_does_not_escape_to_server_exception_logging(database: 
     command.upgrade(Config("alembic.ini"), "head")
     with TestClient(create_app()) as client:
         with database.begin() as connection:
-            connection.execute(text("DROP TABLE users"))
+            connection.execute(text("DROP TABLE users CASCADE"))
         response = client.post(
             "/api/auth/login", json={"email": "private@example.com", "password": "private-password"}
         )

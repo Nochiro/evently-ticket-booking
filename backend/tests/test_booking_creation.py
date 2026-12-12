@@ -230,12 +230,13 @@ def test_booking_routes_require_authentication(event_client, method, path, body)
     ],
 )
 def test_postgresql_booking_constraints(event_client, database: Engine, assignment):
-    from sqlalchemy.exc import IntegrityError
+    from sqlalchemy.exc import DataError, IntegrityError
 
     client, admin, customer = event_client
     event = create_event(client, admin)
     book(client, customer, event["id"])
-    with pytest.raises(IntegrityError), database.begin() as connection:
+    expected_error = DataError if "Infinity" in assignment else IntegrityError
+    with pytest.raises(expected_error), database.begin() as connection:
         connection.execute(text("UPDATE bookings SET " + assignment))
     assert_inventory(database, event["id"], capacity=10, available=9)
 

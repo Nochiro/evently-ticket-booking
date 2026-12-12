@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
 from app.auth.routes import router as auth_router
+from app.bookings.routes import router as bookings_router
 from app.clock import database_now
 from app.config import Settings
 from app.database import Database
@@ -38,6 +39,7 @@ def create_app() -> FastAPI:
     install_error_handlers(app)
     app.include_router(auth_router)
     app.include_router(events_router)
+    app.include_router(bookings_router)
 
     @app.get("/health/live")
     def live() -> dict[str, str]:
