@@ -11,6 +11,28 @@ from app.main import create_app
 
 
 @pytest.fixture
+def event_client(client: TestClient, database: Engine):
+    from event_helpers import ADMIN_ID, CUSTOMER_ID, NOW, AuthHeaders
+    from sqlalchemy import insert
+
+    from app.auth.tokens import issue_token
+    from app.users import User
+
+    with database.begin() as connection:
+        connection.execute(insert(User), [
+            {"id": ADMIN_ID, "name": "Admin", "email": "admin@example.com",
+             "role": "admin", "password_hash": "unused-test-hash"},
+            {"id": CUSTOMER_ID, "name": "Customer", "email": "customer@example.com",
+             "role": "customer", "password_hash": "unused-test-hash"},
+        ])
+    client.app.state.clock = lambda session: NOW
+    settings = Settings()
+    return client, AuthHeaders(Authorization="Bearer " + issue_token(ADMIN_ID, settings)), AuthHeaders(
+        Authorization="Bearer " + issue_token(CUSTOMER_ID, settings)
+    )
+
+
+@pytest.fixture
 def client(database: Engine) -> Iterator[TestClient]:
     command.upgrade(Config("alembic.ini"), "head")
     with TestClient(create_app(), raise_server_exceptions=False) as client:

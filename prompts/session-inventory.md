@@ -1,5 +1,7 @@
 # AI session inventory
 
+Phase 3 began in the same native Codex thread `01a267be-1025-78d0-b5da-d6d5d9d46577` on 12 December 2026. Preserve the entire original JSONL (exact source already allowlisted), including Phase 2, publication approval and Phase 3; do not split or reconstruct it. Phase 3 post-final archive is pending. Earlier active snapshots remain incomplete; previous ChatGPT exports/submission review gaps remain outstanding. No subagents or other AI tools contribute to this phase.
+
 Updated 12 December 2026 (IST), during the resumed Phase 1 session. Native originals are never rewritten for workspace relocation. Private ignored archives preserve evidence but are absent from a Git bundle/repository until reviewed original-format submission artifacts are prepared.
 
 | ID | Tool / scope | Identity / dates | Artifact | Completeness | SHA-256 / redactions | Required action |
