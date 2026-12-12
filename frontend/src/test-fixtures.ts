@@ -1,4 +1,6 @@
 import { vi } from 'vitest'
+import { screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 
 export const USER = { id: '00000000-0000-0000-0000-000000000002', name: 'Asha', email: 'asha@example.com', role: 'customer', created_at: '2026-01-01T00:00:00Z' }
 export const LOGIN = { access_token: 'test-only-browser-token', token_type: 'bearer', expires_in: 1800, user: USER }
@@ -23,3 +25,12 @@ export function mockApi(override?: (path: string, init: RequestInit) => Response
 }
 
 export function route(path: string) { window.history.replaceState({}, '', path); window.dispatchEvent(new PopStateEvent('popstate')) }
+
+export async function login() {
+  const user = userEvent.setup()
+  await user.type(screen.getByLabelText('Email address'), USER.email)
+  await user.type(screen.getByLabelText('Password', { exact: true }), 'test-only-passphrase')
+  await user.click(screen.getByRole('button', { name: 'Sign in' }))
+  await screen.findByRole('button', { name: 'Sign out' })
+  return user
+}
