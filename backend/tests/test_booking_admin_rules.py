@@ -99,6 +99,37 @@ def test_historical_confirmed_booking_still_locks_schedule_allows_unchanged_time
     assert denied.json()["error"]["code"] == "SCHEDULE_LOCKED"
 
 
+@pytest.mark.parametrize("cancel_first", [False, True])
+def test_reschedule_rechecks_confirmed_status_after_waiting_for_cancel(
+    event_client, database: Engine, cancel_first
+):
+    client, admin, customer = event_client
+    original = create_event(client, admin)
+    booking = book(client, customer, original["id"], 2)
+    with api_instances(client) as clients:
+
+        def cancel(instance):
+            return instance.post(f"/api/bookings/{booking['id']}/cancel", headers=customer)
+
+        def reschedule(instance):
+            return instance.put(
+                f"/api/events/{original['id']}",
+                json={"event_datetime": "2030-02-01T00:00:00Z"},
+                headers=admin,
+            )
+
+        first, second = (cancel, reschedule) if cancel_first else (reschedule, cancel)
+        responses = ordered_requests(
+            database, clients, lambda: first(clients[0]), lambda: second(clients[1])
+        )
+    assert [r.status_code for r in responses] == ([200, 200] if cancel_first else [409, 200])
+    assert client.get(f"/api/events/{original['id']}", headers=customer).json()[
+        "event_datetime"
+    ] == ("2030-02-01T00:00:00Z" if cancel_first else original["event_datetime"])
+    rows = assert_inventory(database, original["id"], capacity=10, available=10)
+    assert len(rows) == 1 and rows[0]["status"] == "cancelled"
+
+
 @pytest.mark.parametrize("operation", ["cancel", "add", "price", "delete", "reschedule"])
 @pytest.mark.parametrize("admin_first", [False, True])
 def test_booking_and_competing_mutation_follow_observed_serial_order(
