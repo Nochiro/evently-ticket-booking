@@ -136,7 +136,7 @@ p { margin-block: 0 16px; }
 .empty-state h2 { font: 2rem/1.2 var(--font-editorial); }
 .skeleton { height: 260px; background: #eae7de; border-radius: 4px; }
 .programme-loading { padding-block: 24px; color: var(--color-muted); }
-.dialog { background: var(--color-canvas); color: var(--color-ink); border: 0; border-radius: 8px; padding: 32px; width: min(640px, calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 80px #171c2030; }
+.dialog { margin: auto; background: var(--color-canvas); color: var(--color-ink); border: 0; border-radius: 8px; padding: 32px; width: min(640px, calc(100% - 32px)); max-height: calc(100dvh - 48px); overflow: auto; box-shadow: 0 20px 80px #171c2030; }
 .dialog::backdrop { background: #171c2080; }
 .dialog-header { display: flex; gap: 20px; justify-content: space-between; align-items: start; margin-bottom: 20px; }
 .dialog-header h2 { font: 1.75rem/1.15 var(--font-editorial); margin: 0; max-width: 18ch; }
