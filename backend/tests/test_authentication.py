@@ -251,7 +251,7 @@ def test_registration_failure_rolls_back_and_never_returns_success(client, datab
 
 def test_auth_database_failure_is_sanitized(client, database: Engine):
     with database.begin() as connection:
-        connection.execute(text("DROP TABLE users"))
+        connection.execute(text("DROP TABLE users CASCADE"))
     response = login(client)
     assert response.status_code == 500
     assert response.json()["error"]["code"] == "INTERNAL_ERROR"
