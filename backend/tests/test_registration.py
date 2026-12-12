@@ -5,22 +5,9 @@ from threading import Barrier
 from uuid import UUID
 
 import pytest
-from alembic import command
-from alembic.config import Config
-from fastapi.testclient import TestClient
+from auth_helpers import VALID
 from sqlalchemy import Engine, text
 from sqlalchemy.exc import IntegrityError
-
-from app.main import create_app
-
-VALID = {"name": "  Ada  ", "email": " Ada@Example.com ", "password": " passphrase "}
-
-
-@pytest.fixture
-def client(database: Engine):
-    command.upgrade(Config("alembic.ini"), "head")
-    with TestClient(create_app(), raise_server_exceptions=False) as client:
-        yield client
 
 
 def test_register_customer_commits_safe_response(client, database: Engine):

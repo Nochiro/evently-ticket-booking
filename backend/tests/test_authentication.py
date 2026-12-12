@@ -6,10 +6,9 @@ from uuid import uuid4
 import jwt
 import pytest
 from argon2 import PasswordHasher
+from auth_helpers import VALID
 from fastapi import Depends
 from sqlalchemy import Engine, text
-from test_registration import VALID
-from test_registration import client as client
 
 from app.config import Settings
 

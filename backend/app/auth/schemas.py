@@ -2,9 +2,28 @@ from datetime import datetime
 from typing import Annotated, Literal
 from uuid import UUID
 
-from pydantic import BaseModel, ConfigDict, EmailStr, StringConstraints, field_validator
+from pydantic import (
+    AfterValidator,
+    BaseModel,
+    BeforeValidator,
+    ConfigDict,
+    EmailStr,
+    StringConstraints,
+)
 
 Password = Annotated[str, StringConstraints(strict=True, min_length=8, max_length=128)]
+
+
+def normalize_email(value: object) -> str:
+    if not isinstance(value, str):
+        raise ValueError("Email must be a string")
+    normalized = value.strip().lower()
+    if len(normalized) > 254:
+        raise ValueError("Email is too long")
+    return normalized
+
+
+NormalizedEmail = Annotated[EmailStr, BeforeValidator(normalize_email), AfterValidator(str.lower)]
 
 
 class RegisterRequest(BaseModel):
@@ -13,23 +32,8 @@ class RegisterRequest(BaseModel):
     name: Annotated[
         str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=100)
     ]
-    email: EmailStr
+    email: NormalizedEmail
     password: Password
-
-    @field_validator("email", mode="before")
-    @classmethod
-    def normalize_email(cls, value: object) -> str:
-        if not isinstance(value, str):
-            raise ValueError("Email must be a string")
-        normalized = value.strip().lower()
-        if len(normalized) > 254:
-            raise ValueError("Email is too long")
-        return normalized
-
-    @field_validator("email")
-    @classmethod
-    def lowercase_email(cls, value: str) -> str:
-        return value.lower()
 
 
 class UserResponse(BaseModel):
@@ -45,18 +49,8 @@ class UserResponse(BaseModel):
 class LoginRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
-    email: EmailStr
+    email: NormalizedEmail
     password: Annotated[str, StringConstraints(strict=True, min_length=1, max_length=128)]
-
-    @field_validator("email", mode="before")
-    @classmethod
-    def normalize_email(cls, value: object) -> str:
-        return RegisterRequest.normalize_email(value)
-
-    @field_validator("email")
-    @classmethod
-    def lowercase_email(cls, value: str) -> str:
-        return value.lower()
 
 
 class LoginResponse(BaseModel):

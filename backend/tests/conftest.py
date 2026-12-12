@@ -1,9 +1,20 @@
 from collections.abc import Iterator
 
 import pytest
+from alembic import command
+from alembic.config import Config
+from fastapi.testclient import TestClient
 from sqlalchemy import Engine, create_engine, text
 
 from app.config import Settings
+from app.main import create_app
+
+
+@pytest.fixture
+def client(database: Engine) -> Iterator[TestClient]:
+    command.upgrade(Config("alembic.ini"), "head")
+    with TestClient(create_app(), raise_server_exceptions=False) as client:
+        yield client
 
 
 @pytest.fixture

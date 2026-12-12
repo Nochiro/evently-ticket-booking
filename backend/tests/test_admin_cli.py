@@ -5,9 +5,8 @@ import subprocess
 import sys
 
 import pytest
+from auth_helpers import VALID
 from sqlalchemy import Engine, text
-from test_registration import VALID
-from test_registration import client as client
 
 
 def provision(**overrides):
