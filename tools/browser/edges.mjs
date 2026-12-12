@@ -68,8 +68,17 @@ try {
   await page.getByRole('link', { name: 'Create event' }).click()
   await page.getByLabel('Initial capacity').waitFor()
   assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'administrator form at 320px')
+  step = 'mobile modal gutters'
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.getByRole('navigation').getByRole('link', { name: 'Explore', exact: true }).click()
+  await page.locator('.explore-page[aria-busy="false"]').waitFor()
+  await page.getByRole('button', { name: 'All filters' }).click()
+  const dialogBox = await page.getByRole('dialog').boundingBox()
+  assert.ok(dialogBox.x >= 12 && dialogBox.x + dialogBox.width <= 308, 'modal keeps both 12px mobile gutters')
+  assert.equal(await page.getByRole('dialog').getByLabel('Event name').evaluate(element => element === document.activeElement), true)
+  await page.keyboard.press('Escape')
   assert.deepEqual(errors, [])
-  console.log('PASS: 320 CSS px reflow of maximum-length administrator table and complete create form; zero browser exceptions')
+  console.log('PASS: 320 CSS px administrator table/form reflow, centred modal gutters and initial focus; zero browser exceptions')
 } catch (error) {
   console.error(`FAIL: ${step}: ${error instanceof assert.AssertionError ? error.message : error.name}`)
   process.exitCode = 1
