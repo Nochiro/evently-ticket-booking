@@ -26,7 +26,7 @@ class Settings(BaseSettings):
             raise ValueError("A strong environment signing key of at least 32 bytes is required")
         if not self.jwt_issuer.strip() or not self.jwt_audience.strip():
             raise ValueError("JWT issuer and audience must be nonblank")
-        if self.environment == "production" and key.startswith("test-only-"):
+        if self.environment == "production" and key.startswith(("test-only-", "ci-only-")):
             raise ValueError("Production requires its own random signing key")
         try:
             url = make_url(self.database_url.get_secret_value())

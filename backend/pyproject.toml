@@ -21,6 +21,9 @@ dev = ["pytest==9.2.0", "pytest-cov==7.1.0", "httpx==0.28.1", "ruff==0.17.7"]
 [tool.uv]
 package = false
 
+[tool.coverage.run]
+patch = ["subprocess"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]

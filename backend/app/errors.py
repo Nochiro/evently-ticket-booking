@@ -3,6 +3,8 @@ from http import HTTPStatus
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from pydantic import BaseModel
+from sqlalchemy.exc import SQLAlchemyError
 from starlette.exceptions import HTTPException
 
 
@@ -11,6 +13,22 @@ class ApiError(Exception):
         self.status = status
         self.code = code
         self.message = message
+
+
+class FieldError(BaseModel):
+    field: str
+    code: str
+    message: str
+
+
+class ErrorDetail(BaseModel):
+    code: str
+    message: str
+    fields: list[FieldError]
+
+
+class ErrorResponse(BaseModel):
+    error: ErrorDetail
 
 
 def install_error_handlers(app: FastAPI) -> None:
@@ -59,6 +77,9 @@ def install_error_handlers(app: FastAPI) -> None:
             },
         )
 
+    # Catch database exceptions inside ExceptionMiddleware so server middleware
+    # does not re-raise and log driver diagnostics containing identities/hashes.
+    @app.exception_handler(SQLAlchemyError)
     @app.exception_handler(Exception)
     async def unexpected_error(request: Request, exc: Exception) -> JSONResponse:
         return JSONResponse(

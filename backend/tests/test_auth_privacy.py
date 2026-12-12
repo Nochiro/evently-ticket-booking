@@ -37,7 +37,9 @@ def test_database_failure_does_not_escape_to_server_exception_logging(database: 
     with TestClient(create_app()) as client:
         with database.begin() as connection:
             connection.execute(text("DROP TABLE users"))
-        response = client.post("/api/auth/login", json={"email": "private@example.com", "password": "private-password"})
+        response = client.post(
+            "/api/auth/login", json={"email": "private@example.com", "password": "private-password"}
+        )
         assert response.status_code == 500
         assert response.json()["error"]["code"] == "INTERNAL_ERROR"
 
@@ -46,7 +48,9 @@ def test_sqlalchemy_error_hides_bound_parameters(database: Engine):
     store = Database(Settings())
     try:
         with pytest.raises(ProgrammingError) as failure, store.session() as session:
-            session.execute(text("SELECT :identity FROM nonexistent_table"), {"identity": "private@example.com"})
+            session.execute(
+                text("SELECT :identity FROM nonexistent_table"), {"identity": "private@example.com"}
+            )
         assert "private@example.com" not in str(failure.value)
     finally:
         store.close()
