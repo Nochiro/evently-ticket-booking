@@ -1,14 +1,14 @@
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.exc import OperationalError
 
 from app.bookings.model import Booking
+from app.bookings.queries import owned_booking_event
 from app.bookings.schemas import BookingResponse, booking_response
 from app.clock import Clock
 from app.database import Database
-from app.errors import ApiError, temporarily_unavailable
-from app.events.service import locked_event
+from app.errors import ApiError
+from app.events.transactions import locked_event
 
 
 def book_event(
@@ -43,15 +43,8 @@ def book_event(
 def cancel_booking(
     database: Database, clock: Clock, booking_id: UUID, user_id: UUID
 ) -> BookingResponse:
-    # This unlocked owner-filtered lookup learns only the immutable event ID.
-    # Close the read session before beginning the event-first mutation transaction.
-    try:
-        with database.session() as session:
-            event_id = session.scalar(
-                select(Booking.event_id).where(Booking.id == booking_id, Booking.user_id == user_id)
-            )
-    except OperationalError:
-        raise temporarily_unavailable() from None
+    # The read session closes before beginning the event-first mutation transaction.
+    event_id = owned_booking_event(database, booking_id, user_id)
     if event_id is None:
         raise ApiError(404, "NOT_FOUND", "Booking not found.")
 

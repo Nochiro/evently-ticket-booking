@@ -1,9 +1,6 @@
-from collections.abc import Iterator
-from contextlib import contextmanager
 from uuid import UUID
 
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 
 from app.bookings.model import Booking
 from app.clock import Clock
@@ -11,7 +8,7 @@ from app.database import Database
 from app.errors import ApiError
 from app.events.model import Event
 from app.events.schemas import MAX_SEATS, EventCreate, EventResponse, EventUpdate
-from app.events.transactions import event_transaction
+from app.events.transactions import event_transaction, locked_event
 
 
 def create_event(database: Database, clock: Clock, data: EventCreate) -> EventResponse:
@@ -23,15 +20,6 @@ def create_event(database: Database, clock: Clock, data: EventCreate) -> EventRe
         session.flush()
         result = EventResponse.model_validate(event)
     return result
-
-
-@contextmanager
-def locked_event(database: Database, event_id: UUID) -> Iterator[tuple[Session, Event]]:
-    with event_transaction(database) as session:
-        event = session.scalar(select(Event).where(Event.id == event_id).with_for_update())
-        if event is None:
-            raise ApiError(404, "NOT_FOUND", "Event not found.")
-        yield session, event
 
 
 def update_event(

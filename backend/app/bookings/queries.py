@@ -10,6 +10,17 @@ from app.errors import temporarily_unavailable
 from app.events.model import Event
 
 
+def owned_booking_event(database: Database, booking_id: UUID, user_id: UUID) -> UUID | None:
+    # This lookup confers no mutation authority: the service revalidates under locks.
+    try:
+        with database.session() as session:
+            return session.scalar(
+                select(Booking.event_id).where(Booking.id == booking_id, Booking.user_id == user_id)
+            )
+    except OperationalError:
+        raise temporarily_unavailable() from None
+
+
 def my_bookings(database: Database, user_id: UUID) -> list[BookingResponse]:
     try:
         with database.session() as session:
