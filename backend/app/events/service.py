@@ -5,6 +5,7 @@ from uuid import UUID
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.bookings.model import Booking
 from app.clock import Clock
 from app.database import Database
 from app.errors import ApiError
@@ -41,7 +42,19 @@ def update_event(
         if data.event_datetime is not None and data.event_datetime != event.event_datetime:
             if data.event_datetime <= clock(session):
                 raise ApiError(422, "VALIDATION_ERROR", "Changed event time must be in the future.")
-        # Booking-dependent rescheduling checks are added with the booking model in Phase 4.
+            if (
+                session.scalar(
+                    select(Booking.id)
+                    .where(Booking.event_id == event_id, Booking.status == "confirmed")
+                    .limit(1)
+                )
+                is not None
+            ):
+                raise ApiError(
+                    409,
+                    "SCHEDULE_LOCKED",
+                    "The schedule cannot change while confirmed bookings exist.",
+                )
         for field, value in changes.items():
             setattr(event, field, value)
         session.flush()
@@ -64,6 +77,12 @@ def add_seats(database: Database, event_id: UUID, seats: int) -> EventResponse:
 
 def delete_event(database: Database, event_id: UUID) -> None:
     with locked_event(database, event_id) as (session, event):
-        # Phase 4 adds booking-history checks and restrictive foreign keys here.
+        if (
+            session.scalar(select(Booking.id).where(Booking.event_id == event_id).limit(1))
+            is not None
+        ):
+            raise ApiError(
+                409, "EVENT_HAS_BOOKINGS", "Events with booking history cannot be deleted."
+            )
         session.delete(event)
         session.flush()
