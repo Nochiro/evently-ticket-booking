@@ -22,6 +22,8 @@ class Settings(BaseSettings):
             raise ValueError("A valid PostgreSQL URL is required") from None
         if url.drivername != "postgresql+psycopg" or not url.host or not url.database:
             raise ValueError("An explicit PostgreSQL/Psycopg host and database are required")
+        if url.query:
+            raise ValueError("Connection query overrides are not supported")
         if self.environment == "test" and (
             url.host != "test-db"
             or url.database != "evently_test"
@@ -30,10 +32,16 @@ class Settings(BaseSettings):
             raise ValueError("Test mode requires the isolated evently_test target on test-db")
         for origin in self.cors_origins:
             parsed = urlsplit(origin)
+            # Accessing port validates numeric syntax and the TCP port range.
+            try:
+                _ = parsed.port
+            except ValueError:
+                raise ValueError("CORS origins require a valid port") from None
             if (
                 parsed.scheme not in {"https", "http"}
                 or not parsed.hostname
                 or "*" in origin
+                or any(character.isspace() for character in origin)
                 or parsed.username is not None
                 or parsed.password is not None
                 or parsed.path

@@ -85,8 +85,9 @@ def test_connection_query_cannot_override_verified_target(query: str) -> None:
         Settings(environment="test", database_url=TEST_URL + query)
 
 
-@pytest.mark.parametrize("origin", ["https://example.com:invalid", "https://example.com:70000",
-                                   "https://example.com "])
+@pytest.mark.parametrize(
+    "origin", ["https://example.com:invalid", "https://example.com:70000", "https://example.com "]
+)
 def test_invalid_origin_port_and_whitespace_are_rejected(origin: str) -> None:
     with pytest.raises(ValidationError):
         Settings(environment="development", database_url=DEV_URL, cors_origins=[origin])
