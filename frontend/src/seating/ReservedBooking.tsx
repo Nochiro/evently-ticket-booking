@@ -10,12 +10,14 @@ export function ReservedBooking(props: BookingFormProps) {
   const [selected, setSelected] = useState<string[]>([])
   const [pending, setPending] = useState(false)
   const refreshMap = map.reload
+  const refreshEvent = props.reload
   const available = (map.data ?? []).filter(seat => seat.available && selected.includes(seat.id))
   const lost = (map.data ?? []).filter(seat => !seat.available && selected.includes(seat.id))
   useEffect(() => {
-    window.addEventListener('focus', refreshMap)
-    return () => window.removeEventListener('focus', refreshMap)
-  }, [refreshMap])
+    const refresh = () => { refreshMap(); refreshEvent() }
+    window.addEventListener('focus', refresh)
+    return () => window.removeEventListener('focus', refresh)
+  }, [refreshMap, refreshEvent])
   const rows = [...new Set((map.data ?? []).map(seat => seat.row_number))]
   const disabled = pending || map.loading || !!map.error || props.event.available_seats === 0 || Date.parse(props.event.event_datetime) <= props.now
   const reload = () => { map.reload(); props.reload() }
