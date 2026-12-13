@@ -22,7 +22,10 @@ describe('authentication', () => {
     expect(await screen.findByLabelText('Email address')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible()
     expect(vi.mocked(fetch).mock.calls.map(([path]) => path)).toEqual(['/api/auth/session'])
-    expect(window.location.search).toContain('next=')
+    await waitFor(() => {
+      expect(window.location.search).toContain('next=')
+      expect(new URLSearchParams(window.location.search).get('next')).toBe('/events/private-bookmark')
+    })
   })
 
   it('registers only the documented fields and offers sign in rather than claiming a session', async () => {
