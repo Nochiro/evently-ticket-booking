@@ -20,12 +20,14 @@ it('distinguishes seating modes and exposes real last-seat capacity in the catal
   expect(reserved.getByText('Reserved seating')).toBeVisible()
   expect(reserved.getByText('Choose seats')).toBeVisible()
   expect(reserved.getByText('Last seat')).toBeVisible()
+  expect(reserved.getByText('1 seat available', { exact: false })).toBeVisible()
   expect(reserved.getByText('39 booked / 40 capacity')).toBeVisible()
   expect(reserved.getByRole('meter')).toHaveAttribute('value', '39')
   const ga = within(screen.getByRole('article', { name: general.name }))
   expect(ga.getByText('General admission')).toBeVisible()
   expect(ga.getByText('Book tickets')).toBeVisible()
   expect(ga.getByText('Last ticket')).toBeVisible()
+  expect(ga.getByText('1 ticket available', { exact: false })).toBeVisible()
 })
 
 it('renders exactly 39 unavailable seats, one selectable seat and capacity totals', async () => {
