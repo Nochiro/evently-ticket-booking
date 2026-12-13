@@ -1,5 +1,11 @@
 # Assessment AI history
 
+Phase 7 current action: after final reply/client save, run
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./prompts/archive-session.ps1 -Session phase7`.
+This phase continues the same exact Phase 6 thread. The previous Phase 6 archive
+is preserved; Phase 7 saves the entire continuing original to a new filename.
+See inventory for identity and checksum. Earlier instructions below are historical.
+
 Phase 6 current action: after the final reply and client save, run
 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase6`.
 The current thread has its own exact allowlist entry. The helper now reads a

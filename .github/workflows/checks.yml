@@ -29,6 +29,8 @@ jobs:
           docker compose --profile test run --rm frontend-test npm run lint
           docker compose --profile test run --rm frontend-test npm test
           docker compose --profile test run --rm frontend-test npm run build
+      - name: Build production image
+        run: docker build --file Dockerfile.production --tag evently-production:ci .
       - name: Startup and whitespace
         run: |
           docker compose up -d --wait

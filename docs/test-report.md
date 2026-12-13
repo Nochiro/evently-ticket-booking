@@ -1,5 +1,17 @@
 # Implementation and verification report
 
+## Phase 7 local production checkpoint — 13 December 2026 (IST)
+
+Final focused/recovery commands pass: **557 PostgreSQL backend tests**, **69 frontend
+tests**, **97% combined backend coverage**, and **seven local HTTPS production-image
+browser groups**. Locked multi-stage image builds; repeated startup preserves all
+records and final accounting finds zero violations. Ruff/types/ESLint/build pass.
+The original complete script stopped on one frontend timing assertion; its failure
+is retained separately from successful recovery and final backend verification.
+Actual evidence, genuine RED/GREEN pairs, exact Render instructions and limitations
+are in [Phase 7 production checkpoint](phase-7-production.md). No cloud deployment,
+Phase 7 push or live verification yet. Earlier phase sections are historical.
+
 ## Phase 6 current review gate — 13 December 2026 (IST)
 
 Complete `scripts/verify.ps1` **exit 0**: 526 real-PostgreSQL backend tests,

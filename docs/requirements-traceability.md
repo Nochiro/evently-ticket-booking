@@ -6,6 +6,12 @@ explicit production seed/admin guards, future dates and preservation; T100 actua
 non-root production image and isolated HTTPS browser/API verification. Planned;
 actual results will be recorded separately. Features remain frozen; ADR-009.
 
+Observed Phase 7: T97/T98/T99 pass with genuine RED/GREEN history and real
+PostgreSQL; T100 actual image build, seven local HTTPS browser groups, repeat
+startup record equality and zero accounting violations pass. Final backend 557,
+frontend 69; actual commands/failures/coverage are in phase-7-production.md.
+Live Render HTTPS/connectivity/operational verification remains unexecuted.
+
 H03 (owner-approved Phase 6, R02–R04/R08–R11): T91 cookie lifecycle/expiry/context
 isolation; T92 CSRF and Bearer compatibility/precedence; T93 current role/ownership
 and unchanged booking accounting; T94 local/production flags and CORS; T95 startup

@@ -18,7 +18,7 @@ $sessions = @{
     phase5bpolish = @('rollout-2026-12-12T06-23-59-01a267be-1025-78d0-b5da-d6d5d9d46577.jsonl', '01a267be-1025-78d0-b5da-d6d5d9d46577', 'codex-phase-5b-polish.original.jsonl')
 }
 $entry = $sessions[$Session]
-$sessionDate = if ($Session -eq 'phase6') { '2026\12\13' } elseif ($Session -in @('phase2', 'phase3', 'phase4', 'phase5', 'phase5b', 'phase5bpolish')) { '2026\12\12' } else { '2026\12\11' }
+$sessionDate = if ($Session -in @('phase6', 'phase7')) { '2026\12\13' } elseif ($Session -in @('phase2', 'phase3', 'phase4', 'phase5', 'phase5b', 'phase5bpolish')) { '2026\12\12' } else { '2026\12\11' }
 $source = Join-Path $env:USERPROFILE ('.codex\sessions\' + $sessionDate + '\' + $entry[0])
 function Read-SharedBytes([string] $Path) {
     $stream = [System.IO.File]::Open($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)

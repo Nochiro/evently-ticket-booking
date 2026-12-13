@@ -1,0 +1,40 @@
+# Local verification only. Credentials live in an ignored generated env file.
+name: evently-production-check
+services:
+  database:
+    image: postgres:17.12-bookworm@sha256:1eff563f6c868b9b433566e9f3cf6e5c79fbd3b95bf70ec7277d376cdbfc50d7
+    environment:
+      POSTGRES_DB: evently_production_check
+      POSTGRES_USER: evently_production_check
+      POSTGRES_PASSWORD: ${PHASE7_DB_PASSWORD:?Generate isolated verification credentials}
+    volumes: [production-check-data:/var/lib/postgresql/data]
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U evently_production_check -d evently_production_check']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+  web:
+    image: evently-production:phase7
+    init: true
+    environment:
+      EVENTLY_ENVIRONMENT: production
+      EVENTLY_DATABASE_URL: postgresql+psycopg://evently_production_check:${PHASE7_DB_PASSWORD:?Generate isolated verification credentials}@database:5432/evently_production_check
+      EVENTLY_JWT_SECRET: ${PHASE7_JWT_SECRET:?Generate isolated verification signing material}
+      EVENTLY_CORS_ORIGINS: '["https://localhost:18443"]'
+      EVENTLY_INITIALIZE_DATABASE: evently_production_check
+      EVENTLY_INITIALIZE_DEMO: '1'
+      EVENTLY_INITIALIZE_ADMIN: '1'
+      EVENTLY_ADMIN_NAME: Fictional production verification administrator
+      EVENTLY_ADMIN_EMAIL: phase7-admin@example.com
+      EVENTLY_ADMIN_PASSWORD: ${PHASE7_ADMIN_PASSWORD:?Generate isolated verification credentials}
+      PORT: '10000'
+    ports: ['127.0.0.1:18000:10000']
+    depends_on:
+      database: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, python, -c, 'import urllib.request; urllib.request.urlopen("http://localhost:10000/health/ready", timeout=2)']
+      interval: 3s
+      timeout: 3s
+      retries: 30
+volumes:
+  production-check-data:

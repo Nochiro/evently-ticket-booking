@@ -12,6 +12,11 @@ reconstructed Phase-7-only transcript. Current capture is pending. Codex alone
 contributes; no subagents or external skills. Owner authorizes local production
 readiness commits only, no push/deploy. Exact request attachment is preserved at
 `private-originals/phase-7-request.original.txt`; earlier export/delivery gaps remain.
+Request SHA-256: `1590a129b5498a10fc652f87e84d5da44931978f59ca2458e3e2f238ca5c9234`.
+Phase 7 CheckOnly initially failed because its new allowlist entry used the old
+date branch; the missing-file output is preserved. The date mapping now includes
+Phase 7. A corrected check validates the exact source identity and refuses the
+still-active session (expected exit 1); no earlier original was overwritten.
 
 Phase 6 checkpoint update (13 December 2026): the complete earlier Phase 2–5B
 polish native thread is now present privately as

@@ -3,6 +3,9 @@
 13 December 2026. Owner-approved Phase 6 usability improvement H03; R02–R04,
 R08–R11; T91–T96. Supersedes ADR-004/A16 only for browser token transport.
 
+Phase 7: [ADR-009](009-single-origin-production.md) implements same-origin hosting
+within FastAPI behind Render TLS, preserving this authentication/CSRF design.
+
 The original memory-only JWT reduced persistent JavaScript-readable credential
 exposure and avoided ambient-cookie CSRF. The owner found that every browser
 refresh also discarded login. This was expected behavior, but poor booking UX.

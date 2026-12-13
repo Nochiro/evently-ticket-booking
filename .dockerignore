@@ -1,0 +1,25 @@
+# Root production builds use an allowlist. Local Compose keeps its own contexts.
+**
+!Dockerfile.production
+!.dockerignore
+!backend/
+!backend/pyproject.toml
+!backend/uv.lock
+!backend/alembic.ini
+!backend/app/
+!backend/app/**
+!backend/migrations/
+!backend/migrations/**
+!frontend/
+!frontend/package.json
+!frontend/package-lock.json
+!frontend/index.html
+!frontend/*.json
+!frontend/*.ts
+!frontend/src/
+!frontend/src/**
+**/__pycache__/
+**/*.py[cod]
+**/.env*
+**/node_modules/
+**/dist/
