@@ -29,6 +29,22 @@ async function createFields(user: Awaited<ReturnType<typeof login>>) {
 }
 
 describe('programme administration', () => {
+  it('configures a reserved layout and derives its capacity before creating the event', async () => {
+    vi.stubGlobal('fetch', adminApi((path, init) => path === '/api/events' && init.method === 'POST' ? json({ ...EVENT, event_code: 'NEW-DEMO', seating_mode: 'reserved', seat_columns: 4, available_seats: 12, total_capacity: 12 }, 201) : undefined))
+    const user = await open('/admin/new')
+    await screen.findByRole('heading', { name: 'Put something good on the calendar.' })
+    await createFields(user)
+    await user.selectOptions(screen.getByLabelText('Booking mode'), 'reserved')
+    await user.clear(screen.getByLabelText('Rows')); await user.type(screen.getByLabelText('Rows'), '3')
+    await user.clear(screen.getByLabelText('Seats per row')); await user.type(screen.getByLabelText('Seats per row'), '4')
+    expect(screen.getByText('12 numbered seats · A1 onwards')).toBeVisible()
+    expect(screen.queryByLabelText('Initial capacity')).not.toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Create event', exact: true }))
+    expect(await screen.findByRole('status')).toHaveTextContent('Event created.')
+    const call = vi.mocked(fetch).mock.calls.find(([path, init]) => path === '/api/events' && init?.method === 'POST')!
+    expect(JSON.parse(String(call[1]?.body))).toMatchObject({ seating_mode: 'reserved', seating_layout: { rows: 3, columns: 4 }, available_seats: 12 })
+  })
+
   it('loads the real all-events catalogue and exposes practical actions without fake metrics', async () => {
     await open()
     expect(await screen.findByRole('heading', { name: 'Programme desk' })).toBeVisible()
