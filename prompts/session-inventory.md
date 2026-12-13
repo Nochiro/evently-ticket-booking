@@ -24,9 +24,13 @@ original, including the earlier failed/invalidated verification evidence.
 Phase 6 main-history audit found eight local coauthor separator violations:
 `6983e6f`, `7d1482c`, `8f6f0f1`, `e9b5a46`, `2bc791f`, `45e6ca5`, `8ee0e52`,
 `d601f8e`. Correct Codex attribution is present, but Git default cleanup collapsed
-the two empty lines. A concrete message-only repair manifest is prepared;
-explicit owner approval is pending under AGENTS.md's history-rewrite rule.
-No repair or audit push is claimed. Subsequent commits use verbatim cleanup.
+the two empty lines. The owner explicitly authorized correction of only those
+unpublished separators. Repair is complete: every tree, author/committer identity
+and date, order and RED/GREEN boundary was verified unchanged. The ninth valid
+message was only reparented. Full old-to-new hashes are recorded in
+`docs/phase-6-report.md`; original lineage remains on local branch
+`phase6-before-trailer-correction`. Published base `0cef0a2` is untouched.
+Subsequent commits use verbatim cleanup. No audit push or deployment occurred.
 
 Phase 6 (13 December 2026): approved integration of `0cef0a2`, independent audit,
 and owner-approved authentication persistence H03. Exact attached Phase 6 brief

@@ -3,8 +3,8 @@
 13 December 2026 (IST). Owner-approved integration: `0cef0a264b0155402cd69b37bd7d0625573b2fda`.
 Phase 6 changes remain local for review. No deployment or subsequent audit push
 is authorized. This report separates official requirements, approved policies
-and optional enhancements. Automated and browser regression passed. Open owner
-approvals and submission blockers are stated explicitly below.
+and optional enhancements. Automated and browser regression passed. Remaining
+submission blockers are stated explicitly below.
 
 ## Integration and scope
 
@@ -45,7 +45,7 @@ cookie persistence are owner enhancements. They do not replace mandatory flows.
 | R09/R10 React/Tailwind responsive SPA | Actual API-backed auth/discovery/booking/history/admin; sold-out/start guards | Existing frontend tests and real responsive/keyboard/browser checks |
 | R11 genuine TDD and clean code | Separate executed RED/GREEN commits; real PostgreSQL boundaries | Commit pairs below; final checks and limitations below |
 | R12 original repository | Fresh assessment history and original source/SVG assets | Existing provenance; ancestry and outgoing diff review |
-| R13 AI transparency | Coauthors, README My AI Usage, native inventory | Native originals preserved privately; delivery and formatting blockers remain |
+| R13 AI transparency | Coauthors, README My AI Usage, native inventory | Coauthor formatting corrected; original-export delivery blockers remain |
 | R14 setup/screenshots/report/submission | README, existing real screenshots, Compose/CI | Local verification; public link or complete bundle remains owner delivery |
 | R15 optional deployment | Not deployed | Readiness assessment below; no deployment claim |
 
@@ -64,7 +64,7 @@ source/test/browser audit, not a penetration-test or complete-security claim.
 | High public-deployment gate, not a local application defect | `frontend/Dockerfile`, `compose.yaml` | Current web image serves Vite development runtime. There is no provisioned TLS/static production host or operational backup setup. Do not expose this development stack unchanged. No resources/deployment were authorized. |
 | Medium, accepted before public deployment | `auth/passwords.py`, `http.py`, collection queries | Two simultaneous hashes bound active Argon memory, but do not rate-limit requests/queue size. No global body-size cap or collection pagination. Apply bounded proxy requests and login/registration rate controls before public exposure; no Redis requirement demonstrated. |
 | Low, retained dependency warning | `backend/pyproject.toml`; Starlette TestClient | Installed Starlette warns that HTTPX support is deprecated in favor of httpx2. Existing compatibility works. No suppression or unapproved dependency migration; reconsider with a reviewed dependency update. |
-| Medium mandatory provenance formatting, approval pending | Eight unpublished Phase 6 commits `6983e6f` through `d601f8e` | All contain the correct Codex coauthor. Git's default cleanup collapsed the required two blank lines to one. A concrete message-only repair plan is in ignored `.verification/phase6-trailer-repair-plan.json`; no ref/history repair was performed without approval. New commits use verbatim cleanup. |
+| Medium mandatory provenance formatting, resolved | Eight unpublished Phase 6 commits; mapping below | With explicit owner approval, corrected only the collapsed coauthor separators. Verified every tree, author/committer identity and date, commit order and RED/GREEN separation. Published history is unchanged; the old local lineage is retained. |
 
 ## Authentication/security review
 
@@ -96,9 +96,18 @@ HTTPS `/api` hosting in production; cross-site frontend/API hosting is unsupport
 See [OWASP CSRF guidance](https://cheatsheetseries.owasp.org/cheatsheets/Cross-Site_Request_Forgery_Prevention_Cheat_Sheet.html)
 and [cookie attributes](https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Set-Cookie).
 
-Dependency advisory queries are pending specific owner approval: automatic review
-rejected exporting package names/versions to OSV/npm audit without that approval.
-No external query was executed or dependency changed on that rejected attempt.
+On 13 December 2026, after explicit owner authorization, OSV querybatch returned
+42 results for all 42 registry packages in `backend/uv.lock`, with **zero known
+advisory matches**. Frontend and browser-tooling npm audits each reported **zero
+vulnerabilities at every severity**, including development dependencies. Only
+dependency metadata was sent; no source, credentials, environment secrets or
+customer data. No dependency changes were necessary. The earlier automatic-review
+rejection remains historical evidence, superseded by this approval and execution.
+Private result files: `.verification/phase6-python-advisories.json`,
+`phase6-npm-audit.json` and `phase6-browser-npm-audit.json`.
+Sources: [OSV query API](https://google.github.io/osv.dev/api/),
+[npm audit](https://docs.npmjs.com/cli/commands/npm-audit).
+These are point-in-time advisory checks, not a vulnerability-free guarantee.
 Image CVE scanning and public abuse/penetration testing are not claimed.
 
 ## Transactions, tests and maintainability
@@ -197,10 +206,32 @@ This is focused cross-browser evidence, not full browser/device certification.
 | Lost logout acknowledgement | `e9b5a46`: retry 403 instead of 204 | `2bc791f`: all 21 session checks pass, 39.28s; Ruff/Compose config pass |
 | Invalid registration name | `8ee0e52`: one intended NUL-name failure, three passing Unicode checks | `d601f8e`: 44 registration/event-text regressions pass, 17.63s; Ruff passes |
 
-These currently identify local commits before any owner-approved trailer-only
-repair. All preserve executed failures; no manufactured RED, squash, backdate
-or weakened assertion. The final suite includes every new API/frontend test and
-all existing PostgreSQL inventory/concurrency tests.
+These execution-time hashes remain reachable on local backup branch
+`phase6-before-trailer-correction`. The owner subsequently authorized eight
+separator-only corrections. Their new main-history hashes are recorded below;
+all preserve executed failures, with no manufactured RED, squash, backdate or
+weakened assertion. The final suite includes every new API/frontend test and all
+existing PostgreSQL inventory/concurrency tests.
+
+| Original commit | Corrected main commit |
+|---|---|
+| `6983e6f35c3bafc3cd620300f1cb1a8edab1ab87` | `3f657c25ea61b86534c9c2991507b25a902daf12` |
+| `7d1482c2e11892e1a2f89a7381721b2b4046257f` | `5ee694a15a1d604cead46c306e238956977c5ecc` |
+| `8f6f0f1e7910b1a7173112f16160c195d8717fa9` | `4d4d3607bf3bd07632db7bc9ff70453a742c7953` |
+| `e9b5a464f1d8a7632a041e381682434a54550067` | `c804e182cf43d306703f836b41afc53cf6207e77` |
+| `2bc791ff2421e358c0c83bbe774cc9dcd5d9d983` | `84470191314124c9800e70168d9339b3861ab35d` |
+| `45e6ca554581b36bca7f1f1dd1501d6a64cc91ea` | `e70245e67b9e9fd7f34f840f603d652e00719203` |
+| `8ee0e5207699165c84c543860cbb25f133391598` | `a99356bffffe2d708d60ef29551ddab16b44206a` |
+| `d601f8eb64baaf3c218789c186b03afde906c2da` | `f32fb0117dc7ac57c3b38a15c7ac1173fb54942e` |
+| `6968880e4eafe1b254b516e15764e5f078efbfd4` | `dfc16939ccb99d0f8626a751bc45cd4737774155` |
+
+The ninth message was already correctly formatted and changed only its parent.
+All nine per-commit trees and author/committer headers match byte-for-byte;
+tip tree remains `d2b9300d84ec7b1a5b5aaba2462059afb4fce530`.
+The published base remains `0cef0a264b0155402cd69b37bd7d0625573b2fda`.
+Machine evidence is retained in `.verification/phase6-trailer-repair-result.json`.
+No expensive regression was repeated solely for message corrections. Completion
+documentation also leaves all tested application, configuration and lockfiles unchanged.
 
 Earlier failures remain evidence, not successful verification:
 
@@ -229,9 +260,16 @@ files remain in this native session, to be captured after final save.
 
 The pre-gate repository audit checked all 102 then-current main commits and 522
 history blobs. No matched local secret, private PDF/transcript or verification
-artifact was found in history. The eight new separator issues above are the
-only trailer findings; the earlier main history passes. This scan does not prove
+artifact was found in history. The final pre-repair scan checked 103 commits and
+538 history blobs; its eight separator findings have now been corrected with
+owner approval. The earlier main history passes. This scan does not prove
 the absence of every possible secret or establish a vulnerability-free system.
+
+Post-repair completion audit: all 103 main commits and 538 history blobs plus
+the three completion-document changes pass trailer, prohibited-artifact and
+eight actual-local-secret checks, with zero findings. Tested backend/frontend,
+Compose and environment-example trees remain unchanged. Original failed and
+invalidated verification logs, scanner outputs and old history remain preserved.
 
 Native Phase 0/1 originals match their exact sources and inventory hashes.
 The complete 18,275,732-byte Phase 2–5B polish original is privately preserved
@@ -271,9 +309,7 @@ before **22:00 IST on 13 December 2026**. A private repository link alone does n
 satisfy the public-link option. Deployment is optional and not a submission
 prerequisite. Stop at this Phase 6 review gate.
 
-Two specific approvals remain pending: the local trailer-only repair (because
-AGENTS.md forbids history rewriting without explicit permission), and the
-dependency advisory queries (automatic review rejected external package/version
-metadata export without specific permission). Until approved, do not describe
-either as completed. The exact final audit commit and working-tree status are
-reported in the chat review gate; no subsequent audit push has occurred.
+The owner explicitly approved the local trailer repair and dependency metadata
+queries; both are complete. No published commit was rewritten, no audit commit
+was pushed and deployment has not begun. The exact final documentation commit
+and working-tree status are reported in the chat review gate.

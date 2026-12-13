@@ -1,10 +1,14 @@
 # Dependency baseline and verified Phase 1 versions
 
 Phase 6: no product dependencies changed. Hosted CI is verified for approved
-integration `0cef0a2`. A fresh external dependency-advisory query remains pending
-specific owner approval after automatic review rejected package/version metadata
-egress. No current vulnerability-free claim is made; historical install/audit
-observations below retain their original scope. See phase-6-report.md.
+integration `0cef0a2`. On 13 December 2026, owner-authorized OSV queries returned
+zero known advisory matches across all 42 locked Python registry packages.
+Frontend and browser-tooling npm audits each reported zero vulnerabilities at
+every severity, including development dependencies. Only dependency metadata was
+sent; no source, credentials or customer data. No upgrades were necessary.
+These point-in-time results do not establish absence of all vulnerabilities;
+image scanning is not claimed. Historical observations below retain their scope.
+See phase-6-report.md for evidence and limitations.
 
 Phase 2 adds the approved candidate pins: PyJWT 2.15.1, argon2-cffi 25.1.0 and email-validator 2.4.0. `uv.lock` also pins their transitive dependencies; container `uv sync --locked` / `uv pip check` pass (40 installed packages). No dependency from the approved stack was replaced. Router remains deferred. Technical references: [fixed-algorithm JWT validation](https://pyjwt.readthedocs.io/en/stable/api.html), [Argon2 profile/measurement guidance](https://argon2-cffi.readthedocs.io/en/stable/parameters.html), and [pytest-cov subprocess collection](https://pytest-cov.readthedocs.io/en/latest/subprocess-support.html). Coverage enables the supported subprocess patch to measure the real CLI tests; no application lines are excluded.
 
