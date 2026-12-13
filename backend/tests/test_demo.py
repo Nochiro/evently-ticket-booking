@@ -53,12 +53,17 @@ def test_seed_creates_varied_real_occupancy_and_is_idempotent(event_client, data
                 range(1, rows + 1)
             )
     with database.connect() as connection:
-        before = connection.execute(text("SELECT id, status, tickets FROM bookings ORDER BY id")).all()
+        before = connection.execute(
+            text("SELECT id, status, tickets FROM bookings ORDER BY id")
+        ).all()
         assert len(before) == 7
     seed(client)
     assert catalogue(client, customer) == initial
     with database.connect() as connection:
-        assert connection.execute(text("SELECT id, status, tickets FROM bookings ORDER BY id")).all() == before
+        assert (
+            connection.execute(text("SELECT id, status, tickets FROM bookings ORDER BY id")).all()
+            == before
+        )
 
 
 def test_seed_preserves_customer_activity_and_unrelated_events(event_client, database):
@@ -87,17 +92,24 @@ def test_seed_never_recreates_cancelled_bookings_or_reschedules(event_client, da
     seed(client)
     initial = catalogue(client, customer)
     with database.connect() as connection:
-        booking_id, user_id = connection.execute(text("SELECT id, user_id FROM bookings LIMIT 1")).one()
+        booking_id, user_id = connection.execute(
+            text("SELECT id, user_id FROM bookings LIMIT 1")
+        ).one()
     from app.bookings.service import cancel_booking
 
     cancel_booking(client.app.state.database, client.app.state.clock, booking_id, user_id)
     client.app.state.clock = lambda session: NOW + timedelta(days=100)
     seed(client)
     for item in initial.values():
-        assert client.get(f"/api/events/{item['id']}", headers=customer).json()["event_datetime"] == item["event_datetime"]
+        assert (
+            client.get(f"/api/events/{item['id']}", headers=customer).json()["event_datetime"]
+            == item["event_datetime"]
+        )
     with database.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM bookings")) == 7
-        assert connection.scalar(text("SELECT count(*) FROM bookings WHERE status='cancelled'")) == 1
+        assert (
+            connection.scalar(text("SELECT count(*) FROM bookings WHERE status='cancelled'")) == 1
+        )
 
 
 @pytest.mark.parametrize("reserved", [True, False])
@@ -110,15 +122,27 @@ def test_demo_final_ticket_race_and_normal_recovery(event_client, database, rese
         layout = client.get(f"/api/events/{item['id']}/seats", headers=customer).json()
         payload["seat_ids"] = [next(seat["id"] for seat in layout if seat["available"])]
     with api_instances(client) as clients:
-        responses = race_requests(clients, [
-            lambda: clients[0].post(f"/api/events/{item['id']}/book", json=payload, headers=customer),
-            lambda: clients[1].post(f"/api/events/{item['id']}/book", json=payload, headers=admin),
-        ])
+        responses = race_requests(
+            clients,
+            [
+                lambda: clients[0].post(
+                    f"/api/events/{item['id']}/book", json=payload, headers=customer
+                ),
+                lambda: clients[1].post(
+                    f"/api/events/{item['id']}/book", json=payload, headers=admin
+                ),
+            ],
+        )
     assert sorted(response.status_code for response in responses) == [201, 409]
     winner = next(response.json() for response in responses if response.status_code == 201)
     loser = next(response for response in responses if response.status_code == 409)
-    assert loser.json()["error"]["code"] == ("SEATS_UNAVAILABLE" if reserved else "INSUFFICIENT_SEATS")
-    assert len(assert_inventory(database, item["id"], capacity=item["total_capacity"], available=0)) == 2
+    assert loser.json()["error"]["code"] == (
+        "SEATS_UNAVAILABLE" if reserved else "INSUFFICIENT_SEATS"
+    )
+    assert (
+        len(assert_inventory(database, item["id"], capacity=item["total_capacity"], available=0))
+        == 2
+    )
     assert len(winner["seats"]) == (1 if reserved else 0)
     headers = customer if responses[0].status_code == 201 else admin
     cancel = f"/api/bookings/{winner['id']}/cancel"
@@ -127,7 +151,13 @@ def test_demo_final_ticket_race_and_normal_recovery(event_client, database, rese
     assert_inventory(database, item["id"], capacity=item["total_capacity"], available=1)
     if reserved:
         with database.connect() as connection:
-            assert connection.scalar(text("SELECT count(*) FROM booking_seats WHERE event_id=:id AND active"), {"id": item["id"]}) == 39
+            assert (
+                connection.scalar(
+                    text("SELECT count(*) FROM booking_seats WHERE event_id=:id AND active"),
+                    {"id": item["id"]},
+                )
+                == 39
+            )
 
 
 def test_demo_cli_refuses_production_without_exposing_configuration(monkeypatch, capsys):
