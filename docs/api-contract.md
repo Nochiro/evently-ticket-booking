@@ -1,5 +1,16 @@
 # Evently API contract
 
+## Owner enhancement on feature/reserved-seating (Phase 5B)
+
+This additive contract supersedes only the corresponding baseline schema restrictions below on the enhancement branch. Main at 662912d remains the assessment fallback. See ADR-007 for resource bounds/trade-offs.
+
+- EventCreate optionally accepts `seating_mode` (`general_admission` default, or `reserved`) and `seating_layout: {rows: 1..50, columns: 1..40}` with strict integers. Reserved initial `available_seats` must equal rows × columns. GA rejects a layout. Mode/columns stay immutable through PUT. Event responses add `seating_mode` and nullable `seat_columns`.
+- Authenticated `GET /api/events/{id}/seats` returns ordered `{id, label, row_number, seat_number, available}` entries, or `[]` for GA. No owners/booking IDs are exposed. Missing event 404; missing auth 401; malformed ID 422.
+- BookRequest retains required `tickets`, adds optional `seat_ids` (unique nonempty UUID array, maximum 2,000, length equals tickets). Omitted selection on reserved events assigns first available seats in row order, without an adjacency promise. Null/malformed/foreign/duplicate/mismatched selections or explicit IDs on GA fail 422; occupied selections fail 409 `SEATS_UNAVAILABLE` without partial writes. Existing quantity-only GA behavior/limits remain.
+- Booking responses add `seats: [{id, label}]` in immutable position order, including cancelled history. Existing/GA records return `[]`. Money, ownership, time, cancellation and no-replay semantics are unchanged.
+- Add-seats retains `{seats: integer}` and appends positions in the existing column width for reserved events. Partial last rows are allowed. Reserved capacity beyond 2,000 fails 409 `SEATING_LIMIT`; GA keeps its INTEGER bound. Any history blocks deletion; confirmed bookings block rescheduling as before.
+- Frontend selection is not a hold. Open/focus/conflict refreshes are GET only. No automatic mutation retry after unknown outcomes.
+
 Status: owner-approved on 11 December 2026 with the Phase 1 amendments; the eleven required methods and paths are fixed. Policies reference [A01–A18](assumptions.md). Phase 4 implements all eleven methods, supporting authentication/event detail/health routes, booking-history deletion restrictions, confirmed-booking schedule restrictions and booking/admin contention rules. All request JSON objects reject unknown fields. API version is implicit in `/api` for this assessment; a later version must not silently break these paths.
 
 Final source review verified all eleven routes/access rules and `tickets`/`seats` names against assessment pages 1–2. Other schema types, status codes and query names are approved engineering choices rather than official assessment mandates. Approved policy amendments are recorded in assumptions.md. Actual Phase 4 evidence is in the test report; full frontend flows remain Phase 5.

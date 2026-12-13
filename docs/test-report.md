@@ -295,3 +295,53 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-sessio
 ```
 
 Complete Phase 5 capture/checksum remains pending until that command succeeds after save. Earlier ChatGPT exports and reviewed original-format submission delivery remain outstanding; ignored private archives are absent from the Git repository. **Stop at the Phase 5 owner review gate. Local Phase 5 implementation is complete; push requires owner approval.**
+
+## Phase 5B — optional reserved seating, 13 December 2026 (IST)
+
+Owner enhancement H01, not an original assessment requirement. Clean main and private remote HEAD were verified at approved `662912de934f7d757f560e15f77cbb17bbf9028a`; hosted [CI 49062067831](https://github.com/Nochiro/evently-ticket-booking/actions/runs/49062067831) completed successfully. Work is isolated on `feature/reserved-seating`. Main, its original-history backup and all published commits remain unchanged; no enhancement push/merge/deploy occurred.
+
+ADR-007 and the additive API contract document general-admission preservation, immutable optional numbered layouts, deterministic first-available assignment when `seat_ids` is omitted, strict explicit selections and the reserved-only 2,000-seat resource bound. The existing booking/cancellation services retain transaction ownership and event-first locking. PostgreSQL partial uniqueness prevents two active associations for one seat; composite FKs constrain seat/booking to the same event. History and price snapshots remain intact. Cross-table status/cardinality/counter consistency is maintained by the transaction protocol and checked through fresh connections, not claimed as a SQL CHECK.
+
+| Executed check | Actual result |
+|---|---|
+| `$env:COMPOSE_PROJECT_NAME='evently-reserved'; powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` | **Exit 0**: locked builds, Ruff check/format, PostgreSQL Pytest, strict TypeScript, ESLint, Vitest, production build, migration/startup, HTTP health and whitespace checks |
+| Backend `pytest --cov=app --cov-branch` | **488 passed**, no failures/skips; **98% combined coverage** (928 statements, 12 missed; 174 branches, 9 partial); 321.78s |
+| Frontend `npm test` | **60 passed**, seven files, no failures/skips; 32.35s; frontend coverage percentage not measured |
+| Production build | **Exit 0**; JS 278.36 kB / 84.83 kB gzip; CSS 29.81 kB / 7.03 kB gzip |
+| `npm.cmd --prefix tools/browser run test:reserved` | **Exit 0**, five real reserved-seat browser groups, two distinct customer accounts/browser processes, zero uncaught exceptions |
+| `npm.cmd --prefix tools/browser test` | **Exit 0**, all **19 existing GA browser groups**; 5.21:1 minimum visible Explore contrast across 63 samples; regression images stay ignored |
+| PostgreSQL migration | Fresh schema; upgrade populated Phase 5 with retained booking/money; repeat upgrade; Alembic metadata check; safe GA downgrade/re-upgrade; refusal to discard reserved data |
+| Final enhancement SQL | 4 fictional users, 7 events, 7 cancelled bookings, 0 confirmed. **40 numbered seats / 3 retained seat associations / 0 active**. Zero aggregate-counter, individual-seat or duplicate-active violations |
+| Approved Phase 5 fallback DB | Separate original volume remains **0004_bookings / 6 users / 6 events / 8 bookings**, matching the pre-enhancement observation; its API was stopped before enhancement writes |
+
+The separate Compose project reuses the same services without additional infrastructure, ports or dependencies. Development and test databases remain separately guarded/namespaced; tests use `evently_test` / user `evently_test`, while browser writes use the enhancement's `evently_dev` volume. README gives exact restoration commands for the unmodified main/database fallback.
+
+T80–T85 add **41 PostgreSQL cases**. Contested single and overlapping multi-seat requests on independent physical connections produce exactly **one 201 / one 409**, one booking, no partial loser allocation. Duplicate cancellation produces **one 200 / one 409**; rebooking the released seats cannot be undone by cancelling the old booking again. Both real serial orders pass for booking versus seat addition, deletion, rescheduling and price updates, and booking versus cancellation of the same seat. Lock-holder/barrier helpers observe actual PG blocking; final records, exact prices, statuses, per-booking seat counts, active flags, uniqueness and capacity accounting are checked after races. Price snapshots reflect the locked committed price. Delete-first leaves no seats/orphans and booking 404; book-first protects history/schedule.
+
+Faults after actual association INSERT/UPDATE return known-rollback 503 and restore all counters/status/associations. Reserved booking/cancellation lock timeouts leave state intact; an injected clock crossing start while waiting rejects with EVENT_STARTED. Direct SQL tests reject duplicate active seats, cross-event associations and invalid reserved layout state. Existing GA concurrency/failure tests also pass in the 488-test regression. These are correctness tests, not throughput/production-load measurements.
+
+T86 adds **eight frontend cases**, preserving all prior 52. The map has stage/rows/numbers/aisles, visible text/tick/cross states, native keyboard buttons, a scrollable labelled region and exact selection/price summaries. Reads refresh on open, focus and conflict; focus refresh updates both the map and event counter. Lost selected seats are named and alternatives require a deliberate new submission. Pending guards and uncertain-outcome handling reuse BookingForm for both modes. Receipts/history display stored seat identities. The administrator form derives capacity from validated rows × columns; mode/columns cannot be silently rebuilt later.
+
+T87 creates a real 5 × 8 event through the admin UI. Both customers select **A3** before any reservation exists. A books it; B receives the real conflict and refreshed A3 state, then deliberately books **A4**. Cancellation releases A3 alone, repeated cancellation cannot release A4, and both cancelled histories keep their seats. A further **A5** booking commits before its response is deliberately dropped; exactly one record is recovered through My Bookings with no replay, then cancelled. All 40 seats are finally available. Seven actual desktop/mobile PNGs are visually inspected under `screenshots/phase-5b/`; no fake conflict response, credentials or owner data appears. Reserved reflow is checked at 320/390/768/1440px; the existing browser suite retains all six baseline widths and keyboard journeys. No new screen-reader, physical-device, OS zoom or cross-browser certification is claimed.
+
+### Genuine development evidence
+
+Each listed RED was executed with exit 1 for the stated missing observable behavior before implementation; the corresponding GREEN checks exit 0. Focused commands use the existing Docker test services, source mounts and explicit Pytest/Vitest test names; all persistence tests use real PostgreSQL.
+
+| Slice | RED commit / observed failure | GREEN evidence |
+|---|---|---|
+| Optional layout/compatible booking | `1fa3633`: reserved creation 422 rather than 201 | `1c81b1e`: 20 new cases and **81** relevant regressions pass |
+| Numbered selection/conflict/history UI | `a4d38bb`: missing Seat A1 control | `70e6227`: **58** frontend tests, strict types/lint pass |
+| Admin layout configuration | `a5eb009`: missing Booking mode control | `70e6227`: real rows/columns/capacity behavior passes |
+| Mobile shortcut focus | `468a687`: focus stays on shortcut | `734bd02`: **16** selection/recovery cases pass |
+| Focus-refreshed event counter | `c65e8a6`: missing sold-out summary after external booking | `579d0c0`: all **7** reserved UI cases pass |
+
+`944c907` records passing concurrency/migration regressions without claiming an invented RED. Refactor `a984a7a` removes database reads from DTO mapping and batch-loads retained seats for My Bookings; **41** relevant cases pass afterward. `3e79571` updates the exact fresh-schema/head regression expectation. All feature commits credit only Codex with the required two empty separator lines. No squashing, backdating or history rewrite.
+
+Discarded runs are reported separately: the first broad regression had **182 passes / three failures** because exact old booking-response assertions omitted the additive `seats: []`; they were extended without dropping any old fields. The initial full script had **487 passes / one failure** because the foundation table/head expectation still described Phase 4. Its corrected attempt first stopped at Ruff for that assertion's line length, then the final complete script passed as above. An initial new clock test replaced the app clock after the request had captured it; switching the test fixture to a shared mutable clock value preserved the post-wait assertions (**19 pass / two fail** before correction, then **21 pass**). Unsupported frontend test-query options, a focus-hook dependency and lint formatting/import issues were corrected; no timeout, assertion, type rule or lint check was weakened. These failures are not counted as feature REDs.
+
+### Gate limitations and native history
+
+No temporary holds, polling, payments, WebSockets, seat relocation/removal, pricing tiers or arbitrary venue plans were added. Reserved layouts are bounded to 2,000 places; a wide row scrolls within the map. Mode/column width stay fixed, and legacy auto-assignment does not promise adjacent seats. Event-level serialization remains a hot-event throughput limit. Operational direct writes must follow the same protocol for cross-table accounting. Native session final capture and earlier ChatGPT exports/private submission delivery remain outstanding. Existing JWT/deployment/security limitations still apply.
+
+The exact Phase 5B request attachment is privately preserved with its checksum in the inventory. Shared read verified the original native thread contains that request; the source is untouched. `archive-session.ps1 -Session phase5b -CheckOnly` returned expected **exit 1** for the active-session guard. After the final reply and client save, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5b` to preserve the entire original JSONL under a new private filename. Ignored originals are not delivered by Git; review/submission remains required. **Stop at the Phase 5B owner review gate; feature commits stay local, unmerged and unpushed.**
