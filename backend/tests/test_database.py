@@ -22,11 +22,16 @@ def test_empty_database_upgrade_repeat_and_reupgrade(database: Engine) -> None:
         "users",
         "events",
         "bookings",
+        "event_seats",
+        "booking_seats",
     }
     command.downgrade(config, "base")
     command.upgrade(config, "head")
     with database.connect() as connection:
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0004_bookings"
+        assert (
+            connection.scalar(text("SELECT version_num FROM alembic_version"))
+            == "0005_reserved_seating"
+        )
 
 
 def test_session_rolls_back_failure_and_releases_connection(database: Engine) -> None:
