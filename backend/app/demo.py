@@ -46,10 +46,19 @@ def _demo_user(database: Database) -> UUID:
     return DEMO_USER
 
 
-def seed_catalogue(database: Database, clock: Clock = database_now) -> list[UUID]:
+def seed_catalogue(
+    database: Database,
+    clock: Clock = database_now,
+    *,
+    approved_database: str | None = None,
+    days_offset: int = 0,
+) -> list[UUID]:
     target = database.engine.url
     expected = {("db", "evently_dev", "evently_dev"), ("test-db", "evently_test", "evently_test")}
-    if (target.host, target.database, target.username) not in expected:
+    if (
+        approved_database is None
+        and (target.host, target.database, target.username) not in expected
+    ) or (approved_database is not None and approved_database != target.database):
         raise ValueError("Unrecognized demonstration database")
     # Serializes this opt-in seed only. Inventory still uses the normal event row locks.
     # The guard owns no user/event writes; service calls use separate committed transactions.
@@ -82,7 +91,9 @@ def seed_catalogue(database: Database, clock: Clock = database_now) -> list[UUID
                     raise ValueError("Demonstration event codes were changed; review existing data")
                 now = clock(session)
             if existing is None:
-                local = now.astimezone(ZoneInfo("Asia/Kolkata")) + timedelta(days=definition.days)
+                local = now.astimezone(ZoneInfo("Asia/Kolkata")) + timedelta(
+                    days=definition.days + days_offset
+                )
                 data = EventCreate.model_validate(
                     {
                         "event_code": code,

@@ -21,7 +21,7 @@ def run_migrations() -> None:
             context.run_migrations()
         return
 
-    engine = create_engine(url, poolclass=pool.NullPool)
+    engine = create_engine(url, poolclass=pool.NullPool, connect_args={"connect_timeout": 5})
     try:
         with engine.connect() as connection:
             context.configure(connection=connection, target_metadata=target_metadata)
