@@ -7,6 +7,14 @@ import { eventTime, money } from '../presentation'
 import { decodeEvent } from './types'
 import { ReservedBooking } from '../seating/ReservedBooking'
 
+function focusTickets() {
+  const target = document.getElementById('ticket-quantity')
+    ?? document.querySelector<HTMLElement>('#tickets .seat:not(:disabled)')
+    ?? document.querySelector<HTMLElement>('#tickets .seat-map')
+  target?.focus()
+  document.getElementById('tickets')?.scrollIntoView({ block: 'start', behavior: 'auto' })
+}
+
 export function DetailPage({ id }: { id: string }) {
   const resource = useResource(`/api/events/${id}`, decodeEvent)
   const event = resource.data
@@ -16,8 +24,7 @@ export function DetailPage({ id }: { id: string }) {
   useEffect(() => {
     if (event && window.location.hash === '#tickets' && !focused.current) {
       focused.current = true
-      document.getElementById('ticket-quantity')?.focus()
-      document.getElementById('tickets')?.scrollIntoView({ block: 'start', behavior: 'auto' })
+      focusTickets()
     }
   }, [event])
   if (confirmed) return <Receipt booking={confirmed} />
@@ -28,7 +35,7 @@ export function DetailPage({ id }: { id: string }) {
     <div className="detail-layout"><div className="detail-story"><p className="eyebrow">{event.category} / {event.event_code}</p><h1>{event.name}</h1><p className="lede">{event.venue}</p><p className="event-time">{eventTime(event.event_datetime)}</p><Artwork /><h2>Make a little time.</h2><p className="description">{event.description ?? 'The details are in the company you keep. Find the venue and time above.'}</p></div>
       <aside className={`ticket-panel ${event.seating_mode === 'reserved' ? 'reserved-panel' : ''}`} id="tickets" aria-labelledby="tickets-title"><p className="eyebrow">Your evening starts here</p><h2 id="tickets-title">Your tickets</h2><p className="ticket-price">{money(event.ticket_price)} <span>per ticket</span></p><BookingExperience event={event} now={now} refreshing={resource.loading} reload={resource.reload} onBooked={booking => { setConfirmed(booking); resource.reload() }} /></aside>
     </div>
-    <div className="mobile-booking-bar"><div><strong>{money(event.ticket_price)}</strong><span>per ticket</span></div><button className="button" disabled={!event.available_seats || Date.parse(event.event_datetime) <= now} onClick={() => { document.getElementById('ticket-quantity')?.focus(); document.getElementById('tickets')?.scrollIntoView({ block: 'start', behavior: 'auto' }) }}>Choose tickets</button></div>
+    <div className="mobile-booking-bar"><div><strong>{money(event.ticket_price)}</strong><span>per ticket</span></div><button className="button" disabled={!event.available_seats || Date.parse(event.event_datetime) <= now} onClick={focusTickets}>Choose tickets</button></div>
   </section>
 }
 import { useEffect, useRef, useState } from 'react'
