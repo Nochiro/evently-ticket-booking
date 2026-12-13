@@ -2,7 +2,15 @@ from datetime import datetime
 from decimal import Decimal
 from uuid import UUID, uuid4
 
-from sqlalchemy import CheckConstraint, DateTime, ForeignKey, Index, Numeric, String
+from sqlalchemy import (
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    Numeric,
+    String,
+    UniqueConstraint,
+)
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.models import Base
@@ -11,6 +19,7 @@ from app.models import Base
 class Booking(Base):
     __tablename__ = "bookings"
     __table_args__ = (
+        UniqueConstraint("id", "event_id", name="uq_bookings_event_identity"),
         CheckConstraint("tickets > 0", name="ck_bookings_tickets"),
         CheckConstraint(
             "unit_price_snapshot BETWEEN 0 AND 99999999.99", name="ck_bookings_unit_price"

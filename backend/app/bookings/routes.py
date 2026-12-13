@@ -33,7 +33,12 @@ def book(
     user: Annotated[UserResponse, Depends(current_user)],
 ) -> BookingResponse:
     return book_event(
-        request.app.state.database, request.app.state.clock, id, user.id, data.tickets
+        request.app.state.database,
+        request.app.state.clock,
+        id,
+        user.id,
+        data.tickets,
+        data.seat_ids,
     )
 
 

@@ -35,6 +35,7 @@ def test_booking_is_committed_with_exact_snapshots(event_client, database: Engin
         "booked_at": "2030-01-01T00:00:00Z",
         "status": "confirmed",
         "cancelled_at": None,
+        "seats": [],
     }
     rows = assert_inventory(database, event["id"], capacity=10, available=10 - tickets)
     assert len(rows) == 1

@@ -29,6 +29,8 @@ def test_admin_creates_persistent_normalized_event(event_client, database: Engin
         "available_seats",
         "created_at",
         "updated_at",
+        "seating_mode",
+        "seat_columns",
     }
     UUID(body["id"])
     assert body["event_code"] == "EVENING-1"

@@ -18,6 +18,8 @@ from pydantic import (
     model_validator,
 )
 
+from app.seating.schemas import SeatingLayout
+
 MAX_SEATS = 2147483647
 
 
@@ -98,6 +100,20 @@ class EventCreate(BaseModel):
     event_datetime: EventTime
     ticket_price: Price
     available_seats: Annotated[int, Field(strict=True, ge=0, le=MAX_SEATS)]
+    seating_mode: Literal["general_admission", "reserved"] = "general_admission"
+    seating_layout: SeatingLayout | None = None
+
+    @model_validator(mode="after")
+    def valid_seating(self) -> EventCreate:
+        if self.seating_mode == "reserved":
+            if (
+                self.seating_layout is None
+                or self.available_seats != self.seating_layout.rows * self.seating_layout.columns
+            ):
+                raise ValueError("Reserved capacity must match rows times columns")
+        elif self.seating_layout is not None:
+            raise ValueError("General admission has no seating layout")
+        return self
 
 
 class EventUpdate(BaseModel):
@@ -145,6 +161,8 @@ class EventResponse(BaseModel):
     currency: Literal["INR"] = "INR"
     total_capacity: int
     available_seats: int
+    seating_mode: Literal["general_admission", "reserved"]
+    seat_columns: int | None
     created_at: datetime
     updated_at: datetime
 

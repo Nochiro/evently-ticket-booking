@@ -13,6 +13,8 @@ from app.events.json_route import ExactJSONRoute
 from app.events.schemas import AddSeats, EventCreate, EventResponse, EventUpdate
 from app.events.service import add_seats, create_event, delete_event, update_event
 from app.http import require_json
+from app.seating.schemas import SeatAvailability
+from app.seating.service import seat_map
 
 router = APIRouter(
     prefix="/api/events",
@@ -56,6 +58,11 @@ def search(request: Request, filters: Annotated[SearchFilters, Query()]) -> list
 @router.get("/{id}", response_model=EventResponse, responses={404: {"model": ErrorResponse}})
 def detail(id: UUID, request: Request) -> EventResponse:
     return event_detail(request.app.state.database, id)
+
+
+@router.get("/{id}/seats", response_model=list[SeatAvailability])
+def seating(id: UUID, request: Request) -> list[SeatAvailability]:
+    return seat_map(request.app.state.database, id)
 
 
 @router.put(

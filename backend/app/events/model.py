@@ -12,6 +12,12 @@ class Event(Base):
     __tablename__ = "events"
     __table_args__ = (
         UniqueConstraint("event_code", name="uq_events_code"),
+        CheckConstraint(
+            "(seating_mode = 'general_admission' AND seat_columns IS NULL) OR "
+            "(seating_mode = 'reserved' AND seat_columns IS NOT NULL "
+            "AND seat_columns BETWEEN 1 AND 40 AND total_capacity <= 2000)",
+            name="ck_events_seating",
+        ),
         CheckConstraint("total_capacity >= 0", name="ck_events_capacity"),
         CheckConstraint(
             "available_seats >= 0 AND available_seats <= total_capacity", name="ck_events_inventory"
@@ -39,6 +45,8 @@ class Event(Base):
     ticket_price: Mapped[Decimal] = mapped_column(Numeric(10, 2))
     total_capacity: Mapped[int]
     available_seats: Mapped[int]
+    seating_mode: Mapped[str] = mapped_column(String(17), server_default="general_admission")
+    seat_columns: Mapped[int | None]
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     updated_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), server_default=func.now(), onupdate=func.clock_timestamp()

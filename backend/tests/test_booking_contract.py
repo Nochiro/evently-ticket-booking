@@ -69,6 +69,7 @@ def test_upgrade_from_phase3_preserves_data_and_matches_metadata(database: Engin
     assert {index["name"] for index in schema.get_indexes("bookings")} == {
         "ix_bookings_user_date",
         "ix_bookings_event_status",
+        "uq_bookings_event_identity",
     }
     command.downgrade(config, "0003_events")
     command.upgrade(config, "head")
@@ -77,7 +78,10 @@ def test_upgrade_from_phase3_preserves_data_and_matches_metadata(database: Engin
         assert connection.scalar(text("SELECT id FROM events")) == event_id
         assert connection.scalar(text("SELECT available_seats FROM events")) == 5
         assert connection.scalar(text("SELECT count(*) FROM bookings")) == 0
-        assert connection.scalar(text("SELECT version_num FROM alembic_version")) == "0004_bookings"
+        assert (
+            connection.scalar(text("SELECT version_num FROM alembic_version"))
+            == "0005_reserved_seating"
+        )
 
 
 def test_all_eleven_mandatory_paths_and_booking_dtos_are_documented():

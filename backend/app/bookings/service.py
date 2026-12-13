@@ -9,15 +9,23 @@ from app.clock import Clock
 from app.database import Database
 from app.errors import ApiError
 from app.events.transactions import locked_event
+from app.seating.model import BookingSeat
+from app.seating.service import choose_seats
 
 
 def book_event(
-    database: Database, clock: Clock, event_id: UUID, user_id: UUID, tickets: int
+    database: Database,
+    clock: Clock,
+    event_id: UUID,
+    user_id: UUID,
+    tickets: int,
+    seat_ids: list[UUID] | None = None,
 ) -> BookingResponse:
     with locked_event(database, event_id) as (session, event):
         decision_time = clock(session)
         if event.event_datetime <= decision_time:
             raise ApiError(409, "EVENT_STARTED", "This event has started.")
+        chosen = choose_seats(session, event, tickets, seat_ids)
         if tickets > event.available_seats:
             raise ApiError(
                 409, "INSUFFICIENT_SEATS", "The requested number of tickets is no longer available."
@@ -35,6 +43,18 @@ def book_event(
             status="confirmed",
         )
         session.add(booking)
+        session.flush()
+        for seat in chosen:
+            session.add(
+                BookingSeat(
+                    booking_id=booking.id,
+                    event_id=event.id,
+                    seat_id=seat.id,
+                    label=seat.label,
+                    position=seat.position,
+                    active=True,
+                )
+            )
         session.flush()
         result = booking_response(booking, event)
     return result
@@ -59,6 +79,10 @@ def cancel_booking(
             raise ApiError(409, "EVENT_STARTED", "This event has started.")
         booking.status = "cancelled"
         booking.cancelled_at = decision_time
+        for seat in session.scalars(
+            select(BookingSeat).where(BookingSeat.booking_id == booking.id, BookingSeat.active)
+        ):
+            seat.active = False
         event.available_seats += booking.tickets
         session.flush()
         result = booking_response(booking, event)
