@@ -17,6 +17,9 @@ const messages: Record<string, string> = {
   EVENT_HAS_BOOKINGS: 'This event has booking history and cannot be deleted.',
   SCHEDULE_LOCKED: 'Confirmed bookings lock the schedule. Other changes were not saved.',
   CAPACITY_LIMIT: 'The resulting capacity exceeds the supported limit.',
+  SEATS_UNAVAILABLE: 'Some selected seats have been booked. Review the refreshed map and choose alternatives.',
+  INVALID_SEATS: 'Check that your selected seats belong to this event and match your ticket count.',
+  SEATING_LIMIT: 'Reserved seating supports at most 2,000 numbered places.',
 }
 export class ApiError extends Error {
   constructor(readonly status: number, readonly code: string, message: string, readonly fields: FieldError[] = [], readonly uncertain = false) { super(message) }

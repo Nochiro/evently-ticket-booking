@@ -39,7 +39,7 @@ describe('programme administration', () => {
     await user.clear(screen.getByLabelText('Seats per row')); await user.type(screen.getByLabelText('Seats per row'), '4')
     expect(screen.getByText('12 numbered seats · A1 onwards')).toBeVisible()
     expect(screen.queryByLabelText('Initial capacity')).not.toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Create event', exact: true }))
+    await user.click(screen.getByRole('button', { name: 'Create event' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Event created.')
     const call = vi.mocked(fetch).mock.calls.find(([path, init]) => path === '/api/events' && init?.method === 'POST')!
     expect(JSON.parse(String(call[1]?.body))).toMatchObject({ seating_mode: 'reserved', seating_layout: { rows: 3, columns: 4 }, available_seats: 12 })
