@@ -2,15 +2,15 @@
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
-import { EVENT, failure, json, LOGIN, login, mockApi, route, USER } from './test-fixtures'
+import { EVENT, failure, json, SESSION, login, mockApi, route, USER } from './test-fixtures'
 
 const ADMIN = { ...USER, role: 'admin' }
 function adminApi(override?: Parameters<typeof mockApi>[0]) {
   return mockApi((path, init) => {
     const result = override?.(path, init)
     if (result) return result
-    if (path === '/api/auth/login') return json({ ...LOGIN, user: ADMIN })
-    if (path === '/api/auth/me') return json(ADMIN)
+    if (path === '/api/auth/session' && init.method === 'POST') return json({ ...SESSION, user: ADMIN })
+    if (path === '/api/auth/session' && vi.mocked(fetch).mock.calls.some(([, previous]) => previous?.method === 'POST')) return json({ ...SESSION, user: ADMIN })
     if (path === '/api/events?scope=all') return json([EVENT])
   })
 }

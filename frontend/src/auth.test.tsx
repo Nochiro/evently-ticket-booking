@@ -1,15 +1,15 @@
-// R02/R09 T50/T07: observable auth, trusted principal, memory-only session and recovery.
+// R02/R09 T50/T07: observable auth, trusted principal, cookie session and recovery.
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import App from './App'
-import { failure, json, LOGIN, mockApi, route, USER } from './test-fixtures'
+import { failure, json, SESSION, mockApi, route, USER } from './test-fixtures'
 
 beforeEach(() => { route('/login'); vi.stubGlobal('fetch', mockApi()) })
 
 async function signIn() {
   const user = userEvent.setup()
-  await user.type(screen.getByLabelText('Email address'), USER.email)
+  await user.type(await screen.findByLabelText('Email address'), USER.email)
   await user.type(screen.getByLabelText('Password', { exact: true }), 'test-only-passphrase')
   await user.click(screen.getByRole('button', { name: 'Sign in' }))
   return user
@@ -21,7 +21,7 @@ describe('authentication', () => {
     render(<App />)
     expect(await screen.findByLabelText('Email address')).toBeVisible()
     expect(screen.getByRole('button', { name: 'Sign in' })).toBeVisible()
-    expect(fetch).not.toHaveBeenCalled()
+    expect(vi.mocked(fetch).mock.calls.map(([path]) => path)).toEqual(['/api/auth/session'])
     expect(window.location.search).toContain('next=')
   })
 
@@ -29,8 +29,8 @@ describe('authentication', () => {
     route('/register')
     render(<App />)
     const user = userEvent.setup()
-    await user.type(screen.getByLabelText('Your name'), 'Asha')
-    await user.type(screen.getByLabelText('Email address'), USER.email)
+    await user.type(await screen.findByLabelText('Your name'), 'Asha')
+    await user.type(await screen.findByLabelText('Email address'), USER.email)
     await user.type(screen.getByLabelText('Password', { exact: true }), 'a long passphrase')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
     expect(await screen.findByRole('heading', { name: "You're on the list." })).toBeVisible()
@@ -44,21 +44,21 @@ describe('authentication', () => {
     route('/register')
     render(<App />)
     const user = userEvent.setup()
-    await user.type(screen.getByLabelText('Your name'), 'Asha')
-    await user.type(screen.getByLabelText('Email address'), USER.email)
+    await user.type(await screen.findByLabelText('Your name'), 'Asha')
+    await user.type(await screen.findByLabelText('Email address'), USER.email)
     await user.type(screen.getByLabelText('Password', { exact: true }), 'short')
     await user.click(screen.getByRole('button', { name: 'Create account' }))
     expect(await screen.findByText('Use 8–128 characters.')).toBeVisible()
     expect(screen.getByLabelText('Password', { exact: true })).toHaveFocus()
     expect(screen.getByLabelText('Email address')).toHaveValue(USER.email)
-    expect(fetch).not.toHaveBeenCalled()
+    expect(vi.mocked(fetch).mock.calls.map(([path]) => path)).toEqual(['/api/auth/session'])
   })
 
   it('shows generic invalid credentials, retains email and can reveal/hide the password', async () => {
-    vi.stubGlobal('fetch', mockApi(path => path === '/api/auth/login' ? failure('INVALID_CREDENTIALS', 401) : undefined))
+    vi.stubGlobal('fetch', mockApi((path, init) => path === '/api/auth/session' && init.method === 'POST' ? failure('INVALID_CREDENTIALS', 401) : undefined))
     render(<App />)
     const user = userEvent.setup()
-    await user.click(screen.getByRole('button', { name: 'Show password' }))
+    await user.click(await screen.findByRole('button', { name: 'Show password' }))
     expect(screen.getByLabelText('Password', { exact: true })).toHaveAttribute('type', 'text')
     await user.click(screen.getByRole('button', { name: 'Hide password' }))
     await signIn()
@@ -74,8 +74,9 @@ describe('authentication', () => {
     await signIn()
     expect(await screen.findByRole('button', { name: 'Sign out' })).toBeVisible()
     expect(window.location.pathname).toBe('/events')
-    const call = vi.mocked(fetch).mock.calls.find(([path]) => path === '/api/auth/me')!
-    expect(new Headers(call[1]?.headers).get('Authorization')).toBe(`Bearer ${LOGIN.access_token}`)
+    const call = vi.mocked(fetch).mock.calls.find(([path, init]) => path === '/api/auth/session' && init?.method === 'POST')!
+    expect(new Headers(call[1]?.headers).get('Authorization')).toBeNull()
+    expect(call[1]?.credentials).toBe('include')
     expect(persist).not.toHaveBeenCalled()
     expect(screen.queryByRole('link', { name: 'Admin' })).not.toBeInTheDocument()
   })
@@ -83,20 +84,20 @@ describe('authentication', () => {
   it('disables a pending login and sends exactly one request on repeated submit', async () => {
     let resolve!: (value: Response) => void
     const pending = new Promise<Response>(done => { resolve = done })
-    vi.stubGlobal('fetch', mockApi(path => path === '/api/auth/login' ? pending : undefined))
+    vi.stubGlobal('fetch', mockApi((path, init) => path === '/api/auth/session' && init.method === 'POST' ? pending : undefined))
     render(<App />)
     await signIn()
     const button = screen.getByRole('button', { name: 'Signing in…' })
     expect(button).toBeDisabled()
     fireEvent.submit(button.closest('form')!)
-    expect(vi.mocked(fetch).mock.calls.filter(([path]) => path === '/api/auth/login')).toHaveLength(1)
-    await act(async () => { resolve(json(LOGIN)) })
+    expect(vi.mocked(fetch).mock.calls.filter(([path, init]) => path === '/api/auth/session' && init?.method === 'POST')).toHaveLength(1)
+    await act(async () => { resolve(json(SESSION)) })
     expect(await screen.findByRole('button', { name: 'Sign out' })).toBeVisible()
   })
 
   it('clears an expired session on a protected 401 and explains reauthentication', async () => {
     let expired = false
-    vi.stubGlobal('fetch', mockApi(path => path === '/api/auth/me' && expired ? failure('UNAUTHENTICATED', 401) : undefined))
+    vi.stubGlobal('fetch', mockApi(path => path === '/api/auth/session' && expired ? failure('UNAUTHENTICATED', 401) : undefined))
     render(<App />)
     await signIn()
     await screen.findByRole('button', { name: 'Sign out' })
@@ -108,7 +109,7 @@ describe('authentication', () => {
   })
 
   it('uses trusted current role for administrator navigation and refuses a customer admin route', async () => {
-    vi.stubGlobal('fetch', mockApi(path => path === '/api/auth/login' ? json({ ...LOGIN, user: { ...USER, role: 'admin' } }) : undefined))
+    vi.stubGlobal('fetch', mockApi((path, init) => path === '/api/auth/session' && init.method === 'POST' ? json({ ...SESSION, user: { ...USER, role: 'admin' } }) : undefined))
     render(<App />)
     await signIn()
     await screen.findByRole('button', { name: 'Sign out' })

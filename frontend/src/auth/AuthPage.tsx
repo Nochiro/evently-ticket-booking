@@ -83,7 +83,7 @@ export function AuthPage({ register, next }: { register: boolean; next: string |
         </fieldset>
       </form>
       <p className="auth-switch">{register ? 'Already have an account?' : 'New around here?'} <Link href={register ? '/login' : '/register'}>{register ? 'Sign in' : 'Create an account'}</Link></p>
-      <p className="fine-print">Your session stays in this tab's memory. Refreshing the page means signing in again.</p>
+      <p className="fine-print">Your secure browser session lasts up to 30 minutes, including page refreshes. Sign out when using a shared device.</p>
     </section>
   </div>
 }

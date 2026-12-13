@@ -3,7 +3,7 @@ import { useAuth } from '../auth/context'
 import { Link } from './Link'
 
 export function Header({ path }: { path: string }) {
-  const { session, signOut } = useAuth()
+  const { session, signOut, signingOut } = useAuth()
   const [open, setOpen] = useState(false)
   const toggle = useRef<HTMLButtonElement>(null), nav = useRef<HTMLElement>(null)
   return <header className="site-header flex items-center justify-between">
@@ -20,7 +20,7 @@ export function Header({ path }: { path: string }) {
         <Link href="/bookings" aria-current={path === '/bookings' ? 'page' : undefined} onClick={() => setOpen(false)}>My Bookings</Link>
         {session.user.role === 'admin' && <Link href="/admin" aria-current={path.startsWith('/admin') ? 'page' : undefined} onClick={() => setOpen(false)}>Admin</Link>}
         <span className="nav-person">Hello, {session.user.name.split(' ')[0]}</span>
-        <button className="text-button" onClick={() => { setOpen(false); signOut() }}>Sign out</button>
+        <button className="text-button" disabled={signingOut} onClick={() => { setOpen(false); void signOut() }}>{signingOut ? 'Signing out…' : 'Sign out'}</button>
       </nav>
     </> : <div className="public-navigation"><span className="edition-label">Time well spent</span><Link href="/login">Sign in</Link></div>}
   </header>

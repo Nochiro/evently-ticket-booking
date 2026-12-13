@@ -10,6 +10,7 @@ import { DetailPage } from './events/DetailPage'
 import { BookingsPage } from './bookings/BookingsPage'
 import { AdminPage } from './admin/AdminPage'
 import { EditEventPage, EventForm } from './admin/EventForm'
+import { Notice } from './components/Notice'
 
 function ProtectedPage({ path, administrator }: { path: string; administrator: boolean }) {
   if (path.startsWith('/admin') && !administrator) {
@@ -29,10 +30,11 @@ function ProtectedPage({ path, administrator }: { path: string; administrator: b
 function Product() {
   const location = useLocation()
   const path = location.split('?')[0]!.split('#')[0]!
-  const { session } = useAuth()
+  const { session, notice, restoring, restoreError, restore } = useAuth()
   const publicPath = path === '/login' || path === '/register'
   const previous = useRef(path)
   useEffect(() => {
+    if (restoring || restoreError) return
     if (!session && !publicPath) navigate(`/login?next=${encodeURIComponent(location === '/' ? '/events' : location)}`, true)
     if (session && (publicPath || path === '/')) navigate(safeDestination(new URLSearchParams(window.location.search).get('next')), true)
     if (previous.current !== path) {
@@ -40,12 +42,15 @@ function Product() {
       window.scrollTo({ top: 0, behavior: 'instant' })
       previous.current = path
     }
-  }, [session, publicPath, path, location])
+  }, [session, restoring, restoreError, publicPath, path, location])
   return <div className="site-shell">
     <a className="skip-link" href="#main-content">Skip to content</a>
     <Header path={path} />
     <main id="main-content" tabIndex={-1}>
-      {session
+      {session && notice && <Notice>{notice}</Notice>}
+      {restoring ? <p role="status">Restoring your session…</p>
+        : restoreError ? <section className="empty-state"><h1>Let’s reconnect.</h1><Notice>{restoreError}</Notice><button className="button" onClick={() => void restore()}>Try again</button></section>
+        : session
         ? <ProtectedPage path={path} administrator={session.user.role === 'admin'} />
         : <AuthPage key={path === '/register' ? 'register' : 'login'} register={path === '/register'} next={new URLSearchParams(window.location.search).get('next')} />}
     </main>

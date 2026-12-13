@@ -5,6 +5,7 @@ const messages: Record<string, string> = {
   INVALID_CREDENTIALS: 'Email or password is incorrect.',
   EMAIL_EXISTS: 'An account with this email already exists. Sign in instead.',
   UNAUTHENTICATED: 'Your session expired. Sign in again to continue.',
+  CSRF_REJECTED: 'Your browser session could not be verified. Refresh the page before trying again.',
   FORBIDDEN: 'You do not have permission to do that.',
   NOT_FOUND: 'We could not find what you were looking for.',
   VALIDATION_ERROR: 'Please check the highlighted fields.',
@@ -42,10 +43,10 @@ export function identifier(value: unknown): string {
   if (!/^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/.test(result)) throw new Error('Invalid response')
   return result
 }
-export async function request<T>(path: string, decode: Decoder<T>, options: RequestOptions = {}, token?: string): Promise<T> {
+export async function request<T>(path: string, decode: Decoder<T>, options: RequestOptions = {}, csrfToken?: string): Promise<T> {
   const method = options.method ?? 'GET', mutation = method !== 'GET'
   const headers = new Headers({ Accept: 'application/json' })
-  if (token) headers.set('Authorization', `Bearer ${token}`)
+  if (csrfToken && mutation) headers.set('X-CSRF-Token', csrfToken)
   if (options.body !== undefined) headers.set('Content-Type', 'application/json')
   const controller = new AbortController(), abort = () => controller.abort()
   options.signal?.addEventListener('abort', abort, { once: true })
@@ -53,7 +54,7 @@ export async function request<T>(path: string, decode: Decoder<T>, options: Requ
   const timer = setTimeout(abort, 12000)
   try {
     let response: Response
-    try { response = await fetch(path, { method, headers, signal: controller.signal, credentials: 'omit', ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }) }) }
+    try { response = await fetch(path, { method, headers, signal: controller.signal, credentials: 'include', ...(options.body === undefined ? {} : { body: JSON.stringify(options.body) }) }) }
     catch (error) {
       if (options.signal?.aborted) throw error
       throw new ApiError(0, 'NETWORK_ERROR', mutation ? 'The outcome is uncertain. Check your records before trying again.' : 'We could not reach Evently. Check your connection and try again.', [], mutation)

@@ -224,4 +224,7 @@ def test_logout_retry_after_lost_acknowledgement_confirms_already_empty_browser(
     assert retry.status_code == 204
     assert "Max-Age=0" in retry.headers["set-cookie"]
     assert client.get("/api/auth/session").status_code == 401
-    assert client.delete("/api/auth/session", headers={"Origin": "https://evil.example"}).status_code == 403
+    assert (
+        client.delete("/api/auth/session", headers={"Origin": "https://evil.example"}).status_code
+        == 403
+    )

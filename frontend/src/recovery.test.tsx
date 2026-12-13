@@ -57,7 +57,7 @@ describe('product recovery boundaries', () => {
     render(<App />)
     const user = await import('@testing-library/user-event')
     const typing = user.default.setup()
-    await typing.type(screen.getByLabelText('Email address'), 'asha@example.com')
+    await typing.type(await screen.findByLabelText('Email address'), 'asha@example.com')
     await typing.type(screen.getByLabelText('Password', { exact: true }), 'test-only-passphrase')
     await typing.click(screen.getByRole('button', { name: 'Sign in' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Your session expired.')
