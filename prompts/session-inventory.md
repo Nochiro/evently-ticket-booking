@@ -1,5 +1,18 @@
 # AI session inventory
 
+Phase 7 continues the exact Phase 6 native thread
+`01a26ded-864a-7472-a822-093f20eed33b`, source
+`C:\Users\Admin\.codex\sessions\2026\12\13\rollout-2026-12-13T11-13-33-01a26ded-864a-7472-a822-093f20eed33b.jsonl`.
+The owner confirms the previous Phase 6 original is archived; local SHA-256 is
+`9902a7919634edbf46192a5ae42e4dc0d8b3fdb3f4ab8e96694707f1fb7f6ca2`.
+Preserve it untouched. After the Phase 7 final reply/save, run
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./prompts/archive-session.ps1 -Session phase7`.
+This saves the entire continuing original to a new ignored filename, never a
+reconstructed Phase-7-only transcript. Current capture is pending. Codex alone
+contributes; no subagents or external skills. Owner authorizes local production
+readiness commits only, no push/deploy. Exact request attachment is preserved at
+`private-originals/phase-7-request.original.txt`; earlier export/delivery gaps remain.
+
 Phase 6 checkpoint update (13 December 2026): the complete earlier Phase 2–5B
 polish native thread is now present privately as
 `private-originals/codex-phase-5b-polish.original.jsonl` (18,275,732 bytes),

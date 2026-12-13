@@ -1,11 +1,12 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('phase0', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'phase5b', 'phase5bpolish', 'phase6')]
+    [ValidateSet('phase0', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'phase5b', 'phase5bpolish', 'phase6', 'phase7')]
     [string] $Session,
     [switch] $CheckOnly
 )
 $ErrorActionPreference = 'Stop'
 $sessions = @{
+    phase7 = @('rollout-2026-12-13T11-13-33-01a26ded-864a-7472-a822-093f20eed33b.jsonl', '01a26ded-864a-7472-a822-093f20eed33b', 'codex-phase-7.original.jsonl')
     phase6 = @('rollout-2026-12-13T11-13-33-01a26ded-864a-7472-a822-093f20eed33b.jsonl', '01a26ded-864a-7472-a822-093f20eed33b', 'codex-phase-6.original.jsonl')
     phase0 = @('rollout-2026-12-11T19-45-13-01a26575-41a3-78f0-9b64-19f314971fc5.jsonl', '01a26575-41a3-78f0-9b64-19f314971fc5', 'codex-phase-0-final-review.original.jsonl')
     phase1 = @('rollout-2026-12-11T21-28-22-01a265d3-affc-7061-a042-09759145282a.jsonl', '01a265d3-affc-7061-a042-09759145282a', 'codex-phase-1-final.original.jsonl')

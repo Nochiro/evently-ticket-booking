@@ -1,5 +1,11 @@
 # Requirements and planned acceptance evidence
 
+Phase 7 (R01/R02/R09/R11/R14/R15): T97 production SPA/static/API boundaries and
+caching; T98 migrate-before-serve, sanitized failures and repeat startup; T99
+explicit production seed/admin guards, future dates and preservation; T100 actual
+non-root production image and isolated HTTPS browser/API verification. Planned;
+actual results will be recorded separately. Features remain frozen; ADR-009.
+
 H03 (owner-approved Phase 6, R02–R04/R08–R11): T91 cookie lifecycle/expiry/context
 isolation; T92 CSRF and Bearer compatibility/precedence; T93 current role/ownership
 and unchanged booking accounting; T94 local/production flags and CORS; T95 startup
