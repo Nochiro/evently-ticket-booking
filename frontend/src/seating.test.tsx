@@ -78,3 +78,10 @@ it('shows stored seat labels in private booking history', async () => {
   render(<App />); await login(); act(() => route('/bookings'))
   expect(await screen.findByText('Seats A1, A2')).toBeVisible()
 })
+
+it('moves the mobile booking shortcut to the available seat map', async () => {
+  network()
+  const user = await open(); await screen.findByRole('button', { name: 'Seat A1, available' })
+  await user.click(screen.getByRole('button', { name: 'Choose tickets' }))
+  expect(seat('A1')).toHaveFocus()
+})
