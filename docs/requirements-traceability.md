@@ -1,5 +1,7 @@
 # Requirements and planned acceptance evidence
 
+Owner enhancement H01 (Phase 5B, not an official R requirement) extends R04–R10 while retaining their baseline. Defined before implementation: T80 optional mode/layout, numbered seats and quantity-only auto-assignment; T81 selection/ownership validation and atomic conflicts; T82 exact cancellation/history/rebooking; T83 admin additions/deletion/schedule guards and bounds; T84 PostgreSQL partial uniqueness/composite FKs/migration upgrade of old data and fresh schema; T85 independent-connection contested/overlapping booking, cancel/admin races and rollback with final seat/counter accounting; T86 accessible responsive seat selection, conflict/focus refresh and receipt/history labels; T87 real two-session browser conflict and recovery. Decisions/trade-offs: ADR-007. These are planned, not observed results.
+
 All implementation/test statuses are **planned / not run** in Phase 0. R IDs retain the baseline's meaning. Final Phase 0 review independently checked the complete supplied assessment (4 pages) and FAQ (2 pages); R01–R14 are supported, and R15 is optional. Specific technologies beyond the allowed backend choices/required React and Tailwind, numerical limits and A01–A18 policies are our engineering contract. T cases are inferred acceptance/adversarial scenarios, not leaked or official hidden tests. Test names are planning labels, not existing files. Source mapping is in [Phase 0 report](phase-0-report.md).
 
 ## Requirement mapping
