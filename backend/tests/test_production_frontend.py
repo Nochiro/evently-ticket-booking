@@ -16,7 +16,20 @@ def production_client(tmp_path, monkeypatch):
         yield client
 
 
-@pytest.mark.parametrize("path", ["/", "/login", "/register", "/events", "/events/123", "/bookings", "/admin", "/admin/new", "/admin/123/edit"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/",
+        "/login",
+        "/register",
+        "/events",
+        "/events/123",
+        "/bookings",
+        "/admin",
+        "/admin/new",
+        "/admin/123/edit",
+    ],
+)
 def test_known_spa_routes_support_direct_navigation(production_client, path):
     response = production_client.get(path)
     assert response.status_code == 200
@@ -31,10 +44,29 @@ def test_hashed_assets_are_served_with_immutable_cache_and_conditional_reads(pro
     assert response.status_code == 200
     assert "console.log" in response.text
     assert response.headers["cache-control"] == "public, max-age=31536000, immutable"
-    assert production_client.get("/assets/index-Ab12Cd34.js", headers={"If-None-Match": response.headers["etag"]}).status_code == 304
+    assert (
+        production_client.get(
+            "/assets/index-Ab12Cd34.js", headers={"If-None-Match": response.headers["etag"]}
+        ).status_code
+        == 304
+    )
 
 
-@pytest.mark.parametrize("path", ["/api/missing", "/api", "/health/missing", "/assets/missing.js", "/assets", "/missing.js", "/events/missing.js", "/not-a-client-route", "/.env", "/assets/../index.html"])
+@pytest.mark.parametrize(
+    "path",
+    [
+        "/api/missing",
+        "/api",
+        "/health/missing",
+        "/assets/missing.js",
+        "/assets",
+        "/missing.js",
+        "/events/missing.js",
+        "/not-a-client-route",
+        "/.env",
+        "/assets/../index.html",
+    ],
+)
 def test_missing_resources_never_become_spa_success(production_client, path):
     response = production_client.get(path, follow_redirects=False)
     assert response.status_code == 404
@@ -51,6 +83,10 @@ def test_api_health_and_documentation_remain_accessible(production_client):
 
 
 def test_no_proxy_dependent_slash_redirects(production_client):
-    response = production_client.get("/api/events/", headers={"X-Forwarded-Proto": "http", "X-Forwarded-Host": "evil.example"}, follow_redirects=False)
+    response = production_client.get(
+        "/api/events/",
+        headers={"X-Forwarded-Proto": "http", "X-Forwarded-Host": "evil.example"},
+        follow_redirects=False,
+    )
     assert response.status_code == 404
     assert "location" not in response.headers

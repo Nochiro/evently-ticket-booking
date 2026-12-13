@@ -1,3 +1,4 @@
+from pathlib import Path
 from typing import Literal
 from urllib.parse import urlsplit
 
@@ -18,6 +19,7 @@ class Settings(BaseSettings):
     jwt_issuer: str = "evently-api"
     jwt_audience: str = "evently-web"
     cors_origins: list[str] = ["http://localhost:5173"]
+    frontend_directory: Path | None = None
 
     @model_validator(mode="after")
     def validate_targets(self) -> Settings:

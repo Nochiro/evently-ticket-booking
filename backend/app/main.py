@@ -12,6 +12,7 @@ from app.config import Settings
 from app.database import Database
 from app.errors import install_error_handlers
 from app.events.routes import router as events_router
+from app.frontend import install_frontend
 
 
 def create_app() -> FastAPI:
@@ -28,7 +29,7 @@ def create_app() -> FastAPI:
         finally:
             database.close()
 
-    app = FastAPI(title="Evently API", version="0.1.0", lifespan=lifespan)
+    app = FastAPI(title="Evently API", version="0.1.0", lifespan=lifespan, redirect_slashes=False)
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.cors_origins,
@@ -51,4 +52,6 @@ def create_app() -> FastAPI:
             return JSONResponse({"status": "ready"})
         return JSONResponse({"status": "unavailable"}, status_code=503)
 
+    if settings.frontend_directory is not None:
+        install_frontend(app, settings.frontend_directory)
     return app
