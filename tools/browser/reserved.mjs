@@ -13,7 +13,7 @@ const credentials = JSON.parse(await readFile(resolve(root, '.verification/phase
 const secondPath = resolve(root, '.verification/reserved-second-customer.json')
 const second = existsSync(secondPath) ? JSON.parse(await readFile(secondPath, 'utf8')) : { email: 'ravi-reserved@example.com', password: randomBytes(24).toString('hex') }
 if (!existsSync(secondPath)) await writeFile(secondPath, JSON.stringify(second))
-const base = 'http://localhost:5173', shots = resolve(root, 'screenshots/phase-5b')
+const base = 'http://localhost:5173', shots = resolve(root, process.env.EVENTLY_SCREENSHOT_DIRECTORY ?? 'screenshots/phase-5b')
 await mkdir(shots, { recursive: true })
 async function api(path, token, method = 'GET', body) {
   const response = await fetch(base + path, { method, headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(body ? { 'Content-Type': 'application/json' } : {}) }, ...(body ? { body: JSON.stringify(body) } : {}) })
@@ -56,7 +56,7 @@ async function cancel(page, bookingId) {
   await page.getByRole('dialog').getByRole('button', { name: 'Cancel booking', exact: true }).click()
   await row.getByText('Cancelled', { exact: true }).waitFor()
 }
-let step = 'administrator layout creation'
+let step = 'administrator layout creation', createdEventId = null
 try {
   const first = await page()
   await signIn(first, credentials.adminEmail, credentials.adminPassword, '/admin/new')
@@ -77,6 +77,7 @@ try {
   await first.getByRole('status').filter({ hasText: 'Event created.' }).waitFor()
   const original = (await api('/api/events?scope=all', adminToken)).data.find(event => event.event_code === code)
   assert.equal(original.total_capacity, 40)
+  createdEventId = original.id
   assert.equal(original.seating_mode, 'reserved')
   await writeFile(resolve(root, '.verification/reserved-demo-event.json'), JSON.stringify({ id: original.id, code }))
   console.log('PASS 1: real administrator creates a 5 × 8 numbered layout; 40 persisted seats')
@@ -107,7 +108,7 @@ try {
   await other.getByRole('button', { name: 'Book 1 ticket', exact: true }).click()
   await other.getByText('No longer available: A3. Choose alternatives.').waitFor()
   assert.equal(await seat(other, 'A3').isDisabled(), true)
-  assert.equal((await api('/api/bookings/me', secondToken)).data.length, 0)
+  assert.equal((await api('/api/bookings/me', secondToken)).data.filter(booking => booking.event_id === original.id).length, 0)
   assert.equal((await map(adminToken, original.id)).filter(seat => !seat.available).length, 1)
   await noOverflow(other)
   await shot(other, 'conflict-A3-mobile-390')
@@ -129,7 +130,7 @@ try {
   assert.equal((await map(adminToken, original.id)).find(seat => seat.label === 'A4').available, false)
   await cancel(other, secondBooking)
   assert.equal((await api(`/api/events/${original.id}`, adminToken)).data.available_seats, 40)
-  await other.getByText('Seats A4', { exact: true }).waitFor()
+  await other.getByRole('article', { name: `Booking ${secondBooking}`, exact: true }).getByText('Seats A4', { exact: true }).waitFor()
   await shot(other, 'retained-seats-history-390')
   console.log('PASS 4: second customer deliberately books A4; exact owner cancellation releases A3 alone; repeat cancellation cannot release A4; history keeps both identities')
 
@@ -166,4 +167,14 @@ try {
 } catch (error) {
   console.error(`FAIL at ${step}: ${error.name}; sensitive request details withheld`)
   process.exitCode = 1
-} finally { await Promise.all(browsers.map(browser => browser.close())) }
+} finally {
+  try {
+    if (createdEventId) for (const auth of [firstToken, secondToken]) {
+      const history = await api('/api/bookings/me', auth)
+      assert.equal(history.status, 200)
+      for (const booking of history.data.filter(item => item.event_id === createdEventId && item.status === 'confirmed')) {
+        assert.equal((await api(`/api/bookings/${booking.id}/cancel`, auth, 'POST')).status, 200)
+      }
+    }
+  } finally { await Promise.all(browsers.map(browser => browser.close())) }
+}

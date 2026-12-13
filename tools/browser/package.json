@@ -3,6 +3,6 @@
   "private": true,
   "type": "module",
   "engines": { "node": ">=22" },
-  "scripts": { "test": "node product.mjs && node edges.mjs && node keyboard.mjs", "test:reserved": "node reserved.mjs", "prepare-demo": "node prepare.mjs" },
+  "scripts": { "test": "node product.mjs && node edges.mjs && node keyboard.mjs", "test:reserved": "node reserved.mjs", "test:capacity": "node map-layout.mjs && node capacity.mjs", "prepare-demo": "node prepare.mjs" },
   "devDependencies": { "playwright": "1.66.0" }
 }

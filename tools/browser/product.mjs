@@ -16,6 +16,7 @@ await mkdir(shots, { recursive: true })
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
 const exceptions = []
 const contexts = []
+const ownBookings = []
 let step = 'initialization'
 let checks = 0
 const pass = message => { checks++; console.log(`PASS ${checks}: ${message}`) }
@@ -174,6 +175,7 @@ try {
   await customer.getByRole('button', { name: 'Book 2 tickets', exact: true }).click()
   await customer.getByRole('heading', { name: "You're going." }).waitFor()
   const bookingId = await customer.locator('.receipt-reference code').innerText()
+  ownBookings.push({ id: bookingId, token: customerToken })
   const booking = (await api('/api/bookings/me', customerToken)).data.find(item => item.id === bookingId)
   assert.equal(booking.tickets, 2)
   assert.equal(booking.unit_price_snapshot, initial.ticket_price)
@@ -191,14 +193,15 @@ try {
   await signIn(admin, 'admin', '/admin')
   await ready(admin, '.admin-page')
   await screenshot(admin, 'admin-1440')
-  await admin.getByRole('link', { name: `Edit ${initial.name}`, exact: true }).click()
+  const initialAdminRow = admin.getByRole('row').filter({ has: admin.locator(`a[href="/events/${initial.id}"]`) })
+  await initialAdminRow.getByRole('link', { name: `Edit ${initial.name}`, exact: true }).click()
   await admin.getByLabel('Ticket price (INR)').waitFor()
   assert.equal(await admin.getByLabel('Event date & time (IST)').isDisabled(), true)
   await admin.getByLabel('Ticket price (INR)').fill('145.50')
   await admin.getByRole('button', { name: 'Save changes', exact: true }).click()
   await ready(admin, '.admin-page')
   await admin.getByRole('status').filter({ hasText: 'Event updated.' }).waitFor()
-  await admin.getByRole('button', { name: `Add seats to ${initial.name}`, exact: true }).click()
+  await initialAdminRow.getByRole('button', { name: `Add seats to ${initial.name}`, exact: true }).click()
   await admin.getByRole('dialog').getByLabel('Seats to add').fill('3')
   await admin.getByRole('dialog').getByRole('button', { name: 'Add seats', exact: true }).click()
   await admin.getByRole('dialog').waitFor({ state: 'detached' })
@@ -217,7 +220,7 @@ try {
   await cancel(customer, bookingId)
   assert.equal((await api(`/api/events/${initial.id}`, adminToken)).data.available_seats, initial.available_seats + 3)
   assert.equal(await row.getByRole('button', { name: /Cancel booking/ }).count(), 0)
-  await admin.getByRole('button', { name: `Delete ${initial.name}`, exact: true }).click()
+  await initialAdminRow.getByRole('button', { name: `Delete ${initial.name}`, exact: true }).click()
   await focused(admin.getByRole('dialog').getByRole('button', { name: 'Keep event', exact: true }))
   await admin.getByRole('dialog').getByRole('button', { name: 'Delete event', exact: true }).click()
   await admin.getByRole('dialog').getByRole('alert').filter({ hasText: 'booking history' }).waitFor()
@@ -275,6 +278,7 @@ try {
   await ready(customer, '.explore-page')
   await event(customer, ids['DEMO-LAST'])
   const last = await api(`/api/events/${ids['DEMO-LAST']}/book`, adminToken, 'POST', { tickets: 1 })
+  if (last.status === 201) ownBookings.push({ id: last.data.id, token: adminToken })
   assert.equal(last.status, 201)
   await customer.getByRole('button', { name: 'Book 1 ticket', exact: true }).click()
   await customer.getByRole('alert').filter({ hasText: 'Availability changed.' }).waitFor()
@@ -294,6 +298,7 @@ try {
     posts++
     const committed = await route.fetch()
     assert.equal(committed.status(), 201)
+    ownBookings.push({ id: (await committed.json()).id, token: customerToken })
     await route.abort('failed') // Deliberately lose only the response, after the real backend commits.
   })
   await customer.getByRole('button', { name: 'Book 1 ticket', exact: true }).click()
@@ -365,6 +370,10 @@ try {
   process.exitCode = 1
   for (const [index, value] of contexts.entries()) for (const page of value.pages()) await screenshot(page, `failure-${index}`).catch(() => {})
 } finally {
-  await Promise.all(contexts.map(value => value.close()))
-  await browser.close()
+  try {
+    for (const booking of ownBookings) assert.ok([200, 409].includes((await api(`/api/bookings/${booking.id}/cancel`, booking.token, 'POST')).status))
+  } finally {
+    await Promise.all(contexts.map(value => value.close()))
+    await browser.close()
+  }
 }

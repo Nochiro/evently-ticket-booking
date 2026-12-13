@@ -33,4 +33,7 @@ try {
   assert.ok(geometry.stageLeft >= geometry.mapLeft && geometry.stageRight <= geometry.mapRight, 'Full stage orientation must remain visible when the map scrolls')
   assert.ok(geometry.rowLeft >= geometry.mapLeft, 'Row identity must remain visible when the map scrolls')
   console.log('PASS layout: mobile horizontal scrolling retains the stage orientation and row identities')
+} catch (error) {
+  console.error(`FAIL mobile map layout: ${error.name}; sensitive request details withheld`)
+  process.exitCode = 1
 } finally { await browser.close() }
