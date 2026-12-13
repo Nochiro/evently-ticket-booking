@@ -282,3 +282,20 @@ def test_unknown_seed_target_is_refused_before_connection_or_writes(
         seed(client)
     with database.connect() as connection:
         assert connection.scalar(text("SELECT count(*) FROM events")) == 0
+
+
+def test_changed_seed_code_is_not_mistaken_for_a_missing_event(event_client, database):
+    client, admin, customer = event_client
+    seed(client)
+    item = catalogue(client, customer)["DEMO5B-STORIES"]
+    renamed = client.put(
+        f"/api/events/{item['id']}", json={"event_code": "OWNER-RENAMED-STORIES"}, headers=admin
+    )
+    assert renamed.status_code == 200
+    with pytest.raises(ValueError, match="codes were changed"):
+        seed(client)
+    assert client.get(f"/api/events/{item['id']}", headers=customer).json() == renamed.json()
+    assert_inventory(database, item["id"], capacity=40, available=1)
+    with database.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM events")) == 7
+        assert connection.scalar(text("SELECT count(*) FROM bookings")) == 7
