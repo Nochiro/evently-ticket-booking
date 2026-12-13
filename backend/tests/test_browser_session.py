@@ -213,3 +213,15 @@ def test_cookie_booking_ownership_and_exact_restoration_keep_bearer_compatibilit
         assert connection.scalar(text("SELECT available_seats FROM events")) == 10
         assert connection.scalar(text("SELECT count(*) FROM bookings")) == 1
         assert connection.scalar(text("SELECT status FROM bookings")) == "cancelled"
+
+
+def test_logout_retry_after_lost_acknowledgement_confirms_already_empty_browser(client):
+    response = start(client)
+    # The browser applied deletion but the application may have lost its response.
+    assert client.delete("/api/auth/session", headers=csrf(response)).status_code == 204
+    assert COOKIE not in client.cookies
+    retry = client.delete("/api/auth/session", headers=csrf(response))
+    assert retry.status_code == 204
+    assert "Max-Age=0" in retry.headers["set-cookie"]
+    assert client.get("/api/auth/session").status_code == 401
+    assert client.delete("/api/auth/session", headers={"Origin": "https://evil.example"}).status_code == 403
