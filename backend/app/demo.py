@@ -66,6 +66,20 @@ def seed_catalogue(database: Database, clock: Clock = database_now) -> list[UUID
             code = "DEMO5B-" + definition.code
             with database.session() as session:
                 existing = session.scalar(select(Event).where(Event.event_code == code))
+                if (
+                    existing is None
+                    and session.scalar(
+                        select(Booking.id)
+                        .join(Event, Event.id == Booking.event_id)
+                        .where(
+                            Booking.user_id == user_id,
+                            Event.event_code.not_in(["DEMO5B-" + item.code for item in CATALOGUE]),
+                        )
+                        .limit(1)
+                    )
+                    is not None
+                ):
+                    raise ValueError("Demonstration event codes were changed; review existing data")
                 now = clock(session)
             if existing is None:
                 local = now.astimezone(ZoneInfo("Asia/Kolkata")) + timedelta(days=definition.days)
