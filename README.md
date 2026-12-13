@@ -4,6 +4,38 @@ An original FastAPI/PostgreSQL API and React/TypeScript/Vite/Tailwind applicatio
 
 ## Reserved seating enhancement
 
+### Last-seat and venue demonstration
+
+Verified gate: **501 backend tests, 64 frontend tests, 97% combined backend coverage and 32 browser groups**. Full verification exits 0; [actual results and TDD history](docs/test-report.md) include failures, limits and archival status.
+
+Use the isolated `evently-reserved` project. Explicitly populate the fictional dataset after startup:
+
+```powershell
+$env:COMPOSE_PROJECT_NAME = 'evently-reserved'
+docker compose up --build -d --wait
+docker compose run --rm --no-deps backend python -m app.demo --confirm-demo
+```
+
+Register/sign in as a customer at <http://localhost:5173>. Open **Stories after sunset — Reserved seating** (`DEMO5B-STORIES`, the earliest new demo date). It starts with 39 booked seats out of 40. Choose the one remaining seat, book it, then open **View My Bookings → Cancel booking** to restore that seat. Open the same event in a separate browser/profile with another account before booking to try a stale-seat conflict. Selection is not a hold; only a server-confirmed booking consumes inventory. No payment occurs.
+
+| Fictional event | Layout | Capacity | Initially booked | Available |
+|---|---|---:|---:|---:|
+| Stories after sunset | 5 × 8 reserved | 40 | 39 | 1 |
+| An evening in orbit | 5 × 8 reserved | 40 | 16 | 24 |
+| Cinema night | 8 × 12 reserved | 96 | 60 | 36 |
+| The listening room | 4 × 6 reserved | 24 | 24 | 0 |
+| Jazz after dark | 10 × 12 reserved | 120 | 85 | 35 |
+| Creative workshop | General admission | 30 | 29 | 1 |
+| Open air festival | General admission | 500 | 180 | 320 |
+
+All occupancy is real PostgreSQL booking history with exact price snapshots and active seat associations. The seed uses existing event/booking services, deterministic scattered positions and a clearly fictional customer with an unknowable random password. It has no administrator credential. A database advisory lock serializes only seed commands; event row locks remain inventory authority. Each service transaction commits independently so interrupted setup can resume. Retained seed history prevents duplicate bookings even after cancellation. Repeating setup preserves metadata, customer activity and consumed inventory; it does not reset or roll dates forward. Initial event dates are 19:00 IST, 2–9 days after first setup. Existing Phase 5 events and customer records are retained. Conflicting identities/codes or renamed seed codes fail safely rather than creating replacement events; review existing data before rerunning. CLI refuses production and unknown targets. Setup is opt-in and never runs on application startup. No reset command is needed.
+
+For repeatable browser evidence after fictional account preparation, from the repository root run `npm.cmd --prefix tools/browser run test:capacity`. It requires existing Node ≥22/Edge, the local isolated project and ignored credentials from `prepare-demo` (see below). It uses two independent customer browsers, normal owner cancellation and direct PostgreSQL accounting assertions. It leaves initial availability restored, retains cancelled history, and refuses a flagship that is already consumed; finish that customer's normal cancellation first. It never cancels unrelated bookings. Genuine simultaneous requests are tested separately in `backend/tests/test_demo.py` with independent PostgreSQL connections and an acquisition barrier.
+
+![Real last-seat map and counts](screenshots/phase-5b-polish/last-seat-selected-1440.png)
+
+Evidence: [cinema layout](screenshots/phase-5b-polish/venue-cinema-1440.png), [partly occupied jazz room](screenshots/phase-5b-polish/venue-jazz-1440.png), [initially sold-out room](screenshots/phase-5b-polish/venue-listen-1440.png), [final-seat confirmation](screenshots/phase-5b-polish/final-seat-confirmed-1440.png), [stale-customer conflict](screenshots/phase-5b-polish/stale-customer-conflict-390.png), [sold-out catalogue](screenshots/phase-5b-polish/sold-out-catalogue-390.png), [cancellation recovery](screenshots/phase-5b-polish/cancellation-restored-390.png). All are actual browser captures, not mockups.
+
 `feature/reserved-seating` preserves general admission and adds optional numbered rows/columns, accessible selection, seat-labelled receipts/history and real PostgreSQL protection against duplicate reservations. Existing `{"tickets": 2}` clients still work: reserved events assign the first available positions in order, without an adjacency promise. Browser selection is not a hold. Layout mode/column width stay fixed; Add seats appends positions. Reserved layouts have a documented 2,000-seat resource limit; general-admission limits are unchanged. [ADR-007](docs/adr/007-reserved-seating.md) and the [additive API contract](docs/api-contract.md) explain the trade-offs.
 
 ![Actual numbered-seat booking](screenshots/phase-5b/selected-desktop-1440.png)
@@ -28,7 +60,7 @@ Remove-Item Env:COMPOSE_PROJECT_NAME -ErrorAction SilentlyContinue
 docker compose -p evently up --build -d --wait
 ```
 
-Do not merge/push the enhancement without owner review. Native Phase 5B capture is a post-final action: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5b`. Earlier ChatGPT exports and private submission review/delivery remain pending.
+Do not merge/push the enhancement without owner review. Native capture including this final polish is a post-final action: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5bpolish`. This uses a new destination and preserves earlier originals. Earlier ChatGPT exports and private submission review/delivery remain pending.
 
 ![Evently's live event programme](screenshots/phase-5/explore-1440.png)
 
@@ -117,11 +149,13 @@ Locks: [Python](backend/uv.lock), [frontend](frontend/package-lock.json), [brows
 
 **Phase 5B contribution:** The owner requested optional reserved seating as a product enhancement. Codex authored constrained seat persistence/migration, selection/auto-assignment on the existing transaction engine, cancellation/history extensions, keyboard-accessible map/admin controls and independent PostgreSQL/browser evidence. The refactor separates retained-seat persistence from response mapping and batch-loads history. Original native history continues unchanged; no subagents, copied application code, external design installations or dependencies were added. Phase 5 main and its development volume remain the fallback; this branch is local pending review.
 
+**Final polish contribution:** The owner personally reviewed the original frontend, identified the missing visual assigned-seat flow, and personally tested reserved seating using different customer accounts. The owner requested varied venues and meaningful occupancy distributions, proposed the last-seat demonstration and prioritized genuine database behavior over decorative simulation. Codex implemented and verified the seed, capacity presentation, original additional SVG prints and browser demonstrations. No manual implementation contribution is claimed for the owner.
+
 **Owner decisions:** the owner supplied requirements, stack, deadline, phase gates and Evently direction; approved policies and Phases 1–5; requested optional reserved seating and authorized local Phase 5B feature commits; and confirmed ChatGPT provenance. Generated code is not described as manual work. Phase 5 is privately published; the Phase 5B enhancement awaits review, without merge/push authorization.
 
 **Impact and limits:** AI accelerated implementation and surfaced compatibility, transaction write-order and boundary-validation issues. Executed missing-behavior failures precede implementation, with separate RED/GREEN commits. PostgreSQL tests exercise actual constraints, commits, rollback and concurrent inventory accounting. These are correctness tests, not production capacity measurements. The owner still needs to understand and review the code; AI output, coverage and passing tests do not establish hidden-test compliance.
 
-**History:** [inventory](prompts/session-inventory.md) tracks originals/hashes/missing exports. Completed Phase 0/1 native JSONL is privately preserved; earlier ChatGPT exports and submission/privacy review remain outstanding. After this final reply is saved, preserve the entire shared Phase 2–5B thread with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5b`. Earlier active snapshots are incomplete; ignored private copies are absent from a repository/bundle and do not satisfy submission. Do not summarize/convert originals; record permitted redactions. All Phase 2–5B commits credit Codex. The owner-approved Phase 2 trailer correction retained original history on `phase-2-before-trailer-correction`; no published history has been rewritten. The [test report](docs/test-report.md) records the correction map and subsequent TDD evidence.
+**History:** [inventory](prompts/session-inventory.md) tracks originals/hashes/missing exports. Completed Phase 0/1 native JSONL is privately preserved; earlier ChatGPT exports and submission/privacy review remain outstanding. After this final reply is saved, preserve the entire shared Phase 2–5B thread with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5bpolish`. Earlier active snapshots are incomplete; ignored private copies are absent from a repository/bundle and do not satisfy submission. Do not summarize/convert originals; record permitted redactions. All Phase 2–5B commits credit Codex. The owner-approved Phase 2 trailer correction retained original history on `phase-2-before-trailer-correction`; no published history has been rewritten. The [test report](docs/test-report.md) records the correction map and subsequent TDD evidence.
 
 ## Next gate
 

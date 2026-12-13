@@ -345,3 +345,52 @@ Discarded runs are reported separately: the first broad regression had **182 pas
 No temporary holds, polling, payments, WebSockets, seat relocation/removal, pricing tiers or arbitrary venue plans were added. Reserved layouts are bounded to 2,000 places; a wide row scrolls within the map. Mode/column width stay fixed, and legacy auto-assignment does not promise adjacent seats. Event-level serialization remains a hot-event throughput limit. Operational direct writes must follow the same protocol for cross-table accounting. Native session final capture and earlier ChatGPT exports/private submission delivery remain outstanding. Existing JWT/deployment/security limitations still apply.
 
 The exact Phase 5B request attachment is privately preserved with its checksum in the inventory. Shared read verified the original native thread contains that request; the source is untouched. `archive-session.ps1 -Session phase5b -CheckOnly` returned expected **exit 1** for the active-session guard. After the final reply and client save, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5b` to preserve the entire original JSONL under a new private filename. Ignored originals are not delivered by Git; review/submission remains required. **Stop at the Phase 5B owner review gate; feature commits stay local, unmerged and unpushed.**
+
+## Phase 5B final product polish — observed review gate
+
+13 December 2026. H02 / R06, R08–R11, T88–T90. Builds on `dcdea97` on `feature/reserved-seating`; approved main/origin/main remain `662912d`. No merge, push, deployment, history rewrite or Phase 6 work.
+
+### Actual verification
+
+| Executed check | Observed result |
+|---|---|
+| `COMPOSE_PROJECT_NAME=evently-reserved` then `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` | **Exit 0**: Compose build/config, Ruff check/format, real PostgreSQL Pytest/coverage, strict TypeScript, ESLint, Vitest, production build, migrations, three live/ready checks and Git whitespace check |
+| Final PostgreSQL regression | **501 passed**, no failures/skips; 223.83s; one existing Starlette/httpx deprecation warning |
+| Combined backend line/branch coverage | **97%**: 1,021 statements, 21 missing, 198 branches, 13 partial; no exclusions changed. Demo module 86%; some CLI/defensive paths remain uncovered. The live CLI also ran successfully outside coverage |
+| Frontend | **64 passed / 8 files**, 28.93s; types/lint/build exit 0; JS 281.70kB (85.71 gzip), CSS 31.09kB (7.32 gzip) |
+| `npm.cmd --prefix tools/browser run test:capacity` | **8 passing groups**: map-scroll regression and seven capacity/venue/customer/admin scenarios |
+| `npm.cmd --prefix tools/browser run test:reserved` | **5 passing groups**, including response lost after a real commit without replay |
+| `npm.cmd --prefix tools/browser test` | **19 passing groups**: 12 product, four boundaries and three keyboard journeys; Edge 159.0.4402.55, no uncaught exceptions; 5.21:1 minimum across 149 visible contrast samples |
+
+Final complete log is private `.verification/polish-complete-verification-final.log`; browser logs use `polish-capacity-browser-final`, `polish-reserved-browser-regression` and `polish-ga-browser-regression`. Earlier complete verification passed 500 backend/64 frontend before the additional renamed-code regression; the final count above supersedes it. No dependencies, API schemas, transaction algorithms or migrations changed in this polish.
+
+### Real data and capacity evidence
+
+The seven `DEMO5B-*` events match the README table exactly: Orbit 16/40 booked, 24 available; Cinema 60/96, 36; Stories 39/40, **one**; Listening 24/24, **zero**; Jazz 85/120, 35; GA Workshop 29/30, **one**; GA Festival 180/500, 320. Dates are 15–22 December 2026, 19:00 IST. The flagship's remaining actual seat is **B6**. There are seven genuine initial confirmed bookings accounting for 433 tickets, not a claim of 433 customers; all content/accounts are explicitly fictional.
+
+`python -m app.demo --confirm-demo` calls the existing create/book services. A seed-only PostgreSQL advisory lock serializes parallel setup; normal event-first row locks remain inventory authority. Stable scattered seat selection and retained seed history make setup repeatable without resetting customer activity, prices, schedules or cancelled records. Identity/code collisions, renamed seed codes and unknown/production targets fail safely. Interrupted setup resumes between committed service transactions. No reset/startup hook, inventory SQL writes or known account password was introduced.
+
+The **sequential stale-browser** scenario uses independent Mira/Dev accounts and separate Edge processes: both select B6; A receives 201 with B6/₹180.00; B receives genuine 409 SEATS_UNAVAILABLE; authoritative map/details/catalogue show 40 booked, zero available and disabled booking. SQL confirms no additional losing booking or duplicate active association. Non-owner cancellation returns 404. A's normal My Bookings cancellation returns exactly B6; repeat cancellation is 409; availability returns to one. GA Workshop exhausts and restores its final ticket; Festival preserves the original `{"tickets": 2}` contract and exact ₹1,500.00 total.
+
+The **genuinely concurrent database** tests use distinct API pools/physical PostgreSQL connections and the existing lock-acquisition barrier against committed 39/40 and 29/30 fixtures. Both reserved and GA cases produce **one 201 and one 409**, two total records (seed + winner), zero remaining inventory, then one restored place after cancellation/repeat rejection. Each scenario independently verifies inventory/records, exact totals and reserved active associations. Existing transaction rollback, timeout, migration, locking and administrator contention tests all remain in the 501-test regression.
+
+Live setup was repeated before and after customer activity. The focused seed/browser checks fingerprint unrelated event/booking records and leave them unchanged; existing GA regressions separately exercise their own named fixtures through normal services. Final direct SQL reports **zero aggregate inventory violations, zero duplicate active reservations and zero active/status mismatches**. All seven demo availability figures are restored; cancelled test history remains. Only receipt/event-scoped test bookings were cleaned up through owner cancellation; no unrelated customer booking was cancelled or overwritten. Admin browser evidence covers GA/reserved creation, configured dimensions, safe additions including a partial row, and history deletion/rescheduling guards.
+
+### Executed TDD and visual evidence
+
+| Behavior | Genuine executed RED | GREEN |
+|---|---|---|
+| Real idempotent demo catalogue | `ce5b673`: missing seed module after PostgreSQL fixture setup | `ab03a2b`: 26 demo/seating regressions pass |
+| Mode/capacity/last-place UI | `5be02cd`: four missing-behavior failures | `8487dc8`: **21** focused cases, types/lint pass |
+| Singular availability/mobile orientation | `0bca8b8`: one unit failure + actual Edge horizontal-scroll assertion failure | `12f00b8`: 64 frontend tests and browser assertion pass |
+| Preserve owner-renamed seed codes | `827e74e`: missing refusal would create a replacement event | `6d29953`: all 13 demo PostgreSQL cases pass |
+
+Meaningful refactor `8f0075a` separates immutable programme definitions from setup orchestration; 32 demo/seating regressions pass, including interruption, parallel setup, collisions and preservation. It also corrects the preceding UI commit body's count typo (20 → actual 21), without rewriting history. `9f39cc7` records all 32 passing browser groups and twelve real screenshots under `screenshots/phase-5b-polish/`; representative desktop/mobile renders were visually inspected. The earlier Phase 5/5B screenshots are retained unchanged. Capacity labels/meters use server counts; film/jazz/festival/listening prints are original SVG; seat colors retain text/tick/cross states; stage orientation and row identities remain visible when mobile maps scroll.
+
+Discarded intermediate runs are not counted as feature REDs: the first seed implementation supplied a datetime object to a schema requiring an aware string (five fail/one pass); this was corrected without relaxing validation. A UI recovery expectation was corrected to retain the deliberate selection after it became available again, and an artwork fast-refresh lint issue was fixed. Existing browser scripts initially assumed globally empty customer history or globally unique names/seat labels. Assertions now target the exact new event/booking and admin row, preserving the original business expectations. Their interrupted test bookings alone were cancelled through owner APIs, and all 24 original browser groups subsequently passed. No timeout or authorization/inventory assertion was relaxed.
+
+### Limits, provenance and gate
+
+Demo dates stay fixed after creation; seeding never rolls existing schedules forward. Shared reviewer activity changes availability until its owner cancels. Wide/tall maps scroll; fixed mode/column width, the 2,000 reserved-seat bound, no holds/adjacency promise/payment processing and existing security/deployment limits remain. Browser evidence is Edge-only, not a complete device/screen-reader audit. The local feature has no hosted CI run because it has not been pushed; no fresh hosted-CI claim is made.
+
+README records the owner's actual review, multi-account testing and last-seat/venue requests; Codex implemented the changes. All contributing-tool trailers use two empty separator lines. The feature history/staged artifacts were checked for private PDFs, transcripts and actual local secrets with no findings; approved main is preserved. Native user-attachment identity is verified and original request bytes/hash registered. The archival guard returned expected exit 1 while active. After this final reply is saved, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5bpolish`; it preserves the entire continuing original under a new private filename. Final capture/checksum, earlier ChatGPT exports and private original-format submission review/delivery remain pending. **Stop at owner review; no merge/push/deploy.**
