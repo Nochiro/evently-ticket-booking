@@ -1,5 +1,9 @@
 # Evently API contract
 
+Phase 6 integration: owner-approved `0cef0a2` includes the reserved-seating
+enhancement on main. Earlier feature-branch/fallback statements below describe
+the historical Phase 5B gate. ADR-008 adds the current browser transport.
+
 ## Phase 6 browser session transport (owner enhancement H03)
 
 All eleven mandatory routes and `/api/auth/login` Bearer JSON remain intact.

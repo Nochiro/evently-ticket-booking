@@ -1,5 +1,33 @@
 # AI session inventory
 
+Phase 6 checkpoint update (13 December 2026): the complete earlier Phase 2–5B
+polish native thread is now present privately as
+`private-originals/codex-phase-5b-polish.original.jsonl` (18,275,732 bytes),
+SHA-256 `92370a4fcf8a78c3416ea04934eb7de4341b8b591cfc7fcd511b00f3fe520385`.
+Shared-read CheckOnly verified identity, last-user/final/terminal ordering and
+stable source hash; the existing archive hash matches. A capture attempt refused
+to overwrite it, as intended. This single original contains the continuing
+Phase 2, 3, 4, 5, 5B and polish history; it is not split into reconstructed phases.
+Earlier originals/snapshots are retained. The earlier pending statements below
+are historical. Current Phase 6 remains active and requires its own post-final
+capture. ChatGPT planning exports and private review/original-format submission
+delivery are still blockers; ignored originals are not delivered by Git.
+
+The shared-read helper additionally created `private-originals/codex-phase-2.original.jsonl`
+as a complete byte-identical copy of that same continuing thread (same bytes/hash),
+with snapshot/live/destination equality and terminal checks. It does not claim
+the file ends at Phase 2. Phase 0/1 CheckOnly checks match the recorded archive
+hashes. Phase 6 CheckOnly returns expected exit 1 while active. The resumed
+usage-limit request belongs to this same Phase 6 thread; capture the entire
+original, including the earlier failed/invalidated verification evidence.
+
+Phase 6 main-history audit found eight local coauthor separator violations:
+`6983e6f`, `7d1482c`, `8f6f0f1`, `e9b5a46`, `2bc791f`, `45e6ca5`, `8ee0e52`,
+`d601f8e`. Correct Codex attribution is present, but Git default cleanup collapsed
+the two empty lines. A concrete message-only repair manifest is prepared;
+explicit owner approval is pending under AGENTS.md's history-rewrite rule.
+No repair or audit push is claimed. Subsequent commits use verbatim cleanup.
+
 Phase 6 (13 December 2026): approved integration of `0cef0a2`, independent audit,
 and owner-approved authentication persistence H03. Exact attached Phase 6 brief
 preserved at ignored `private-originals/phase-6-request.original.txt`, SHA-256
@@ -9,6 +37,12 @@ no subagents or installed external skills. Current complete native capture is
 pending final save; this attachment is not a substitute. Earlier original-format
 exports and reviewed submission delivery remain open. Only the approved
 integration may be pushed; later audit changes remain local for owner review.
+
+Current Phase 6 is a **new** native thread, `01a26ded-864a-7472-a822-093f20eed33b`,
+exact source `C:\Users\Admin\.codex\sessions\2026\12\13\rollout-2026-12-13T11-13-33-01a26ded-864a-7472-a822-093f20eed33b.jsonl`.
+It is separately allowlisted as `archive-session.ps1 -Session phase6`. Preserve
+the entire original after final save; do not apply the earlier continuing-thread
+assumption to this session or overwrite earlier archives.
 
 Phase 5B final polish continues the same native thread after `dcdea97`. Owner attachment `c0799306-6b1e-4a89-a452-c899f75775a3/Pasted text.txt` is preserved byte-for-byte in ignored `private-originals/phase-5b-polish-request.original.txt`, SHA-256 `833c281d6d9536111bb78fda28d67372c0c7460b593dff46216508c82c36fd19`. Only local `feature/reserved-seating` commits are authorized; no merge/push/deploy. Codex contributes without subagents or external skills. Preserve the entire continuing native session after the final save; this request copy is not a full archive. Earlier snapshots remain untouched; ChatGPT exports and private submission review/delivery remain pending.
 

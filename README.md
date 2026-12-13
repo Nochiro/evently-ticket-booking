@@ -1,12 +1,12 @@
 # Evently — Event Ticket Booking System
 
-An original FastAPI/PostgreSQL API and React/TypeScript/Vite/Tailwind application for the Incubyte TDD assessment. **Phase 5 is approved at `662912d`; this feature branch adds owner-requested Phase 5B reserved seating for review.** Register, sign in, discover/filter events, choose tickets, receive a server-confirmed booking and manage cancellations. Administrators create/edit events, add seats and delete unbooked events. All eleven mandatory API methods retain PostgreSQL event-first transactions. No payment processing or deployment is claimed.
+An original FastAPI/PostgreSQL API and React/TypeScript/Vite/Tailwind ticket-booking application. Owner-approved reserved-seating integration is published at `0cef0a2`; Phase 6 authentication persistence and audit changes remain local for review. All eleven mandatory endpoints and PostgreSQL inventory guarantees remain. No payment processing or deployment is claimed. See the [Phase 6 report](docs/phase-6-report.md) for actual verification, findings and submission blockers.
 
 ## Reserved seating enhancement
 
 ### Last-seat and venue demonstration
 
-Verified gate: **501 backend tests, 64 frontend tests, 97% combined backend coverage and 32 browser groups**. Full verification exits 0; [actual results and TDD history](docs/test-report.md) include failures, limits and archival status.
+Verified Phase 6 gate: **526 backend tests, 69 frontend tests, 97% combined backend coverage and 44 browser groups**. Full verification exits 0; the [Phase 6 report](docs/phase-6-report.md) includes failures, limits and archival/submission blockers.
 
 Use the isolated `evently-reserved` project. Explicitly populate the fictional dataset after startup:
 
@@ -36,13 +36,13 @@ For repeatable browser evidence after fictional account preparation, from the re
 
 Evidence: [cinema layout](screenshots/phase-5b-polish/venue-cinema-1440.png), [partly occupied jazz room](screenshots/phase-5b-polish/venue-jazz-1440.png), [initially sold-out room](screenshots/phase-5b-polish/venue-listen-1440.png), [final-seat confirmation](screenshots/phase-5b-polish/final-seat-confirmed-1440.png), [stale-customer conflict](screenshots/phase-5b-polish/stale-customer-conflict-390.png), [sold-out catalogue](screenshots/phase-5b-polish/sold-out-catalogue-390.png), [cancellation recovery](screenshots/phase-5b-polish/cancellation-restored-390.png). All are actual browser captures, not mockups.
 
-`feature/reserved-seating` preserves general admission and adds optional numbered rows/columns, accessible selection, seat-labelled receipts/history and real PostgreSQL protection against duplicate reservations. Existing `{"tickets": 2}` clients still work: reserved events assign the first available positions in order, without an adjacency promise. Browser selection is not a hold. Layout mode/column width stay fixed; Add seats appends positions. Reserved layouts have a documented 2,000-seat resource limit; general-admission limits are unchanged. [ADR-007](docs/adr/007-reserved-seating.md) and the [additive API contract](docs/api-contract.md) explain the trade-offs.
+The integrated reserved-seating enhancement preserves general admission and adds optional numbered rows/columns, accessible selection, seat-labelled receipts/history and real PostgreSQL protection against duplicate reservations. Existing `{"tickets": 2}` clients still work: reserved events assign the first available positions in order, without an adjacency promise. Browser selection is not a hold. Layout mode/column width stay fixed; Add seats appends positions. Reserved layouts have a documented 2,000-seat resource limit; general-admission limits are unchanged. [ADR-007](docs/adr/007-reserved-seating.md) and the [additive API contract](docs/api-contract.md) explain the trade-offs.
 
 ![Actual numbered-seat booking](screenshots/phase-5b/selected-desktop-1440.png)
 
 Actual evidence: [second customer's conflict](screenshots/phase-5b/conflict-A3-mobile-390.png), [successful alternative A4](screenshots/phase-5b/recovered-A4-mobile-390.png), [administrator layout](screenshots/phase-5b/administrator-layout-1440.png). A3 was booked once, the second customer chose A4, and cancellation restored only its owner's seats. No synthetic conflict response was used.
 
-On this branch, set the separate Compose project **before** the run/verify commands below. It has its own development volume/network and test storage; the approved Phase 5 database remains at migration 0004.
+For this integrated workspace, set the separate Compose project **before** the run/verify commands below. It has its own development volume/network and test storage, separate from the earlier Phase 5 fallback volume.
 
 ```powershell
 $env:COMPOSE_PROJECT_NAME = 'evently-reserved'
@@ -51,16 +51,16 @@ docker compose up --build -d --wait
 
 For the reproducible two-customer demonstration, use existing Node >=22 and Edge, then run `npm.cmd ci`, `npm.cmd run prepare-demo` and `npm.cmd run test:reserved` from `tools/browser`. It provisions only fictional local accounts through the existing CLI/API, opens two independent authenticated browser processes, demonstrates a real seat conflict/recovery and retains cancelled history. Random credentials remain in ignored `.verification/` files. `npm.cmd test` still runs the 19 general-admission browser groups. For regression captures, set `EVENTLY_SCREENSHOT_DIRECTORY` to `.verification/phase5b-regression-shots` to retain the approved screenshots unchanged.
 
-The approved submission fallback remains unmodified on main, privately published with passing CI. To return to it from a clean working tree, stop the enhancement project, switch main and rebuild against its preserved volume:
+The historical Phase 5 fallback is commit `662912d`; main has advanced and must not be used to inspect the old schema against its preserved volume. From a clean working tree, the original fallback can be inspected with a detached checkout and its separate project:
 
 ```powershell
 docker compose -p evently-reserved stop
-git switch main
+git switch --detach 662912d
 Remove-Item Env:COMPOSE_PROJECT_NAME -ErrorAction SilentlyContinue
 docker compose -p evently up --build -d --wait
 ```
 
-Do not merge/push the enhancement without owner review. Native capture including this final polish is a post-final action: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5bpolish`. This uses a new destination and preserves earlier originals. Earlier ChatGPT exports and private submission review/delivery remain pending.
+Return to Phase 6 with `git switch main` and set `COMPOSE_PROJECT_NAME=evently-reserved` before starting its stack. Keep the two projects/volumes separate. The approved reserved integration is published; subsequent audit commits require owner approval before push. The complete earlier native thread is privately preserved. Capture the current Phase 6 thread after final save using the command in [prompts/README](prompts/README.md). Earlier ChatGPT exports and private submission review/delivery remain pending.
 
 ![Evently's live event programme](screenshots/phase-5/explore-1440.png)
 
@@ -133,7 +133,7 @@ The separate Playwright lock adds no product dependency and installs no browser/
 
 The current workspace contains these fictional accounts/events and retained cancelled verification bookings. To use their generated credentials locally, inspect the ignored credential file privately; never publish it. They are demonstration identities, not production provisioning. If the persisted demo dates have passed, create future events through the administrator UI before rerunning date-sensitive browser checks.
 
-Locks: [Python](backend/uv.lock), [frontend](frontend/package-lock.json), [browser checks](tools/browser/package-lock.json). Exact verified versions/digests: [dependencies](docs/dependencies.md). Hosted container/HTTP CI passed for approved, published Phase 5 `662912d`; Phase 5B remains local on its feature branch. No dependencies were added in Phase 5/5B. No deployment has occurred.
+Locks: [Python](backend/uv.lock), [frontend](frontend/package-lock.json), [browser checks](tools/browser/package-lock.json). Verified versions remain in [dependencies](docs/dependencies.md). Hosted CI passed for approved integration `0cef0a2`; subsequent Phase 6 changes are locally verified and await owner review. No product dependencies were added or deployment performed.
 
 ## My AI Usage
 
@@ -147,27 +147,29 @@ Locks: [Python](backend/uv.lock), [frontend](frontend/package-lock.json), [brows
 
 **Phase 5 contribution:** Codex authored the product pages, typed API boundary, memory-only authentication, URL-backed filters, exact-money presentation, accessible dialogs, original SVG artwork and responsive layouts. Codex preserved genuine frontend RED/GREEN commits, refactored route dispatch, exercised real PostgreSQL-backed customer/admin browser journeys and inspected screenshots. The two owner-approved design repositories were consulted as guidance only; no application code or external skill was installed/copied. No subagents or new dependencies were used.
 
-**Phase 5B contribution:** The owner requested optional reserved seating as a product enhancement. Codex authored constrained seat persistence/migration, selection/auto-assignment on the existing transaction engine, cancellation/history extensions, keyboard-accessible map/admin controls and independent PostgreSQL/browser evidence. The refactor separates retained-seat persistence from response mapping and batch-loads history. Original native history continues unchanged; no subagents, copied application code, external design installations or dependencies were added. Phase 5 main and its development volume remain the fallback; this branch is local pending review.
+**Phase 5B contribution:** The owner requested optional reserved seating as a product enhancement. Codex authored constrained seat persistence/migration, selection/auto-assignment on the existing transaction engine, cancellation/history extensions, keyboard-accessible map/admin controls and independent PostgreSQL/browser evidence. The refactor separates retained-seat persistence from response mapping and batch-loads history. Original native history continues unchanged; no subagents, copied application code, external design installations or dependencies were added. Phase 5 main and its development volume remain the fallback; the owner subsequently approved its integration in Phase 6.
 
 **Final polish contribution:** The owner personally reviewed the original frontend, identified the missing visual assigned-seat flow, and personally tested reserved seating using different customer accounts. The owner requested varied venues and meaningful occupancy distributions, proposed the last-seat demonstration and prioritized genuine database behavior over decorative simulation. Codex implemented and verified the seed, capacity presentation, original additional SVG prints and browser demonstrations. No manual implementation contribution is claimed for the owner.
 
-**Owner decisions:** the owner supplied requirements, stack, deadline, phase gates and Evently direction; approved policies and Phases 1–5; requested optional reserved seating and authorized local Phase 5B feature commits; and confirmed ChatGPT provenance. Generated code is not described as manual work. Phase 5 is privately published; the Phase 5B enhancement awaits review, without merge/push authorization.
+**Phase 6 contribution:** The owner discovered refresh logout during manual testing, recognized the memory-only design trade-off and approved secure persistence. Codex implemented fixed-expiry HttpOnly JWT cookies, Origin/session-bound CSRF, startup restoration, explicit logout and Bearer compatibility through genuine RED/GREEN commits. Codex independently reviewed requirements, transaction/security boundaries and maintainability, fixed a reproduced invalid registration-name error, verified PostgreSQL/frontend/Edge/Chrome behavior and improved original-format archival. No manual implementation contribution, subagent or added product dependency is claimed.
+
+**Owner decisions:** the owner supplied requirements, stack, deadline, phase gates and Evently direction; approved policies and the frontend; requested genuine reserved seating, cross-account/venue/last-seat verification and pragmatic infrastructure; approved Phase 6 integration and the authentication improvement; and confirmed ChatGPT planning provenance. Codex authored the implementation. Subsequent audit publication requires owner approval.
 
 **Impact and limits:** AI accelerated implementation and surfaced compatibility, transaction write-order and boundary-validation issues. Executed missing-behavior failures precede implementation, with separate RED/GREEN commits. PostgreSQL tests exercise actual constraints, commits, rollback and concurrent inventory accounting. These are correctness tests, not production capacity measurements. The owner still needs to understand and review the code; AI output, coverage and passing tests do not establish hidden-test compliance.
 
-**History:** [inventory](prompts/session-inventory.md) tracks originals/hashes/missing exports. Completed Phase 0/1 native JSONL is privately preserved; earlier ChatGPT exports and submission/privacy review remain outstanding. After this final reply is saved, preserve the entire shared Phase 2–5B thread with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5bpolish`. Earlier active snapshots are incomplete; ignored private copies are absent from a repository/bundle and do not satisfy submission. Do not summarize/convert originals; record permitted redactions. All Phase 2–5B commits credit Codex. The owner-approved Phase 2 trailer correction retained original history on `phase-2-before-trailer-correction`; no published history has been rewritten. The [test report](docs/test-report.md) records the correction map and subsequent TDD evidence.
+**History:** [inventory](prompts/session-inventory.md) records original formats, checksums and outstanding exports. Phase 0/1 and the entire continuing Phase 2-5B polish native thread are preserved privately and hash-verified. This separate Phase 6 thread requires capture after final reply/save: `powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./prompts/archive-session.ps1 -Session phase6`. Earlier ChatGPT originals, private review and submission-ready original-format delivery remain outstanding. Ignored private copies do not enter Git/bundles. Do not summarize, convert or publish unreviewed histories. The earlier owner-approved trailer-correction backup remains local; current audit status is in the Phase 6 report.
 
 ## Next gate
 
-Review Phase 5B on `feature/reserved-seating` and its [actual evidence](docs/test-report.md). The [private GitHub origin](https://github.com/Nochiro/evently-ticket-booking) contains approved Phase 5 `662912d` with passing hosted CI. The enhancement requires owner approval before merge/push. No published history was rewritten or backup references pushed. Deployment and optional infrastructure remain outside this phase.
+Review the [Phase 6 report](docs/phase-6-report.md), local changes and provenance/submission blockers. The [private GitHub repository](https://github.com/Nochiro/evently-ticket-booking) contains approved integration `0cef0a2` with passing hosted CI. Subsequent audit commits are not pushed. Stop at Phase 6; no deployment or further phase is authorized.
 
-Event APIs require bearer authentication; the four administrator mutations require the current database admin role. Catalogue/search are upcoming-only; admin `GET /api/events?scope=all` includes historical events. Prices accept exact JSON numbers or decimal strings and return two-place INR strings. PUT changes only supplied metadata; seat changes use `POST /api/events/{id}/add-seats` with `{"seats": 1}`. See the [API contract](docs/api-contract.md) for field/filter rules.
+Event APIs require Bearer or protected browser-cookie authentication; the four administrator mutations require the current database admin role. Catalogue/search are upcoming-only; admin `GET /api/events?scope=all` includes historical events. Prices accept exact JSON numbers or decimal strings and return two-place INR strings. PUT changes only supplied metadata; seat changes use `POST /api/events/{id}/add-seats` with `{"seats": 1}`. See the [API contract](docs/api-contract.md) for field/filter rules.
 
 Book as the authenticated principal with `POST /api/events/{id}/book` and `{"tickets": 2}`. `GET /api/bookings/me` accepts no query selectors and returns that principal's confirmed/cancelled history, with monetary snapshots and current event metadata. Only the original owner can `POST /api/bookings/{id}/cancel`, strictly before start; repeat cancellation conflicts. Any booking history blocks event deletion; confirmed bookings block changed schedules. Every inventory mutation locks the event first; cancellation then locks its booking. Success follows commit. Known rolled-back temporary failures return 503; uncertain commits return sanitized 500 and are never replayed automatically. Check My Bookings before a deliberate retry; no payment has occurred.
 
 ## Authentication and administrator setup
 
-Use JSON `POST /api/auth/register` (`name`, `email`, `password`), then `POST /api/auth/login` (`email`, `password`). Registration returns a customer without a token; login returns a 30-minute bearer token. Send `Authorization: Bearer <token>` to `GET /api/auth/me`. Passwords preserve all characters and must be 8–128 characters for registration; login accepts nonempty passwords up to 128. Unknown request fields, including `role`, fail. The frontend stores its session only in tab memory: reload/sign-out/expiry requires sign-in again. There is no unsupported remember-me or password-reset control.
+API clients retain JSON `POST /api/auth/register` (`name`, `email`, `password`) and `POST /api/auth/login` (`email`, `password`). Login returns the original 30-minute Bearer response for explicit `Authorization: Bearer <token>` requests. The SPA instead uses additive POST/GET/DELETE `/api/auth/session` endpoints and a fixed-expiry HttpOnly cookie, surviving refreshes without storing tokens in localStorage. Cookie mutations require trusted Origin and session-bound CSRF. Logout deletes the browser cookie; expiration requires sign-in. Passwords preserve their characters and use the approved 8-128 registration limit. Unknown fields/role injection fail. See [ADR-008](docs/adr/008-browser-session-persistence.md) for trade-offs and local HTTP/production HTTPS configuration.
 
 After starting the stack, provision an administrator explicitly in PowerShell. The password is read without display and passed through the process environment, never a command argument or seed file:
 

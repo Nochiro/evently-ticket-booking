@@ -1,5 +1,18 @@
 # Implementation and verification report
 
+## Phase 6 current review gate — 13 December 2026 (IST)
+
+Complete `scripts/verify.ps1` **exit 0**: 526 real-PostgreSQL backend tests,
+69 frontend tests, 97% combined backend coverage; Ruff, strict TypeScript,
+ESLint, production build, migrations/startup and HTTP health checks pass.
+All 32 existing browser groups and 12 additional Edge/Chrome session groups pass.
+Final SQL finds zero inventory/active-seat/cardinality violations. Approved
+integration `0cef0a2` has passing hosted CI; subsequent audit changes stay local.
+The [Phase 6 report](phase-6-report.md) contains the requirement matrix, findings,
+RED/GREEN evidence, failed/invalidated runs, exact commands, security/deployment
+limits and outstanding provenance/approval/submission blockers. Older gates below
+are historical, not current delivery claims.
+
 Updated 12 December 2026 (IST), through Phase 5. Sections record the observed scope at each historical gate. Phase 4 is approved/published; Phase 5 remains local for owner review. The initial foundation report follows; current evidence is in the Phase 5 section below.
 
 ## Environment and delivery

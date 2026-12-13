@@ -26,6 +26,12 @@ async function tabTo(locator) {
 async function activate(locator) { await tabTo(locator); await page.keyboard.press('Enter') }
 async function input(locator, value) { await tabTo(locator); await page.keyboard.press('Control+A'); await page.keyboard.insertText(value) }
 async function signIn(role, next) {
+  if (await page.locator('#site-navigation').count()) {
+    const menu = page.getByRole('button', { name: 'Menu', exact: true })
+    if (await menu.isVisible()) await activate(menu)
+    await activate(page.getByRole('button', { name: 'Sign out', exact: true }))
+    await page.getByLabel('Email address').waitFor()
+  }
   await page.goto(`http://localhost:5173/login?next=${encodeURIComponent(next)}`)
   await input(page.getByLabel('Email address'), credentials[`${role}Email`])
   await input(page.getByLabel('Password', { exact: true }), credentials[`${role}Password`])

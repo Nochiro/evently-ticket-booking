@@ -1,5 +1,14 @@
 # Assessment AI history
 
+Phase 6 current action: after the final reply and client save, run
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase6`.
+The current thread has its own exact allowlist entry. The helper now reads a
+byte snapshot with write sharing, validates that same snapshot, uses CreateNew,
+and verifies snapshot/live/copy hashes without changing originals. The earlier
+complete Phase 2–5B polish original is present and hash-verified; see the inventory.
+ChatGPT exports, private privacy/source-material review and submission-ready
+original-format delivery remain outstanding. No private transcript is published.
+
 Final Phase 5B polish continues the same native thread. After this final reply and client save, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5bpolish`. Its separate `codex-phase-5b-polish.original.jsonl` destination preserves the entire continuing original without overwriting earlier captures. Request bytes/hash are registered immediately in the inventory; full native capture/checksum and private original-format submission review remain pending until that post-final action. Earlier ChatGPT exports remain outstanding.
 
 Phase 5B continues the verified native Phase 2–5B thread. After the final reply and client save, run `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase5b`. This captures the entire original JSONL into new ignored `private-originals/codex-phase-5b.original.jsonl`, without splitting or overwriting prior originals. CheckOnly returned expected exit 1 for the active-session guard. The exact request attachment/hash is preserved in the inventory; it is not a substitute for full history. Complete native capture/checksum, earlier ChatGPT exports and original-format submission review/delivery remain pending.

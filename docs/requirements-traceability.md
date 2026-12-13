@@ -7,6 +7,16 @@ restoration, routes, logout/errors/races without mutation replay; T96 real brows
 refresh/HttpOnly/contexts/logout/CSRF/uncertain mutation checks. Defined before
 implementation in ADR-008; observations will be recorded separately.
 
+Observed Phase 6 H03: T91–T94 have 21 real-PostgreSQL cookie/CSRF/role/expiry/
+production/Bearer/logout-retry cases; T03 adds four text-boundary regressions.
+T95 adds five startup/restoration/logout-race frontend cases. Final complete
+verification exits 0: 526 backend and 69 frontend tests, 97% combined backend
+coverage. T96 passes six real session groups each in Edge and Chrome; all 32
+existing browser groups also pass. Final SQL finds zero inventory/active-seat/
+cardinality violations. R13/T63 still needs ChatGPT exports, current post-final
+capture, reviewed original-format delivery and approved local trailer spacing
+repair. Actual commands, failed runs, evidence and limits: phase-6-report.md.
+
 Owner enhancement H02 (Phase 5B polish; R06/R08/R09/R10/R11): T88 real-service idempotent fictional catalogue, preserved customer activity and distributed occupancy; T89 authoritative capacity/mode/last-seat UI and varied layouts/art; T90 flagship 39/40 stale-browser and independent-connection races, sold-out/cancel/repeat-cancel and GA exhaustion. Tests precede changed behavior; observed evidence is recorded separately. No reset or business-policy change.
 
 Observed H02 gate: T88 adds 13 real-PostgreSQL cases (501 backend total); T89 adds four frontend cases (64 total) and a real mobile-scroll regression; T90 verifies real two-browser 201/409/cancel/repeat behavior and separate synchronized PostgreSQL races for reserved/GA final tickets. All 32 browser groups pass; final combined coverage 97%, complete verification exit 0. Seven seeded scenarios retain their documented initial availability and no inventory/active-seat accounting violations. Full commands, counts, discarded failures, RED/GREEN/refactor hashes, screenshots and archival limitations are in the final polish test-report section. No publication is authorized.

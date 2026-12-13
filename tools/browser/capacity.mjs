@@ -8,7 +8,7 @@ import { chromium } from 'playwright'
 
 // Only the named local enhancement project. No reset; cleanup cancels our own bookings.
 const root = resolve(import.meta.dirname, '../..'), base = 'http://localhost:5173'
-const shots = resolve(root, 'screenshots/phase-5b-polish')
+const shots = resolve(root, process.env.EVENTLY_SCREENSHOT_DIRECTORY ?? 'screenshots/phase-5b-polish')
 await mkdir(shots, { recursive: true })
 const credentialPath = resolve(root, '.verification/capacity-customers.json')
 const customers = existsSync(credentialPath) ? JSON.parse(await readFile(credentialPath, 'utf8')) : [

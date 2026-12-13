@@ -40,6 +40,11 @@ async function page() {
   return page
 }
 async function signIn(page, email, password, next) {
+  const signOut = page.getByRole('button', { name: 'Sign out', exact: true })
+  if (await signOut.isVisible()) {
+    await signOut.click()
+    await page.getByLabel('Email address').waitFor()
+  }
   await page.goto(`${base}/login?next=${encodeURIComponent(next)}`)
   await page.getByLabel('Email address').fill(email)
   await page.getByLabel('Password', { exact: true }).fill(password)

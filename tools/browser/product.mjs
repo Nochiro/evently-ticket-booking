@@ -36,6 +36,12 @@ async function token(role) {
   return result.data.access_token
 }
 async function signIn(page, role, next = '/events') {
+  // A persistent session needs explicit logout before deliberate account switching.
+  const signOut = page.getByRole('button', { name: 'Sign out', exact: true })
+  if (await signOut.isVisible()) {
+    await signOut.click()
+    await page.getByLabel('Email address').waitFor()
+  }
   await page.goto(`${base}/login?next=${encodeURIComponent(next)}`)
   await page.getByLabel('Email address').fill(credentials[`${role}Email`])
   await page.getByLabel('Password', { exact: true }).fill(credentials[`${role}Password`])
@@ -358,10 +364,12 @@ try {
   await timed.getByLabel('Email address').waitFor()
   await timed.getByRole('alert').filter({ hasText: 'Your session expired.' }).waitFor()
   await customer.reload()
+  await customer.getByRole('navigation', { name: 'Main navigation' }).waitFor()
+  await customer.getByRole('button', { name: 'Sign out', exact: true }).click()
   await customer.getByLabel('Email address').waitFor()
   await customer.setViewportSize({ width: 390, height: 844 })
   await screenshot(customer, 'login-390')
-  pass('Browser clock session expiry redirects to sign-in; normal reload also clears the approved memory-only session')
+  pass('Browser clock session expiry redirects to sign-in; normal reload restores the cookie session and explicit logout clears it')
   assert.deepEqual(exceptions, [])
   console.log(`PASS: ${checks} product groups; Edge ${browser.version()}; zero uncaught browser exceptions; real PostgreSQL/FastAPI mutations verified.`)
 } catch (error) {
