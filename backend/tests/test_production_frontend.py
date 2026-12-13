@@ -90,3 +90,8 @@ def test_no_proxy_dependent_slash_redirects(production_client):
     )
     assert response.status_code == 404
     assert "location" not in response.headers
+
+
+def test_spa_preserves_unknown_api_and_existing_method_error_contracts(production_client):
+    assert production_client.post("/api/unknown", json={}).status_code == 404
+    assert production_client.post("/api/auth/me", json={}).status_code == 405
