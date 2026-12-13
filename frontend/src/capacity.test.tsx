@@ -57,7 +57,7 @@ it('shows sold out after a stale final-seat conflict and recovers on authoritati
   expect(screen.getByRole('button', { name: 'Booking unavailable' })).toBeDisabled()
   expect(screen.getByText('Booked seats').nextElementSibling).toHaveTextContent('40')
   available = 1; act(() => window.dispatchEvent(new Event('focus')))
-  expect(await screen.findByRole('button', { name: 'Seat A1, available' })).toBeEnabled()
+  expect(await screen.findByRole('button', { name: 'Seat A1, selected' })).toBeEnabled()
   expect(screen.getByText('Last seat')).toBeVisible()
   expect(screen.getByText('Available seats').nextElementSibling).toHaveTextContent('1')
 })

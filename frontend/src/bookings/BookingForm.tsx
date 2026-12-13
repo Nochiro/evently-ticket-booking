@@ -10,6 +10,7 @@ import { money } from '../presentation'
 import { decodeBooking, quantity, ticketTotal } from './types'
 import type { Booking } from './types'
 import type { SeatReference } from '../seating/types'
+import { Availability } from '../events/Availability'
 
 export interface BookingFormProps {
   event: EventItem; now: number; refreshing: boolean; reload: () => void; onBooked: (booking: Booking) => void
@@ -47,7 +48,7 @@ export function BookingForm({ event, now, refreshing, reload, onBooked, selectio
     } finally { locked.current = false; setPending(false); onPending?.(false) }
   }
   return <form onSubmit={submit} noValidate>
-    <p className={`availability ${unavailable ? 'unavailable' : ''}`}>{started ? 'This event has started' : event.available_seats === 0 ? 'Sold out' : `${event.available_seats} seats available`}</p>
+    <Availability event={event} started={started} detail />
     {issue && <Notice focus><p>{uncertain ? 'Your booking outcome is uncertain. Check My Bookings before trying again.' : issue.code === 'INSUFFICIENT_SEATS' ? 'Availability changed. Check the latest seats before trying again.' : issue.message}</p>{uncertain && <Link href="/bookings">Check My Bookings</Link>}</Notice>}
     {selection === undefined && <div className="quantity-control">
       <button type="button" className="quantity-step" aria-label="Decrease tickets" disabled={pending || unavailable || !tickets || tickets <= 1} onClick={() => setValue(String(Math.max(1, (tickets ?? 1) - 1)))}>−</button>
