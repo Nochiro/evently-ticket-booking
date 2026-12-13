@@ -11,7 +11,7 @@ const root = fileURLToPath(new URL('../../', import.meta.url))
 const credentials = JSON.parse(await readFile(resolve(root, '.verification/phase5-browser-credentials.json'), 'utf8'))
 const ids = JSON.parse(await readFile(resolve(root, '.verification/phase5-demo-events.json'), 'utf8'))
 const base = 'http://localhost:5173'
-const shots = resolve(root, 'screenshots/phase-5')
+const shots = resolve(root, process.env.EVENTLY_SCREENSHOT_DIRECTORY ?? 'screenshots/phase-5')
 await mkdir(shots, { recursive: true })
 const browser = await chromium.launch({ channel: 'msedge', headless: true })
 const exceptions = []
