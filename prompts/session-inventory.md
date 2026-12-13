@@ -1,5 +1,39 @@
 # AI session inventory
 
+## Final compliance update — 13 December 2026
+
+The owner confirms exactly one ChatGPT assessment conversation (planning through
+submission preparation), with no additional ChatGPT sessions reported:
+[owner-provided share](https://chatgpt.com/share/6b1ea9f5-aa60-83ec-822e-5cc7c0b012bf).
+The shared page returned HTTP 200 and title “Discussing Assessment Scope”; complete
+conversation content/coverage was not independently established. Refresh and
+verify the share after the final discussion; an original export is an alternative.
+Earlier statements below calling all ChatGPT evidence missing are superseded.
+
+Six privacy-reviewed native JSONL saved captures are now prepared under
+`native/`: Phase 0 final, both differing Phase 1 captures, the entire Phase 2–5B/polish thread,
+Phase 6 and Phase 7. They cover four distinct Codex threads; Phase 6/7 are earlier
+versions of the active thread. Original records, timestamps, ordering, identity
+and terminal checks are preserved, with only permitted credential/contact/path
+redactions. [The manifest](native/privacy-review.json) records source/copy hashes,
+counts and categories. All eight private native originals and six request
+attachments remain unchanged and Git-ignored. The byte-identical duplicate and
+incomplete prefix snapshot remain private; the differing Phase 1 saved version
+also has a reviewed copy, preserving both versions without reconstructing records.
+All versions map to their conversation in [the register](README.md).
+
+**Remaining Codex gap:** this active thread's deployment debugging, final submission
+preparation and current compliance work need post-final whole-thread capture,
+privacy review, a reviewed native copy and an updated manifest/register. No separate
+deployment-debugging session is missing: it is part of this same native thread.
+The final capture command remains `archive-session.ps1 -Session submission`, after
+the reply is saved. The complete procedure is in prompts/README.md. No original
+was overwritten, converted, summarized or truncated; no publication occurred.
+
+The following metadata audit is retained as the earlier preparation checkpoint;
+its original-file names, hashes and identities remain valid. Delivery-status
+statements are superseded by the compliance update above.
+
 ## Final submission inventory — 13 December 2026
 
 Every file currently in ignored `prompts/private-originals/` was inventoried

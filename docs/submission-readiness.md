@@ -3,7 +3,8 @@
 Feature freeze is preserved. Deployed application commit:
 `c06f638ef7cd1b21edcb3bf231d3645ab8043900`. Live demo:
 <https://evently-ticket-booking.onrender.com>. Final preparation changes only
-documentation and the allowlisted post-final archive destination; application,
+documentation, reviewed native AI-history artifacts and the allowlisted post-final
+archive destination; application,
 schema, dependencies and production data are unchanged. No push/publication or
 deployment was performed during this audit.
 
@@ -36,17 +37,22 @@ sessions are approved additive enhancements. See [traceability](requirements-tra
 
 ## Remaining owner actions and blockers
 
-1. Obtain every earlier ChatGPT planning conversation in its original export/save
-   format. After this final reply is saved, capture the whole current Codex thread
+1. Refresh and verify the owner-provided single ChatGPT conversation share after
+   the final discussion. The owner reports no other ChatGPT assessment sessions;
+   its existing shared page is reachable, but complete coverage remains unverified.
+   An original export is an alternative. After this final reply is saved, capture the whole current Codex thread
    with `prompts/archive-session.ps1 -Session submission` and record its checksum.
    This covers deployment troubleshooting and final preparation. Earlier complete
    threads are present; separate Phase 3/4/5/5B exports are unnecessary because
    their entire shared thread is preserved. A summary is not a substitute.
-2. Review the unchanged private originals for credentials, private data and supplied
-   assessment content; prepare permitted, explicitly recorded redactions only if
-   needed. Deliver every original-format session under root `prompts/` or accessible
-   share links. Ignored private archives are absent from Git and bundles. This is
-   a mandatory assessment blocker, not resolved by the metadata inventory.
+2. Six native saved captures have now been privacy-reviewed and prepared
+   under `prompts/native/` with only permitted credential/contact/path redactions,
+   verified hashes and preserved record counts/order/identity/completion. Unredacted
+   originals remain ignored and unchanged. Finish the same review/delivery for the
+   final active-thread capture; its later debugging/preparation is not covered by
+   the older Phase 7 checkpoint. See `prompts/README.md` and the privacy manifest.
+   Every conversation must be included as reviewed native history or an accessible
+   complete share. This remaining final capture/share coverage is mandatory.
 3. Choose and authorize the official delivery option: a public GitHub link or an
    uploaded, verified Git bundle. Commit/include the final preparation changes.
    Do not submit the current private repository link alone. No publication or push
@@ -72,16 +78,19 @@ limitations; deployment itself is optional in the official assessment.
 All current README image/link targets resolve to tracked files. Embedded PNGs
 were decoded and inspected: they show actual local application UI with fictional
 data and are explicitly labelled as local evidence. No live inventory is implied.
-The repository contains 43 tracked screenshots; no screenshot was replaced during
-this gate. No public GitHub rendering of the unpushed README is claimed.
+The repository contains 43 tracked screenshots, all embedded in the README with
+historical captures labelled; no screenshot was replaced during this gate.
+No public GitHub rendering of the unpushed README is claimed.
 
 The scan covered all reachable refs' blobs and commit messages, known local secrets
 and sensitive token/key/hash/native-transcript patterns, plus tracked/current
 changes and prohibited artifact paths. It found no credentials or prohibited
 private artifacts. Main coauthors and required two-empty-line separators pass;
 the retained repair backups are explicitly distinguished above. Automated scans
-do not prove absence of every possible secret. Native originals and supplied PDFs
-remain ignored and were not published or included in the production build.
+do not prove absence of every possible secret. Unredacted private originals and supplied PDFs
+remain ignored and were not published or included in the production build. The
+reviewed complete native checkpoints are prepared in `prompts/native/`; only the
+final active-thread capture and ChatGPT final share coverage remain incomplete.
 
 Previously authorized same-day dependency checks reported zero OSV advisory matches
 for all 42 Python registry packages and zero frontend/browser npm vulnerabilities.
@@ -90,6 +99,6 @@ These point-in-time results do not replace image or penetration testing.
 
 Hosted CI passed for deployed `c06f638`:
 [run 49116445358](https://github.com/Nochiro/evently-ticket-booking/actions/runs/49116445358).
-The private remote remains at that deployed commit. Final documentation has not
-been pushed and therefore has no new hosted CI result. Local evidence remains
+The owner subsequently pushed the earlier documentation checkpoint `84c5c1c`;
+this compliance work has not been pushed and has no new hosted CI result. Local evidence remains
 under ignored `.verification/`; authoritative outcomes are recorded in the test report.

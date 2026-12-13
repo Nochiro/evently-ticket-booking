@@ -1,0 +1,123 @@
+{
+  "review_date": "2026-12-13",
+  "scope": "Complete saved checkpoints only; active final session still pending",
+  "method": "Only credential, personal contact and local-path spans were replaced inside original JSON string tokens; no JSONL reserialization, omission, truncation, reconstruction or record reordering",
+  "known_local_secret_inputs_checked": 14,
+  "private_originals_retained_unchanged": true,
+  "archives": [
+    {
+      "private_original": "codex-phase-0-final-review.original.jsonl",
+      "prepared_archive": "codex-phase-0-final-review.redacted.jsonl",
+      "thread_id": "01a26575-41a3-78f0-9b64-19f314971fc5",
+      "records": 314,
+      "original_bytes": 1738133,
+      "reviewed_bytes": 1735633,
+      "original_sha256": "81412d424144d2933439501a617eb8a29f6b256988ac4da489c71b8f72bb5189",
+      "reviewed_sha256": "6509e60b7f6c0499db646197b1617fb4360393279416dd295c6dbc66fc265d01",
+      "redactions": {
+        "local_path": 190,
+        "personal_contact": 25
+      },
+      "record_order_timestamps_identity_and_completion_preserved": true,
+      "residual_sensitive_candidates": 0,
+      "checkpoint_status": "Complete saved checkpoint; authoritative source or source prefix verified"
+    },
+    {
+      "private_original": "codex-phase-1-final.original.jsonl",
+      "prepared_archive": "codex-phase-1-final.redacted.jsonl",
+      "thread_id": "01a265d3-affc-7061-a042-09759145282a",
+      "records": 367,
+      "original_bytes": 1629340,
+      "reviewed_bytes": 1629808,
+      "original_sha256": "daad2e5d77e01c2569b05379c3cb321314744355115d7979f9c4dc6253443cc6",
+      "reviewed_sha256": "472476f17f1576f82e75e195f2d3510fbeb7bdcb7024f21fa969a39888473bc3",
+      "redactions": {
+        "local_path": 306,
+        "personal_contact": 16,
+        "credential": 59
+      },
+      "record_order_timestamps_identity_and_completion_preserved": true,
+      "residual_sensitive_candidates": 0,
+      "checkpoint_status": "Complete saved checkpoint; authoritative source or source prefix verified"
+    },
+    {
+      "private_original": "codex-phase-1.original.jsonl",
+      "prepared_archive": "codex-phase-1.redacted.jsonl",
+      "thread_id": "01a265d3-affc-7061-a042-09759145282a",
+      "records": 368,
+      "original_bytes": 1641579,
+      "reviewed_bytes": 1642043,
+      "original_sha256": "c0edecafc09d58d213b3f6788fc30f97f5ed9bd70f8de0ae6719ace4c3460d5c",
+      "reviewed_sha256": "1518e8a0d9acde4ee30a58d926f6ec34baf115b82b12d136943b451d7bb59add",
+      "redactions": {
+        "local_path": 308,
+        "personal_contact": 16,
+        "credential": 59
+      },
+      "record_order_timestamps_identity_and_completion_preserved": true,
+      "residual_sensitive_candidates": 0,
+      "checkpoint_status": "Differing historical saved capture; preserved alongside authoritative final source"
+    },
+    {
+      "private_original": "codex-phase-2.original.jsonl",
+      "prepared_archive": "codex-phase-2.redacted.jsonl",
+      "thread_id": "01a267be-1025-78d0-b5da-d6d5d9d46577",
+      "records": 3141,
+      "original_bytes": 18275732,
+      "reviewed_bytes": 18272491,
+      "original_sha256": "92370a4fcf8a78c3416ea04934eb7de4341b8b591cfc7fcd511b00f3fe520385",
+      "reviewed_sha256": "bc826d44387c695b4461cff8e1e46693d2a72550fe179bf1b588e8c23a482ea6",
+      "redactions": {
+        "local_path": 2226,
+        "personal_contact": 198,
+        "credential": 18
+      },
+      "record_order_timestamps_identity_and_completion_preserved": true,
+      "residual_sensitive_candidates": 0,
+      "checkpoint_status": "Complete saved checkpoint; authoritative source or source prefix verified"
+    },
+    {
+      "private_original": "codex-phase-6.original.jsonl",
+      "prepared_archive": "codex-phase-6.redacted.jsonl",
+      "thread_id": "01a26ded-864a-7472-a822-093f20eed33b",
+      "records": 920,
+      "original_bytes": 3713237,
+      "reviewed_bytes": 3712809,
+      "original_sha256": "9902a7919634edbf46192a5ae42e4dc0d8b3fdb3f4ab8e96694707f1fb7f6ca2",
+      "reviewed_sha256": "ff2954825645a3babacb5d69da61fc279cf19661ec2e7effc228125ad97eda76",
+      "redactions": {
+        "local_path": 462,
+        "personal_contact": 12,
+        "credential": 3
+      },
+      "record_order_timestamps_identity_and_completion_preserved": true,
+      "residual_sensitive_candidates": 0,
+      "checkpoint_status": "Complete saved checkpoint; authoritative source or source prefix verified"
+    },
+    {
+      "private_original": "codex-phase-7.original.jsonl",
+      "prepared_archive": "codex-phase-7.redacted.jsonl",
+      "thread_id": "01a26ded-864a-7472-a822-093f20eed33b",
+      "records": 1462,
+      "original_bytes": 5687519,
+      "reviewed_bytes": 5686861,
+      "original_sha256": "b92972816fac26216902f13a69c81186a3972c323f9dc7b12d1218b6c38dbb53",
+      "reviewed_sha256": "899bf18dcffb4ea4e221ba98ff4cf02e5e133edef3ca01be4663be12a61c73db",
+      "redactions": {
+        "local_path": 668,
+        "personal_contact": 27,
+        "credential": 3
+      },
+      "record_order_timestamps_identity_and_completion_preserved": true,
+      "residual_sensitive_candidates": 0,
+      "checkpoint_status": "Complete saved checkpoint; authoritative source or source prefix verified"
+    }
+  ],
+  "embedded_image_review": {
+    "distinct_images": 40,
+    "byte_identical_to_previously_approved_tracked_screenshots": 21,
+    "additional_images_visually_inspected": 19,
+    "credential_or_private_data_findings": 0,
+    "image_payloads_changed": false
+  }
+}

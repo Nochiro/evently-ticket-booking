@@ -60,6 +60,105 @@ More captures: [mobile catalogue](screenshots/phase-5/explore-390.png),
 [seat conflict](screenshots/phase-5b-polish/stale-customer-conflict-390.png),
 [cancellation recovery](screenshots/phase-5b-polish/cancellation-restored-390.png).
 
+<details>
+<summary>Complete screenshot archive — all 43 tracked captures</summary>
+
+Phase 1 shows the historical foundation shell, not the completed product. Phase 5
+shows complete general-admission flows; Phase 5B and polish show approved reserved
+seating and venue/capacity evidence. All captures use fictional local data.
+
+### Customer and administrator flows
+
+![phase-5: admin 1440](screenshots/phase-5/admin-1440.png)
+
+![phase-5: admin 390](screenshots/phase-5/admin-390.png)
+
+![phase-5: bookings 1440](screenshots/phase-5/bookings-1440.png)
+
+![phase-5: bookings 390](screenshots/phase-5/bookings-390.png)
+
+![phase-5: confirmation 1440](screenshots/phase-5/confirmation-1440.png)
+
+![phase-5: confirmation 390](screenshots/phase-5/confirmation-390.png)
+
+![phase-5: create event 1440](screenshots/phase-5/create-event-1440.png)
+
+![phase-5: create event 390](screenshots/phase-5/create-event-390.png)
+
+![phase-5: detail 1440](screenshots/phase-5/detail-1440.png)
+
+![phase-5: detail 390](screenshots/phase-5/detail-390.png)
+
+![phase-5: explore 390](screenshots/phase-5/explore-390.png)
+
+![phase-5: explore 768](screenshots/phase-5/explore-768.png)
+
+![phase-5: filters 1440](screenshots/phase-5/filters-1440.png)
+
+![phase-5: filters 390](screenshots/phase-5/filters-390.png)
+
+![phase-5: login 1440](screenshots/phase-5/login-1440.png)
+
+![phase-5: login 390](screenshots/phase-5/login-390.png)
+
+![phase-5: tickets 390](screenshots/phase-5/tickets-390.png)
+
+### Reserved seating
+
+![phase-5b: administrator layout 1440](screenshots/phase-5b/administrator-layout-1440.png)
+
+![phase-5b: confirmed A3 1440](screenshots/phase-5b/confirmed-A3-1440.png)
+
+![phase-5b: conflict A3 mobile 390](screenshots/phase-5b/conflict-A3-mobile-390.png)
+
+![phase-5b: recovered A4 mobile 390](screenshots/phase-5b/recovered-A4-mobile-390.png)
+
+![phase-5b: retained seats history 390](screenshots/phase-5b/retained-seats-history-390.png)
+
+![phase-5b: selected desktop 1440](screenshots/phase-5b/selected-desktop-1440.png)
+
+![phase-5b: selected mobile 390](screenshots/phase-5b/selected-mobile-390.png)
+
+### Venues and final-seat scenarios
+
+![phase-5b-polish: cancellation restored 1440](screenshots/phase-5b-polish/cancellation-restored-1440.png)
+
+![phase-5b-polish: cancellation restored 390](screenshots/phase-5b-polish/cancellation-restored-390.png)
+
+![phase-5b-polish: catalogue 1440](screenshots/phase-5b-polish/catalogue-1440.png)
+
+![phase-5b-polish: final seat confirmed 1440](screenshots/phase-5b-polish/final-seat-confirmed-1440.png)
+
+![phase-5b-polish: last seat selected 390](screenshots/phase-5b-polish/last-seat-selected-390.png)
+
+![phase-5b-polish: sold out catalogue 390](screenshots/phase-5b-polish/sold-out-catalogue-390.png)
+
+![phase-5b-polish: stale customer conflict 390](screenshots/phase-5b-polish/stale-customer-conflict-390.png)
+
+![phase-5b-polish: venue cinema 1440](screenshots/phase-5b-polish/venue-cinema-1440.png)
+
+![phase-5b-polish: venue jazz 1440](screenshots/phase-5b-polish/venue-jazz-1440.png)
+
+![phase-5b-polish: venue listen 1440](screenshots/phase-5b-polish/venue-listen-1440.png)
+
+![phase-5b-polish: venue orbit 1440](screenshots/phase-5b-polish/venue-orbit-1440.png)
+
+### Historical foundation shell
+
+![phase-1: shell 1024](screenshots/phase-1/shell-1024.png)
+
+![phase-1: shell 1440](screenshots/phase-1/shell-1440.png)
+
+![phase-1: shell 320](screenshots/phase-1/shell-320.png)
+
+![phase-1: shell 360](screenshots/phase-1/shell-360.png)
+
+![phase-1: shell 390](screenshots/phase-1/shell-390.png)
+
+![phase-1: shell 768](screenshots/phase-1/shell-768.png)
+
+</details>
+
 ## Local setup
 
 Prerequisites: Git and running Docker Desktop with Linux containers and Compose.
@@ -158,6 +257,8 @@ The [submission audit](docs/submission-readiness.md) lists remaining delivery bl
 
 ## My AI Usage
 
+Following Incubyte's prescribed AI co-authorship format, AI-assisted commits use [AI@users.noreply.github.com](mailto:AI@users.noreply.github.com) with the respective AI tool name. GitHub may visually associate this email with an account named ai. This attribution represents AI tool assistance, not collaboration with an external developer.
+
 **Tools and contributions:** ChatGPT contributed the earlier planning baseline,
 explicitly confirmed by the owner. Codex reviewed the assessment/FAQ and approved
 plans; authored design/API/architecture documents, application code, migrations,
@@ -189,10 +290,12 @@ compliance. The owner must review AI output, understand and explain the design,
 and be prepared to discuss the decisions at interview.
 
 **Original histories:** [The inventory](prompts/session-inventory.md) lists every
-archived native Codex file, hash, shared thread and incomplete snapshot. Originals
-remain unchanged in ignored `prompts/private-originals/`; they do not enter Git
-bundles automatically. Earlier ChatGPT originals and a post-final capture of this
-continuing thread remain required. After the final reply is saved, run:
+archived native Codex file, hash, shared thread and incomplete snapshot. Unredacted originals
+remain unchanged in ignored `prompts/private-originals/`. Reviewed complete native
+JSONL copies with only permitted redactions are now in `prompts/native/`, with
+source/copy hashes and redaction categories. The owner identifies one ChatGPT
+conversation via its share link; refresh and verify its final coverage. A post-final
+capture of this continuing Codex thread remains required. After the final reply is saved, run:
 
 ```powershell
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./prompts/archive-session.ps1 -Session submission
