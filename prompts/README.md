@@ -1,10 +1,13 @@
 # Assessment AI history
 
-Phase 7 current action: after final reply/client save, run
-`powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./prompts/archive-session.ps1 -Session phase7`.
-This phase continues the same exact Phase 6 thread. The previous Phase 6 archive
-is preserved; Phase 7 saves the entire continuing original to a new filename.
-See inventory for identity and checksum. Earlier instructions below are historical.
+Final submission action: after the final reply/client save, run
+`powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./prompts/archive-session.ps1 -Session submission`.
+This continues the same exact Phase 6/7 native thread and includes deployment
+diagnostics and final preparation. Earlier archives remain unchanged; the new
+whole-thread original is `codex-submission-final.original.jsonl`. The active-session
+guard was verified to refuse premature capture (exit 1). See the inventory for
+every archived file, hash and remaining ChatGPT/delivery gaps. Earlier instructions
+below are historical; do not overwrite an existing original.
 
 Phase 6 current action: after the final reply and client save, run
 `powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\prompts\archive-session.ps1 -Session phase6`.

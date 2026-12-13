@@ -1,6 +1,6 @@
 # Architecture
 
-Status: implemented modular monolith through the owner-approved reserved-seating integration and local Phase 6 authentication improvement. Scope/authority: [baseline](../PROJECT_SPEC.md), [assumptions](assumptions.md), [ADRs](adr/README.md). The [Phase 6 report](phase-6-report.md) records actual verification and review/submission blockers. No production deployment is claimed.
+Status: implemented modular monolith through the owner-approved reserved-seating integration and local Phase 6 authentication improvement. Scope/authority: [baseline](../PROJECT_SPEC.md), [assumptions](assumptions.md), [ADRs](adr/README.md). The [Phase 6 report](phase-6-report.md) records actual verification and review/submission blockers. The owner deployed `c06f638` on Render with compiled React and FastAPI in one Docker service connected to private PostgreSQL; see [the production runbook](phase-7-production.md) and [submission readiness](submission-readiness.md).
 
 ```mermaid
 flowchart LR

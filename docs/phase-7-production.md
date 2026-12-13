@@ -1,8 +1,42 @@
 # Phase 7 production checkpoint and Render runbook
 
 13 December 2026. Approved baseline `549be5184e8d897532f91c0879058161a8fa6e06`.
-Features frozen. Local commits only; no Phase 7 push, cloud deployment or Phase 8
-packaging. The owner operates Render and enters secrets directly in its dashboard.
+Features frozen. The owner successfully deployed
+`c06f638ef7cd1b21edcb3bf231d3645ab8043900` to
+<https://evently-ticket-booking.onrender.com>. The original local checkpoint below
+is historical; final submission preparation is now authorized. No further push,
+deployment or production data mutation is authorized by that preparation request.
+
+## Successful deployment and troubleshooting outcome
+
+Owner-confirmed cause: `EVENTLY_INITIALIZE_DATABASE` failed the exact SQL database
+name acknowledgement (`CONFIG_INITIALIZE_DATABASE`). The Render database resource
+label and actual SQL database name need not match. Correct the acknowledgement
+privately; do not weaken target validation or print connection URLs. The internal
+URL still uses the `postgresql+psycopg://` driver and `PGSSLMODE=require`.
+`EVENTLY_CORS_ORIGINS` remains an exact HTTPS-origin JSON array. No EmailStr or
+Render-specific email-validator incompatibility was reproduced.
+
+The diagnostic fix preserves strict validation and emits only allowlisted stage/
+field codes. Genuine RED commits `e5a83ef` and `1bf7a3d` precede GREEN `c06f638`.
+The focused diagnostic gate passed 172 tests; this overlaps the final full suite
+and is not added to its count. No raw exception, secret or database URL is logged.
+
+Final read-only Edge 159.0.4402.55 verification on 13 December 2026 passed public
+login/registration rendering and login-page reload, with no page errors or TLS
+exception. GET probes verified live/ready 200, login/register/bookings shells 200,
+hashed asset 200 with immutable cache, HTML no-cache/CSP, protected events/session
+401, unknown API 404 and OpenAPI 200. This used GET/HEAD only and no production
+data mutation. It does not verify authenticated live sessions or booking flows.
+Hosted CI for this deployed commit passed:
+[run 49116445358](https://github.com/Nochiro/evently-ticket-booking/actions/runs/49116445358).
+
+**Outstanding operational action:** removal of all six temporary
+`EVENTLY_INITIALIZE_*` / `EVENTLY_ADMIN_*` variables and subsequent redeployment
+are not verified. The owner confirmed successful initialization but not cleanup.
+Remove these in Render and redeploy only under separate owner authorization;
+confirm retained records and sign-in privately. No values are included here.
+The actual free-database expiry date also needs dashboard confirmation.
 
 ## Architecture and startup
 
@@ -276,7 +310,7 @@ the local production/browser verification tools and their npm script, and the
 required runbook/ADR/README/traceability/native-inventory updates. Lockfiles,
 dependencies, migrations themselves and local `compose.yaml` are unchanged.
 
-## Live verification after approved deployment (not yet executed)
+## Authenticated live acceptance checks (not executed by the final audit)
 
 - Open assigned public HTTPS URL without a certificate exception; check readiness,
   HTML and direct `/events`/`/bookings` refresh. Unknown `/api/...` and missing asset
@@ -319,10 +353,10 @@ and high availability remain limitations. Use fictional assessment traffic only;
 review stronger controls/hosting before real customer use. No distributed service
 is justified by this assessment. Cookie logout still cannot revoke a copied JWT.
 
-Owner actions: approve the local checkpoint, then authorize publishing the exact
-verified commit; configure/deploy in Render and execute live checks. No actual
-public URL, managed TLS or Render DB connection has yet been verified. Preserve
-this complete continuing native conversation after final save with
-`powershell.exe -NoProfile -ExecutionPolicy Bypass -File ./prompts/archive-session.ps1 -Session phase7`.
-Earlier ChatGPT exports and original-format submission delivery remain open.
-Stop here; no Phase 8 packaging or cloud actions before approval.
+The preceding local evidence is historical. Deployment and read-only public HTTPS
+verification are now confirmed above; authenticated live checks remain outstanding.
+Complete the owner bootstrap cleanup and expiry checks. Preserve the continuing
+native conversation after final save with `archive-session.ps1 -Session submission`.
+Earlier ChatGPT originals and reviewed original-format delivery remain open.
+See [final submission readiness](submission-readiness.md). No additional push,
+deployment or production mutation was performed in final preparation.

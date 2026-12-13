@@ -1,5 +1,58 @@
 # AI session inventory
 
+## Final submission inventory — 13 December 2026
+
+Every file currently in ignored `prompts/private-originals/` was inventoried
+without altering its bytes: **eight native Codex JSONL files across four distinct
+threads**, plus six original request-text attachments. Identity, JSONL parseability,
+record count, last-request/final-reply ordering, terminal completion and SHA-256
+were checked. A complete checkpoint is complete only through its capture time.
+The active native source is not yet a complete final submission archive.
+
+| Native archive | Thread ID | Bytes | Status | SHA-256 |
+|---|---|---:|---|---|
+| `codex-phase-0-final-review.original.jsonl` | `01a26575-41a3-78f0-9b64-19f314971fc5` | 1,738,133 | Complete checkpoint | `81412d424144d2933439501a617eb8a29f6b256988ac4da489c71b8f72bb5189` |
+| `codex-phase-1-final.original.jsonl` | `01a265d3-affc-7061-a042-09759145282a` | 1,629,340 | Complete checkpoint | `daad2e5d77e01c2569b05379c3cb321314744355115d7979f9c4dc6253443cc6` |
+| `codex-phase-1.original.jsonl` | `01a265d3-affc-7061-a042-09759145282a` | 1,641,579 | Differing historical snapshot; retained | `c0edecafc09d58d213b3f6788fc30f97f5ed9bd70f8de0ae6719ace4c3460d5c` |
+| `codex-phase-2.original.jsonl` | `01a267be-1025-78d0-b5da-d6d5d9d46577` | 18,275,732 | Complete checkpoint | `92370a4fcf8a78c3416ea04934eb7de4341b8b591cfc7fcd511b00f3fe520385` |
+| `codex-phase-2.pre-gate.original.jsonl` | `01a267be-1025-78d0-b5da-d6d5d9d46577` | 1,541,193 | Incomplete snapshot; retained | `38144aa52a9406019579255f9461ac84f22a56b16a340fff23663cd15a3c8dda` |
+| `codex-phase-5b-polish.original.jsonl` | `01a267be-1025-78d0-b5da-d6d5d9d46577` | 18,275,732 | Complete checkpoint | `92370a4fcf8a78c3416ea04934eb7de4341b8b591cfc7fcd511b00f3fe520385` |
+| `codex-phase-6.original.jsonl` | `01a26ded-864a-7472-a822-093f20eed33b` | 3,713,237 | Complete checkpoint | `9902a7919634edbf46192a5ae42e4dc0d8b3fdb3f4ab8e96694707f1fb7f6ca2` |
+| `codex-phase-7.original.jsonl` | `01a26ded-864a-7472-a822-093f20eed33b` | 5,687,519 | Complete checkpoint | `b92972816fac26216902f13a69c81186a3972c323f9dc7b12d1218b6c38dbb53` |
+
+The Phase 2 and Phase 5B-polish files are byte-identical complete copies of one
+continuing Phase 2/3/4/5/5B/polish thread, not two independent sessions. Separate
+per-phase files are unnecessary to cover that thread. The pre-gate snapshot is
+incomplete and does not replace its complete original. Both Phase 1 originals
+remain intact. Seven archives match exact native-source byte prefixes; the older
+Phase 1 snapshot differs from its later source, as previously recorded. Its
+terminal task_complete alone does not establish authoritative completeness. The
+separate final Phase 1 original matches its current native source exactly.
+Phase 6 and Phase 7 are earlier checkpoints of the current thread,
+not complete coverage of subsequent deployment diagnostics and final preparation.
+No separate Phase 7 diagnostics original is present; the new complete final
+whole-thread capture will cover that follow-up and this work together.
+
+**Missing:** earlier ChatGPT planning originals, plus the post-final native capture
+of current thread `01a26ded-864a-7472-a822-093f20eed33b`. After the final reply is
+saved, run `archive-session.ps1 -Session submission` to create the new
+`codex-submission-final.original.jsonl`; it refuses active/incomplete sources and
+never overwrites an earlier original. Record the resulting hash before delivery.
+No reconstructed or summarized conversation substitutes are acceptable.
+
+**Delivery blocker:** all original histories remain ignored/private. Git pushes
+and bundles do not include these files. The owner must review privacy and supplied
+assessment material, apply only explicitly permitted redactions if necessary,
+and deliver every original-format conversation under root `prompts/` or accessible
+share links. Keep untouched native originals. No archive publication is authorized.
+Six request attachments are preserved unchanged; their earlier hashes below
+remain valid, but attachments are not substitutes for full conversations.
+
+The following entries are retained historical checkpoints. Their former active,
+pending-publication and phase-gate statements describe their recorded dates, not
+the current deployed or final-preparation state.
+
+
 Urgent Phase 7 startup-diagnostics follow-up continues this same exact native
 thread. Owner authorizes focused tests and local commits only; no push/deploy.
 Preserve earlier archives unchanged and include this complete follow-up in a new

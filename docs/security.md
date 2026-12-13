@@ -10,7 +10,7 @@ Logout deletes its cookie but cannot revoke a stolen token. XSS can still act as
 the user. Same-site HTTPS hosting, exact credentialed CORS and synchronized clocks
 are required. No refresh token, localStorage or new persistence infrastructure.
 
-Status: proposed P0 controls, not a security certification or completed audit. See [ADR-004](adr/004-authentication-security.md), [API contract](api-contract.md) and [test cases T01–T09](requirements-traceability.md).
+Status: implemented controls, with the Phase 6 independent audit and final regression evidence in [the test report](test-report.md); not a security certification. Production is deployed at owner-confirmed `c06f638`. Final live checks were read-only; bootstrap cleanup remains unverified. See [the runbook](phase-7-production.md). Earlier implementation-stage notes below are historical where superseded by these current controls. See [ADR-004](adr/004-authentication-security.md), [API contract](api-contract.md) and [test cases T01–T09](requirements-traceability.md).
 
 ## Trust boundaries and threats
 
@@ -24,7 +24,7 @@ Browser input, JWT contents before verification, path/query parameters, logs and
 | Password compromise | Argon2id via maintained library, no plaintext/hash output, generic login error | T01, T04 |
 | Injection/malformed payload | Typed strict validation, bounded fields, parameterized queries, escaped literal search | T03, T13, T17, T26 |
 | Overbooking/replay | Database locks/constraints/atomicity, pending UI; intentional repeats allowed, unknown-outcome warning | T31–T41, T53 |
-| Browser token theft / XSS | Memory-only token, escaped React text, no unsafe HTML, HTTPS when deployed | UI/security review |
+| Browser token theft / XSS | HttpOnly/Secure/Lax cookie, Origin/session-bound CSRF, escaped React text, no unsafe HTML and production HTTPS; XSS can still act as the user | UI/security review |
 | Credential leakage | Ignored env/secrets, placeholder examples, sanitized errors/logs/AI archives | Repository/evidence audit |
 
 ## Authentication details
@@ -37,7 +37,7 @@ Admin setup is an explicit idempotent CLI, never a public registration option. R
 
 ## API, browser and operational controls
 
-All nine event/booking mandatory routes require bearer auth. Use explicit response DTOs to prevent hash/email leakage. Normalize Pydantic errors without raw input/context; sanitized error codes/messages only. Disable SQL echo and sensitive request-body/header logs. If request IDs are added, generate/validate them safely and never use user identifiers as metrics labels.
+All nine event/booking mandatory routes require Bearer or protected browser-cookie authentication. Use explicit response DTOs to prevent hash/email leakage. Normalize Pydantic errors without raw input/context; sanitized error codes/messages only. Disable SQL echo and sensitive request-body/header logs. If request IDs are added, generate/validate them safely and never use user identifiers as metrics labels.
 
 Use exact development/deployed CORS origins; do not combine wildcard origins and credentials. Bearer token in memory is explicitly attached to requests; cookies are not the chosen auth transport. Adding cookie auth requires a CSRF design. Logout clears browser state only; token remains valid until expiry. Public deployment requires HTTPS and reviewed operational settings, plus conscious review of rate-limit/revocation gaps. Security headers and richer request-size/rate controls are tracked as P1 in the baseline; field limits and safe parsing remain P0. Do not claim general abuse resistance before those controls exist.
 
@@ -47,7 +47,7 @@ No credentials, identity documents, private contact data or unrelated AI convers
 
 ## Known gaps
 
-Phase 2 implements and tests the authentication controls; observed results are in [the test report](test-report.md). P0 has no immediate JWT revocation, refresh rotation, distributed rate limiting, email verification or password reset. Unknown booking outcomes are not safely auto-retriable without P1 idempotency. Dependency metadata review is not a vulnerability scan. No cloud/public service was created; deployment safety must be reviewed in that later context.
+Phase 2 implements and tests the authentication controls; observed results are in [the test report](test-report.md). P0 has no immediate JWT revocation, refresh rotation, distributed rate limiting, email verification or password reset. Unknown booking outcomes are not safely auto-retriable without P1 idempotency. Same-day owner-authorized OSV/npm advisory scans reported zero matches; see the Phase 6 report for scope and limits. Production deployment and current operational limitations are recorded in the Phase 7 runbook.
 
 ## Phase 2 implementation decisions
 

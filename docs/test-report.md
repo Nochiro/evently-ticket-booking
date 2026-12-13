@@ -1,5 +1,81 @@
 # Implementation and verification report
 
+## Final submission gate — 13 December 2026 (IST)
+
+Tested application tree: deployed `c06f638ef7cd1b21edcb3bf231d3645ab8043900`.
+Final preparation changes documentation and one archive destination alias only;
+application, schema and dependencies remain unchanged. Features are frozen.
+
+| Executed final check | Actual result |
+|---|---|
+| `COMPOSE_PROJECT_NAME=evently-reserved` with `powershell.exe -NoProfile -ExecutionPolicy Bypass -File scripts/verify.ps1` | **Complete exit 0**: locked builds, Ruff lint/format, strict TypeScript, ESLint, frontend build, migrations/startup and all three HTTP health checks pass |
+| Backend `pytest --cov=app --cov-branch` within that script | **591 passed**, 0 failed/skipped, **231.12s**; one unsuppressed Starlette/httpx deprecation warning |
+| Combined statement/branch coverage | **97%**: 1,219 statements / 24 missed, 250 branches / 18 partial; no exclusions weakened |
+| Frontend Vitest within that script | **69 passed / 9 files**, 0 failed/skipped, **34.16s** |
+| `npm.cmd --prefix tools/browser test` | Exit 0; **19 groups**: 12 product, four edge/responsive and three keyboard; Edge 159.0.4402.55 |
+| `npm.cmd --prefix tools/browser run test:reserved` | Exit 0; **five groups**, real independent-customer seat conflict, lost-response recovery and cancellation |
+| `npm.cmd --prefix tools/browser run test:capacity` | Exit 0; **eight groups**: one mobile map-layout and seven capacity/venue/admin/accounting groups |
+| `npm.cmd --prefix tools/browser run test:session` | Exit 0; **six groups** in Edge 159.0.4402.55 |
+| Same session command with `EVENTLY_BROWSER_CHANNEL=chrome` | Exit 0; **six groups** in Chrome 158.0.8127.108 |
+| `npm.cmd --prefix tools/browser run test:production` | Exit 0; **seven groups** against the isolated local HTTPS production image, never Render |
+| `python tools/production/check-state.py --check` | Exit 0; all seven initial catalogue availabilities preserved; zero inventory, duplicate-active-seat, active/status, reserved cardinality or reserved-capacity violations |
+
+The full backend run includes all mandatory API flows, real PostgreSQL rollback/
+concurrency, authentication persistence and startup diagnostics. Browser checks
+verify HttpOnly, production Secure, SameSite=Lax, protected-route restoration,
+fixed expiration, independent identities, logout, CSRF, server roles and Bearer
+compatibility. Lost-response tests verify one actual committed booking with no
+automatic unsafe replay. Normal owner cancellation restores local availability
+while retaining history. Final local production accounting: schema
+`0005_reserved_seating`, 12 fictional users, seven events, 15 retained bookings;
+all five violation counts zero.
+
+No commands overlapped on the isolated test database. Browser suites ran
+sequentially against development or the separate local production-image database.
+`EVENTLY_SCREENSHOT_DIRECTORY` redirected captures, preserving approved screenshots.
+Counts describe separate scopes, not additive coverage: historical 526/557 backend
+gates and the 172-test diagnostics subset overlap the **591** above. Browser groups
+are not unit-test counts. Earlier failures/invalidated runs and genuine RED logs
+remain preserved. No assertions or timeouts were weakened.
+
+### Actual public deployment verification
+
+Owner confirmed successful Render deployment at
+<https://evently-ticket-booking.onrender.com> using `c06f638`. Edge used trusted
+public HTTPS and **GET/HEAD only**, enforced by the browser request guard. Login
+and registration rendered, login reload worked, and no uncaught page errors
+occurred. HTTP: live/ready 200; login/register/bookings shell 200; hashed JS 200
+with immutable cache; HTML no-cache/CSP; unauthenticated events/session 401;
+unknown API 404; OpenAPI 200. No production data was modified.
+**Authenticated live session, booking, cancellation and admin flows were not
+tested by this audit.** Local checks above do not establish their live outcome.
+
+Hosted CI for deployed `c06f638` completed successfully:
+[run 49116445358](https://github.com/Nochiro/evently-ticket-booking/actions/runs/49116445358),
+updated 13:42:06 UTC. No hosted result is claimed for unpushed final documentation.
+Owner-confirmed startup cause: `CONFIG_INITIALIZE_DATABASE`. Bootstrap-variable
+cleanup and redeployment remain unverified.
+
+### Evidence and limits
+
+Ignored logs: `.verification/submission-final-verification.log`,
+`submission-browser-{general,reserved,capacity,session,session-chrome,production}.log`,
+`submission-production-accounting.log`, `submission-live/result.json`,
+`submission-github.json`, `submission-security-audit.json` and
+`submission-inventory.json`. Private logs are not automatically delivered in Git.
+The [submission audit](submission-readiness.md) records artifacts and owner actions.
+
+Archive source comparison confirmed seven files as exact byte prefixes. The older
+Phase 1 snapshot differs, as already recorded; it remains unchanged, and the
+separate final Phase 1 original exactly matches its native source. Initial helper
+checks stopped on that known difference and overly narrow single-tool/LF-only
+trailer assumptions. Those invalidated checks remain in private logs/native
+history; they are neither application failures nor genuine RED evidence. The
+corrected scanner preserves required blank lines and approved tool attribution.
+
+The following sections are historical gate records; former pending-publication,
+deployment and phase-gate statements do not describe the current release.
+
 ## Phase 7 local production checkpoint — 13 December 2026 (IST)
 
 Final focused/recovery commands pass: **557 PostgreSQL backend tests**, **69 frontend

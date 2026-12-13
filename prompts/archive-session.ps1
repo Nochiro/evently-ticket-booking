@@ -1,11 +1,12 @@
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet('phase0', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'phase5b', 'phase5bpolish', 'phase6', 'phase7', 'phase7diagnostics')]
+    [ValidateSet('phase0', 'phase1', 'phase2', 'phase3', 'phase4', 'phase5', 'phase5b', 'phase5bpolish', 'phase6', 'phase7', 'phase7diagnostics', 'submission')]
     [string] $Session,
     [switch] $CheckOnly
 )
 $ErrorActionPreference = 'Stop'
 $sessions = @{
+    submission = @('rollout-2026-12-13T11-13-33-01a26ded-864a-7472-a822-093f20eed33b.jsonl', '01a26ded-864a-7472-a822-093f20eed33b', 'codex-submission-final.original.jsonl')
     phase7diagnostics = @('rollout-2026-12-13T11-13-33-01a26ded-864a-7472-a822-093f20eed33b.jsonl', '01a26ded-864a-7472-a822-093f20eed33b', 'codex-phase-7-diagnostics.original.jsonl')
     phase7 = @('rollout-2026-12-13T11-13-33-01a26ded-864a-7472-a822-093f20eed33b.jsonl', '01a26ded-864a-7472-a822-093f20eed33b', 'codex-phase-7.original.jsonl')
     phase6 = @('rollout-2026-12-13T11-13-33-01a26ded-864a-7472-a822-093f20eed33b.jsonl', '01a26ded-864a-7472-a822-093f20eed33b', 'codex-phase-6.original.jsonl')
@@ -19,7 +20,7 @@ $sessions = @{
     phase5bpolish = @('rollout-2026-12-12T06-23-59-01a267be-1025-78d0-b5da-d6d5d9d46577.jsonl', '01a267be-1025-78d0-b5da-d6d5d9d46577', 'codex-phase-5b-polish.original.jsonl')
 }
 $entry = $sessions[$Session]
-$sessionDate = if ($Session -in @('phase6', 'phase7', 'phase7diagnostics')) { '2026\12\13' } elseif ($Session -in @('phase2', 'phase3', 'phase4', 'phase5', 'phase5b', 'phase5bpolish')) { '2026\12\12' } else { '2026\12\11' }
+$sessionDate = if ($Session -in @('phase6', 'phase7', 'phase7diagnostics', 'submission')) { '2026\12\13' } elseif ($Session -in @('phase2', 'phase3', 'phase4', 'phase5', 'phase5b', 'phase5bpolish')) { '2026\12\12' } else { '2026\12\11' }
 $source = Join-Path $env:USERPROFILE ('.codex\sessions\' + $sessionDate + '\' + $entry[0])
 function Read-SharedBytes([string] $Path) {
     $stream = [System.IO.File]::Open($Path, [System.IO.FileMode]::Open, [System.IO.FileAccess]::Read, [System.IO.FileShare]::ReadWrite)

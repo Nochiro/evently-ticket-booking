@@ -1,10 +1,20 @@
 # Requirements and planned acceptance evidence
 
+Final submission audit (13 December 2026): all official requirements were checked
+again against the complete private assessment and FAQ. Current full gate: 591
+backend and 69 frontend tests, 97% backend line/branch coverage; historical subset
+counts below are not cumulative. R15 is now deployed at owner-confirmed `c06f638`,
+with passing hosted CI and read-only live HTTPS/browser verification. Owner
+confirmed the startup cause as `CONFIG_INITIALIZE_DATABASE`. R13 original-history
+delivery and R14 public repository/bundle delivery remain open; see
+[submission readiness](submission-readiness.md) and [current test report](test-report.md).
+
 Urgent Phase 7 follow-up, R01/R02/R14/R15 T101: preserve strict settings and
 initialization guards while logging only allowlisted failure codes for PORT,
 settings fields/JSON, database construction/acknowledgement and admin fields.
 Define failure/redaction expectations before implementation. Render root cause
-is unconfirmed; no production configuration values are requested or logged.
+was initially unconfirmed; the owner later identified `CONFIG_INITIALIZE_DATABASE`.
+No production configuration values are requested or logged.
 Observed T101: genuine diagnostic RED commits followed by 172 passing focused
 tests, Ruff, production build and image-level safe-failure/valid-startup checks.
 
@@ -65,7 +75,7 @@ All implementation/test statuses are **planned / not run** in Phase 0. R IDs ret
 | R12 | Fresh original repository, descriptive commits | New main repository, originality rules | T62; Phase 0/submission |
 | R13 | AI attribution, My AI Usage, original histories | prompts/, README and commit audit | T63; every phase; exports pending |
 | R14 | Setup, screenshots, report, public repo or bundle | README, final evidence and submission | T64–T65; phases 7/8 |
-| R15 | Optional live deployment | P1 only, absent now | T70; after all P0 gates |
+| R15 | Optional live deployment | Render live at c06f638; read-only verification | T70; authenticated live checks remain open |
 
 ## Authentication and authorization
 
