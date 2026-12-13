@@ -1,5 +1,15 @@
 # Security design and limitations
 
+Phase 6 H03 supersedes the memory-only browser statements below. The owner found
+refresh logout unnecessarily disruptive. ADR-008 records the accepted replacement:
+fixed-expiry HttpOnly/SameSite=Lax JWT cookie, Secure/host-prefixed in production,
+current DB role checks, explicit Origin and session-bound HMAC CSRF header on
+cookie mutations, and read-only restoration. Mandatory Bearer clients are preserved.
+Successful session metadata is no-store; the browser never reads/stores the JWT.
+Logout deletes its cookie but cannot revoke a stolen token. XSS can still act as
+the user. Same-site HTTPS hosting, exact credentialed CORS and synchronized clocks
+are required. No refresh token, localStorage or new persistence infrastructure.
+
 Status: proposed P0 controls, not a security certification or completed audit. See [ADR-004](adr/004-authentication-security.md), [API contract](api-contract.md) and [test cases T01–T09](requirements-traceability.md).
 
 ## Trust boundaries and threats

@@ -44,7 +44,9 @@ def test_browser_login_restores_without_exposing_or_renewing_jwt(client):
     assert client.get("/api/events").status_code == 200
 
 
-@pytest.mark.parametrize("origin", [None, "null", "https://evil.example", "http://localhost:5173.evil"])
+@pytest.mark.parametrize(
+    "origin", [None, "null", "https://evil.example", "http://localhost:5173.evil"]
+)
 def test_browser_login_rejects_untrusted_or_missing_origin(client, origin):
     headers = {} if origin is None else {"Origin": origin}
     response = client.post("/api/auth/session", headers=headers, json=VALID_LOGIN)
@@ -109,8 +111,11 @@ def test_independent_contexts_cannot_use_another_sessions_csrf(client):
         own = other.post("/api/auth/session", headers=ORIGIN, json=other_data | {})
         # Login accepts only credentials, so the registration name must be rejected.
         assert own.status_code == 422
-        own = other.post("/api/auth/session", headers=ORIGIN,
-                         json={"email": other_data["email"], "password": VALID["password"]})
+        own = other.post(
+            "/api/auth/session",
+            headers=ORIGIN,
+            json={"email": other_data["email"], "password": VALID["password"]},
+        )
         assert own.status_code == 200
         assert other.delete("/api/auth/session", headers=csrf(response)).status_code == 403
         assert other.get("/api/auth/session").json()["user"]["email"] == "other@example.com"
@@ -136,12 +141,75 @@ def test_original_bearer_login_and_mutations_need_no_cookie_or_csrf(client):
 
 
 def test_credentialed_cors_allows_only_trusted_origin_and_csrf_header(client):
-    response = client.options("/api/events", headers={**ORIGIN,
-        "Access-Control-Request-Method": "POST",
-        "Access-Control-Request-Headers": "X-CSRF-Token,Content-Type"})
+    response = client.options(
+        "/api/events",
+        headers={
+            **ORIGIN,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "X-CSRF-Token,Content-Type",
+        },
+    )
     assert response.status_code == 200
     assert response.headers["access-control-allow-credentials"] == "true"
     assert response.headers["access-control-allow-origin"] == ORIGIN["Origin"]
-    rejected = client.options("/api/events", headers={"Origin": "https://evil.example",
-        "Access-Control-Request-Method": "POST"})
+    rejected = client.options(
+        "/api/events",
+        headers={"Origin": "https://evil.example", "Access-Control-Request-Method": "POST"},
+    )
     assert "access-control-allow-origin" not in rejected.headers
+
+
+def test_production_cookie_is_host_prefixed_secure_and_deleted_with_same_scope(client):
+    assert client.post("/api/auth/register", json=VALID).status_code == 201
+    settings = Settings(
+        environment="production",
+        cors_origins=["https://events.example.com"],
+        jwt_secret="production-test-fixture-random-material-9A6b3C8d7E2f",
+    )
+    client.app.state.settings = settings
+    response = client.post(
+        "/api/auth/session", json=VALID_LOGIN, headers={"Origin": "https://events.example.com"}
+    )
+    assert response.status_code == 200
+    cookie = response.headers["set-cookie"]
+    assert cookie.startswith("__Host-evently_session=")
+    assert all(flag in cookie for flag in ["Secure", "HttpOnly", "Path=/", "SameSite=lax"])
+    assert "Domain=" not in cookie
+    # HTTP clients must not send Secure cookies; copy only into an HTTPS request.
+    from app.auth.browser import csrf_value
+
+    token = client.cookies["__Host-evently_session"]
+    result = client.delete(
+        "https://testserver/api/auth/session",
+        headers={
+            "Origin": "https://events.example.com",
+            "X-CSRF-Token": csrf_value(token, settings),
+        },
+    )
+    assert result.status_code == 204
+    assert "__Host-evently_session=" in result.headers["set-cookie"]
+    assert "Secure" in result.headers["set-cookie"] and "Max-Age=0" in result.headers["set-cookie"]
+
+
+def test_cookie_booking_ownership_and_exact_restoration_keep_bearer_compatibility(
+    event_client, database
+):
+    from event_helpers import create_event
+
+    client, admin, other_customer = event_client
+    response = start(client)
+    event = create_event(client, admin)
+    path = f"/api/events/{event['id']}/book"
+    assert client.post(path, headers=ORIGIN, json={"tickets": 2}).status_code == 403
+    booking = client.post(path, headers=csrf(response), json={"tickets": 2})
+    assert booking.status_code == 201
+    assert booking.json()["total_price"] == "251.00"
+    cancel = f"/api/bookings/{booking.json()['id']}/cancel"
+    assert client.post(cancel, headers=other_customer).status_code == 404
+    assert client.post(cancel, headers=admin).status_code == 404
+    assert client.post(cancel, headers=csrf(response)).status_code == 200
+    assert client.post(cancel, headers=csrf(response)).status_code == 409
+    with database.connect() as connection:
+        assert connection.scalar(text("SELECT available_seats FROM events")) == 10
+        assert connection.scalar(text("SELECT count(*) FROM bookings")) == 1
+        assert connection.scalar(text("SELECT status FROM bookings")) == "cancelled"

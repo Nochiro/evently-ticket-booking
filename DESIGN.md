@@ -42,6 +42,13 @@ On desktop Explore lead uses 7/5 columns for art/story, followed by a 3-column e
 
 ## Navigation and authentication
 
+Phase 6 owner amendment: ADR-008 replaces the original memory-only transport.
+Refresh restores the fixed-lifetime HttpOnly cookie session using a safe GET;
+protected routing waits for that result. Restoration failures offer a read retry.
+Logout waits for server cookie deletion and visibly reports failure. The form
+explains the 30-minute session/shared-device sign-out guidance. Earlier memory-only
+wording below describes the original decision, not current behavior.
+
 Authenticated header: Evently home link, Explore, My Bookings, Admin only when current principal is admin, user menu and sign out. Active link is conveyed in text/underline and `aria-current`. Mobile uses a compact menu with focus management. Route access redirects unauthenticated users to sign in; backend still enforces every protected request. Public sign-in/register pages may show original abstract artwork and static copy, never protected event listings.
 
 Sign in/register use a compact editorial split layout on desktop and form-first layout on mobile. Persistent labels, autocomplete hints, password visibility control with state label, password policy before submit. Show field errors beneath inputs and an error summary when needed; focus first invalid field. Preserve email/name after failure, never expose passwords in URLs/logs. Successful registration returns a clear sign-in action; login then returns to a safe internal destination. Full refresh requires login under memory-only-token policy; explain this plainly if session expires. No fake OAuth buttons, forgot-password control or remember-me checkbox when unsupported.

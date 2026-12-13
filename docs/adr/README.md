@@ -1,5 +1,8 @@
 # Architecture decision records
 
+Phase 6: [008](008-browser-session-persistence.md) records owner-approved browser
+JWT cookies, fixed expiry, restoration/logout, explicit CSRF and Bearer compatibility.
+
 All records dated 11 December 2026. Status: accepted by the owner on 11 December 2026 for Phase 1, subject to the explicit amendments in assumptions.md. Runtime/package compatibility still requires actual verification.
 
 | ADR | Decision |

@@ -1,5 +1,11 @@
 # Decisions and discrepancies for owner review
 
+Phase 6 H03 amendment, explicitly requested by the owner: ADR-008 supersedes A16
+for browser transport. A 30-minute HttpOnly JWT cookie survives refresh until
+fixed expiry. Exact-Origin/session-bound CSRF protects cookie mutations. Bearer
+clients and server authorization remain; no localStorage, refresh tokens,
+sliding expiry or session database is introduced.
+
 Status: A01–A18 approved by the owner on 11 December 2026 in the Phase 1 request, with the amendments below. These are engineering policies, not additional official assessment requirements. Phase 1 and local commits are authorized; later phases retain their review gates.
 
 ## Source and schedule limitations

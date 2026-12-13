@@ -1,11 +1,19 @@
 from typing import Annotated
 
-from fastapi import APIRouter, Depends, Request
+from fastapi import APIRouter, Depends, Request, Response
 
+from app.auth.browser import (
+    BrowserSession,
+    cookie_name,
+    require_browser_origin,
+    require_cookie_csrf,
+    session_response,
+    set_session_cookie,
+)
 from app.auth.dependencies import current_user
 from app.auth.schemas import LoginRequest, LoginResponse, RegisterRequest, UserResponse
 from app.auth.service import login, register
-from app.errors import ErrorResponse
+from app.errors import ApiError, ErrorResponse
 from app.http import require_json
 
 router = APIRouter(
@@ -54,3 +62,48 @@ def login_user(data: LoginRequest, request: Request) -> LoginResponse:
 )
 def me(user: Annotated[UserResponse, Depends(current_user)]) -> UserResponse:
     return user
+
+
+@router.post(
+    "/session",
+    response_model=BrowserSession,
+    dependencies=[Depends(require_browser_origin), Depends(require_json)],
+    responses={**input_errors, 401: {"model": ErrorResponse}, 403: {"model": ErrorResponse}},
+)
+def browser_login(data: LoginRequest, request: Request, response: Response) -> BrowserSession:
+    settings = request.app.state.settings
+    result = login(request.app.state.database, settings, data)
+    set_session_cookie(response, result.access_token, settings)
+    response.headers["Cache-Control"] = "no-store"
+    return session_response(result.access_token, result.user, settings)
+
+
+@router.get("/session", response_model=BrowserSession, responses={401: {"model": ErrorResponse}})
+def browser_session(
+    request: Request, response: Response, user: Annotated[UserResponse, Depends(current_user)]
+) -> BrowserSession:
+    settings = request.app.state.settings
+    token = request.cookies.get(cookie_name(settings))
+    # This endpoint restores cookies only; /me remains available to Bearer clients.
+    if not token or "authorization" in request.headers:
+        raise ApiError(401, "UNAUTHENTICATED", "Authentication is required.")
+    response.headers["Cache-Control"] = "no-store"
+    return session_response(token, user, settings)
+
+
+@router.delete(
+    "/session",
+    status_code=204,
+    dependencies=[Depends(require_cookie_csrf)],
+    responses={403: {"model": ErrorResponse}},
+)
+def browser_logout(request: Request, response: Response) -> None:
+    settings = request.app.state.settings
+    response.delete_cookie(
+        cookie_name(settings),
+        path="/",
+        httponly=True,
+        secure=settings.environment == "production",
+        samesite="lax",
+    )
+    response.headers["Cache-Control"] = "no-store"

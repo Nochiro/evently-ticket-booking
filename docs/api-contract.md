@@ -1,5 +1,30 @@
 # Evently API contract
 
+## Phase 6 browser session transport (owner enhancement H03)
+
+All eleven mandatory routes and `/api/auth/login` Bearer JSON remain intact.
+Event/booking routes also accept the HttpOnly JWT cookie with the same expiry
+and DB user/role checks. A present Authorization header takes precedence;
+invalid headers cannot fall back to cookies.
+
+- POST `/api/auth/session`: LoginRequest, trusted exact Origin and JSON; returns
+  200 `{user, expires_at, csrf_token}` plus cookie, without a JWT in JSON.
+- GET `/api/auth/session`: cookie-only restoration; returns the same metadata
+  with current DB role, absolute expiry, and no renewal; invalid/expired -> 401.
+- DELETE `/api/auth/session`: trusted Origin plus session-bound `X-CSRF-Token`;
+  returns 204 and deletes the exact cookie scope; no server-side revocation.
+- Cookie-authenticated domain POST/PUT/DELETE requires both trusted Origin and
+  matching CSRF header, otherwise 403 `CSRF_REJECTED` before mutation. Bearer
+  clients require neither cookies nor CSRF headers.
+- Successful session responses use `Cache-Control: no-store`. Host-only cookie:
+  Path=/, HttpOnly, SameSite=Lax, Max-Age=1800. Production adds Secure and uses
+  `__Host-evently_session`; local HTTP uses `evently_session`. Credentialed CORS
+  permits only configured exact origins and the CSRF header.
+
+Startup/focus restoration is GET only; never replay bookings/cancellations.
+Use same-origin `/api` hosting (Vite proxy locally, HTTPS reverse proxy in
+production). Cross-site hosting is unsupported. ADR-008 records the trade-offs.
+
 ## Owner enhancement on feature/reserved-seating (Phase 5B)
 
 This additive contract supersedes only the corresponding baseline schema restrictions below on the enhancement branch. Main at 662912d remains the assessment fallback. See ADR-007 for resource bounds/trade-offs.
