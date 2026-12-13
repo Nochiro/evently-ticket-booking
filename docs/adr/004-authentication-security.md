@@ -1,5 +1,8 @@
 # ADR-004: Short-lived JWT and Argon2id
 
+Phase 6: [ADR-008](008-browser-session-persistence.md) supersedes the memory-only
+browser transport after owner-observed refresh logout. Original rationale follows.
+
 Status: accepted by owner on 11 December 2026. Requirements: R02–R04, R08, R13. Date: 11 December 2026.
 
 **Problem.** Authenticate the SPA, protect admin actions, and prevent a client from choosing roles or booking ownership.

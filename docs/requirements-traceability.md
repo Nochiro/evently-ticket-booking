@@ -1,5 +1,12 @@
 # Requirements and planned acceptance evidence
 
+H03 (owner-approved Phase 6, R02–R04/R08–R11): T91 cookie lifecycle/expiry/context
+isolation; T92 CSRF and Bearer compatibility/precedence; T93 current role/ownership
+and unchanged booking accounting; T94 local/production flags and CORS; T95 startup
+restoration, routes, logout/errors/races without mutation replay; T96 real browser
+refresh/HttpOnly/contexts/logout/CSRF/uncertain mutation checks. Defined before
+implementation in ADR-008; observations will be recorded separately.
+
 Owner enhancement H02 (Phase 5B polish; R06/R08/R09/R10/R11): T88 real-service idempotent fictional catalogue, preserved customer activity and distributed occupancy; T89 authoritative capacity/mode/last-seat UI and varied layouts/art; T90 flagship 39/40 stale-browser and independent-connection races, sold-out/cancel/repeat-cancel and GA exhaustion. Tests precede changed behavior; observed evidence is recorded separately. No reset or business-policy change.
 
 Observed H02 gate: T88 adds 13 real-PostgreSQL cases (501 backend total); T89 adds four frontend cases (64 total) and a real mobile-scroll regression; T90 verifies real two-browser 201/409/cancel/repeat behavior and separate synchronized PostgreSQL races for reserved/GA final tickets. All 32 browser groups pass; final combined coverage 97%, complete verification exit 0. Seven seeded scenarios retain their documented initial availability and no inventory/active-seat accounting violations. Full commands, counts, discarded failures, RED/GREEN/refactor hashes, screenshots and archival limitations are in the final polish test-report section. No publication is authorized.

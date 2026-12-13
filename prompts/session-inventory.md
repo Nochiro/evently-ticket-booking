@@ -1,5 +1,15 @@
 # AI session inventory
 
+Phase 6 (13 December 2026): approved integration of `0cef0a2`, independent audit,
+and owner-approved authentication persistence H03. Exact attached Phase 6 brief
+preserved at ignored `private-originals/phase-6-request.original.txt`, SHA-256
+`6485aca60f3ed939d29b6c8a0ca1e205bed4e0661c40ceea1100c73a15b7806a`.
+The authentication request is in the native conversation. Codex contributes;
+no subagents or installed external skills. Current complete native capture is
+pending final save; this attachment is not a substitute. Earlier original-format
+exports and reviewed submission delivery remain open. Only the approved
+integration may be pushed; later audit changes remain local for owner review.
+
 Phase 5B final polish continues the same native thread after `dcdea97`. Owner attachment `c0799306-6b1e-4a89-a452-c899f75775a3/Pasted text.txt` is preserved byte-for-byte in ignored `private-originals/phase-5b-polish-request.original.txt`, SHA-256 `833c281d6d9536111bb78fda28d67372c0c7460b593dff46216508c82c36fd19`. Only local `feature/reserved-seating` commits are authorized; no merge/push/deploy. Codex contributes without subagents or external skills. Preserve the entire continuing native session after the final save; this request copy is not a full archive. Earlier snapshots remain untouched; ChatGPT exports and private submission review/delivery remain pending.
 
 Shared read verified that exact attachment in a native **user** record of the allowlisted continuing thread. `archive-session.ps1 -Session phase5bpolish -CheckOnly` returned expected exit 1 for the active-session guard. After final save the new alias captures the entire original as `codex-phase-5b-polish.original.jsonl`, without overwriting prior originals. No complete final native capture/checksum, redaction or submission delivery is claimed during the active turn.
