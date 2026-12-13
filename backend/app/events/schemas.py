@@ -19,6 +19,7 @@ from pydantic import (
 )
 
 from app.seating.schemas import SeatingLayout
+from app.text import database_text
 
 MAX_SEATS = 2147483647
 
@@ -49,16 +50,6 @@ def money(value: object) -> Decimal:
 def timestamp_text(value: object) -> str:
     if not isinstance(value, str):
         raise ValueError("Use an aware timestamp string")
-    return value
-
-
-def database_text(value: str) -> str:
-    if "\x00" in value:
-        raise ValueError("Text cannot contain NUL")
-    try:
-        value.encode("utf-8")
-    except UnicodeError:
-        raise ValueError("Use valid Unicode text") from None
     return value
 
 

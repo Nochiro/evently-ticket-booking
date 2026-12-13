@@ -11,6 +11,8 @@ from pydantic import (
     StringConstraints,
 )
 
+from app.text import database_text
+
 Password = Annotated[str, StringConstraints(strict=True, min_length=8, max_length=128)]
 
 
@@ -30,7 +32,9 @@ class RegisterRequest(BaseModel):
     model_config = ConfigDict(extra="forbid")
 
     name: Annotated[
-        str, StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=100)
+        str,
+        StringConstraints(strict=True, strip_whitespace=True, min_length=1, max_length=100),
+        AfterValidator(database_text),
     ]
     email: NormalizedEmail
     password: Password
