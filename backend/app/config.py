@@ -3,6 +3,7 @@ from typing import Literal
 from urllib.parse import urlsplit
 
 from pydantic import SecretStr, model_validator
+from pydantic_core import PydanticCustomError
 from pydantic_settings import BaseSettings, SettingsConfigDict
 from sqlalchemy.engine import make_url
 from sqlalchemy.exc import ArgumentError
@@ -25,32 +26,60 @@ class Settings(BaseSettings):
     def validate_targets(self) -> Settings:
         key = self.jwt_secret.get_secret_value()
         if len(key.encode("utf-8")) < 32 or len(set(key)) < 8 or "replace-with" in key.lower():
-            raise ValueError("A strong environment signing key of at least 32 bytes is required")
-        if not self.jwt_issuer.strip() or not self.jwt_audience.strip():
-            raise ValueError("JWT issuer and audience must be nonblank")
+            raise PydanticCustomError(
+                "CONFIG_JWT_SECRET",
+                "A strong environment signing key of at least 32 bytes is required",
+            )
+        if not self.jwt_issuer.strip():
+            raise PydanticCustomError(
+                "CONFIG_JWT_ISSUER", "JWT issuer and audience must be nonblank"
+            )
+        if not self.jwt_audience.strip():
+            raise PydanticCustomError(
+                "CONFIG_JWT_AUDIENCE", "JWT issuer and audience must be nonblank"
+            )
         if self.environment == "production" and key.startswith(("test-only-", "ci-only-")):
-            raise ValueError("Production requires its own random signing key")
+            raise PydanticCustomError(
+                "CONFIG_JWT_SECRET", "Production requires its own random signing key"
+            )
         try:
             url = make_url(self.database_url.get_secret_value())
-        except ArgumentError:
-            raise ValueError("A valid PostgreSQL URL is required") from None
-        if url.drivername != "postgresql+psycopg" or not url.host or not url.database:
-            raise ValueError("An explicit PostgreSQL/Psycopg host and database are required")
+        except ArgumentError, ValueError:
+            raise PydanticCustomError(
+                "CONFIG_DATABASE_URL_FORMAT", "A valid PostgreSQL URL is required"
+            ) from None
+        if url.drivername != "postgresql+psycopg":
+            raise PydanticCustomError(
+                "CONFIG_DATABASE_URL_DRIVER",
+                "An explicit PostgreSQL/Psycopg host and database are required",
+            )
+        if not url.host or not url.database:
+            raise PydanticCustomError(
+                "CONFIG_DATABASE_URL_TARGET",
+                "An explicit PostgreSQL/Psycopg host and database are required",
+            )
         if url.query:
-            raise ValueError("Connection query overrides are not supported")
+            raise PydanticCustomError(
+                "CONFIG_DATABASE_URL_QUERY", "Connection query overrides are not supported"
+            )
         if self.environment == "test" and (
             url.host != "test-db"
             or url.database != "evently_test"
             or url.username != "evently_test"
         ):
-            raise ValueError("Test mode requires the isolated evently_test target on test-db")
+            raise PydanticCustomError(
+                "CONFIG_DATABASE_URL_TARGET",
+                "Test mode requires the isolated evently_test target on test-db",
+            )
         for origin in self.cors_origins:
-            parsed = urlsplit(origin)
             # Accessing port validates numeric syntax and the TCP port range.
             try:
+                parsed = urlsplit(origin)
                 _ = parsed.port
             except ValueError:
-                raise ValueError("CORS origins require a valid port") from None
+                raise PydanticCustomError(
+                    "CONFIG_CORS_ORIGINS", "CORS origins require a valid URL and port"
+                ) from None
             if (
                 parsed.scheme not in {"https", "http"}
                 or not parsed.hostname
@@ -62,7 +91,11 @@ class Settings(BaseSettings):
                 or parsed.query
                 or parsed.fragment
             ):
-                raise ValueError("CORS entries must be exact HTTP(S) origins")
+                raise PydanticCustomError(
+                    "CONFIG_CORS_ORIGINS", "CORS entries must be exact HTTP(S) origins"
+                )
             if self.environment == "production" and parsed.scheme != "https":
-                raise ValueError("Production CORS origins require HTTPS")
+                raise PydanticCustomError(
+                    "CONFIG_CORS_ORIGINS", "Production CORS origins require HTTPS"
+                )
         return self

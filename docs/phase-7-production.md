@@ -113,6 +113,55 @@ startup path may initialize production. Remove flags after the first successful 
 
 ## Failure and safe recovery
 
+Urgent follow-up after the owner's Render deployment attempt: the original
+configuration-stage log cannot
+identify the failing value. No actual Render configuration was read; root cause
+remains unconfirmed. All checks still fail closed. New logs expose only an
+allowlisted code, never raw exceptions, validation inputs, URLs or credentials.
+
+| Safe diagnostic code | Private configuration check |
+|---|---|
+| `CONFIG_PORT` | Render's PORT must be an integer in 1–65535 |
+| `CONFIG_ENVIRONMENT` | Exact lowercase `production` |
+| `CONFIG_CORS_ORIGINS_JSON` | Use JSON `["https://evently-ticket-booking.onrender.com"]`, including double quotes; a plain URL or unquoted list fails |
+| `CONFIG_CORS_ORIGINS` | JSON array of exact HTTPS origins; no trailing slash/path, userinfo, whitespace, wildcard or invalid port |
+| `CONFIG_DATABASE_URL` / `_FORMAT` / `_DRIVER` / `_TARGET` | Required parseable URL, exact `postgresql+psycopg` driver, explicit host and SQL database name |
+| `CONFIG_DATABASE_URL_QUERY` | URL-query overrides remain forbidden; use private internal connection details and `PGSSLMODE=require`, without weakening validation |
+| `CONFIG_JWT_SECRET` | Required independent random signing material with existing strength/production-key rules |
+| `CONFIG_JWT_ISSUER` / `CONFIG_JWT_AUDIENCE` | Defaults or nonblank explicit values |
+| `CONFIG_INITIALIZE_DEMO` / `CONFIG_INITIALIZE_ADMIN` | Exact `1` or remove after successful initialization; no `true`, quotes or spaces |
+| `CONFIG_INITIALIZE_DATABASE` | Exact SQL database name from URL/Render Info, which can differ from resource label `evently-db`; no quotes/spaces |
+| `CONFIG_ADMIN_NAME` / `CONFIG_ADMIN_EMAIL` / `CONFIG_ADMIN_PASSWORD` | Existing RegisterRequest constraints; password 8–128 characters; email must be an address, not a Markdown or mailto link |
+| `CONFIG_ADMIN_VALIDATION` | Unexpected administrator schema setup failure; values remain hidden |
+| `CONFIG_DATABASE_SETUP` | Non-network engine/dialect/Alembic metadata construction; inspect packaging privately |
+| `CONFIG_FRONTEND_DIRECTORY` / `CONFIG_SETTINGS` | Invalid field or unexpected settings setup; image supplies frontend path |
+| `STARTUP_MIGRATIONS` / `STARTUP_ADMIN_INITIALIZATION` / `STARTUP_DEMO_INITIALIZATION` | Later database/initialization stage, with the same fail-before-serve behavior |
+
+`Database.__init__` creates an engine/pool and reads Alembic scripts without
+connecting. Connectivity, TLS, current SQL identity and migration execution begin
+in the migrations stage, so `PGSSLMODE` cannot explain the original configuration
+label. Valid `admin@example.com` passes unchanged through local production startup.
+No Render-specific EmailStr or driver compatibility defect has been reproduced.
+Pydantic env-list JSON and Render resource/SQL-name differences are concrete
+configuration-only checks, not a confirmed diagnosis. Do not enable settings debug
+logging, dump the environment, relax guards or print validation exceptions.
+References: [Pydantic environment JSON parsing](https://docs.pydantic.dev/latest/concepts/pydantic_settings/),
+[Render resource versus SQL database name](https://render.com/docs/blueprint-spec).
+
+T101 evidence: `e5a83ef` genuine RED reproduced missing `CONFIG_PORT`;
+`1bf7a3d` preserved a second RED for unexpected admin validation labelled as
+database setup. Final focused command (diagnostics, settings, startup, session,
+authentication/privacy, admin CLI, demo and health): **172 passed**, no failures/
+skips, 88.89s, one existing Starlette/HTTPX warning; Ruff check/format pass. An
+initial import-order lint failure and both RED logs remain preserved. No frontend
+or inventory algorithms changed; the expensive full Phase 7 matrix was not repeated.
+The production image builds with the existing lockfiles. Four real image runs
+with networking disabled return exit 1 and the expected safe CORS-JSON, target-
+acknowledgement, admin-password and missing-signing-key codes without values.
+With valid configuration, the same image starts against isolated PostgreSQL;
+all records and inventory remain unchanged. No Render database or secrets were
+accessed, and this diagnostic patch has not been pushed or deployed.
+
 Startup failures identify configuration, migrations, administrator initialization
 or demonstration initialization without dumping exception/connection data.
 For configuration/connectivity failures, privately verify variable names, JSON

@@ -5,6 +5,8 @@ initialization guards while logging only allowlisted failure codes for PORT,
 settings fields/JSON, database construction/acknowledgement and admin fields.
 Define failure/redaction expectations before implementation. Render root cause
 is unconfirmed; no production configuration values are requested or logged.
+Observed T101: genuine diagnostic RED commits followed by 172 passing focused
+tests, Ruff, production build and image-level safe-failure/valid-startup checks.
 
 Phase 7 (R01/R02/R09/R11/R14/R15): T97 production SPA/static/API boundaries and
 caching; T98 migrate-before-serve, sanitized failures and repeat startup; T99

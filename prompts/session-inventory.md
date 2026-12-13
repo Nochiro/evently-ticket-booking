@@ -4,6 +4,11 @@ Urgent Phase 7 startup-diagnostics follow-up continues this same exact native
 thread. Owner authorizes focused tests and local commits only; no push/deploy.
 Preserve earlier archives unchanged and include this complete follow-up in a new
 post-final original. No real Render credentials or environment values were read.
+The earlier Phase 7 archive now exists and is preserved. After this follow-up's
+final reply/save, use `archive-session.ps1 -Session phase7diagnostics` to capture
+the entire same native thread to a new ignored original; never overwrite Phase 7.
+Observed prior Phase 7 SHA-256:
+`b92972816fac26216902f13a69c81186a3972c323f9dc7b12d1218b6c38dbb53`.
 
 Phase 7 continues the exact Phase 6 native thread
 `01a26ded-864a-7472-a822-093f20eed33b`, source
