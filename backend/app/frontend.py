@@ -3,9 +3,10 @@
 import re
 from pathlib import Path
 
-from fastapi import FastAPI, HTTPException, Request
+from fastapi import FastAPI, Request
 from fastapi.responses import FileResponse
 from starlette.staticfiles import StaticFiles
+from starlette.types import Receive, Scope, Send
 
 CLIENT_ROUTE = re.compile(
     r"(?:login|register|bookings|events(?:/[^/.]+)?|admin(?:/new|/[^/.]+/edit)?)?"
@@ -42,11 +43,22 @@ def install_frontend(app: FastAPI, directory: Path) -> None:
         response.headers["Referrer-Policy"] = "no-referrer"
         return response
 
-    @app.api_route("/{path:path}", methods=["GET", "HEAD"], include_in_schema=False)
-    def client_navigation(path: str) -> FileResponse:
-        if not CLIENT_ROUTE.fullmatch(path):
-            raise HTTPException(status_code=404)
-        return FileResponse(
-            directory / "index.html",
-            headers={"Cache-Control": "no-cache", "Content-Security-Policy": CSP},
-        )
+    original_not_found = app.router.default
+
+    async def client_navigation(scope: Scope, receive: Receive, send: Send) -> None:
+        if (
+            scope["type"] == "http"
+            and scope["method"] in {"GET", "HEAD"}
+            and CLIENT_ROUTE.fullmatch(scope["path"][1:])
+        ):
+            response = FileResponse(
+                directory / "index.html",
+                headers={"Cache-Control": "no-cache", "Content-Security-Policy": CSP},
+            )
+            await response(scope, receive, send)
+        else:
+            await original_not_found(scope, receive, send)
+
+    # The router invokes default only after checking real routes and method
+    # mismatches, preserving API 404/405 rather than adding a catch-all route.
+    app.router.default = client_navigation
