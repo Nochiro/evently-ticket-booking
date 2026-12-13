@@ -8,6 +8,7 @@ from app.bookings.schemas import BookingResponse, booking_response
 from app.database import Database
 from app.errors import temporarily_unavailable
 from app.events.model import Event
+from app.seating.queries import assigned_seats
 
 
 def owned_booking_event(database: Database, booking_id: UUID, user_id: UUID) -> UUID | None:
@@ -29,7 +30,11 @@ def my_bookings(database: Database, user_id: UUID) -> list[BookingResponse]:
                 .join(Event, Event.id == Booking.event_id)
                 .where(Booking.user_id == user_id)
                 .order_by(Booking.booked_at.desc(), Booking.id)
-            )
-            return [booking_response(booking, event) for booking, event in rows]
+            ).all()
+            assignments = assigned_seats(session, [booking.id for booking, _ in rows])
+            return [
+                booking_response(booking, event, assignments.get(booking.id, []))
+                for booking, event in rows
+            ]
     except OperationalError:
         raise temporarily_unavailable() from None

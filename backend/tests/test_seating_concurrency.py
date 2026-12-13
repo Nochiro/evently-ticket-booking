@@ -2,7 +2,8 @@
 
 import pytest
 from booking_helpers import api_instances, assert_inventory, ordered_requests, race_requests
-from sqlalchemy import event as sql_event, text
+from sqlalchemy import event as sql_event
+from sqlalchemy import text
 from sqlalchemy.exc import IntegrityError, OperationalError
 from test_reserved_seating import reserved, seats
 
@@ -26,7 +27,8 @@ def accounting(database, event_id, capacity, available):
         assert (
             connection.scalar(
                 text(
-                    "SELECT count(*) FROM (SELECT seat_id FROM booking_seats WHERE active GROUP BY seat_id HAVING count(*) > 1) s"
+                    "SELECT count(*) FROM (SELECT seat_id FROM booking_seats WHERE active "
+                    "GROUP BY seat_id HAVING count(*) > 1) s"
                 )
             )
             == 0
@@ -34,7 +36,8 @@ def accounting(database, event_id, capacity, available):
         assert (
             connection.scalar(
                 text(
-                    "SELECT count(*) FROM bookings b WHERE b.event_id=:id AND b.tickets <> (SELECT count(*) FROM booking_seats s WHERE s.booking_id=b.id)"
+                    "SELECT count(*) FROM bookings b WHERE b.event_id=:id AND b.tickets <> "
+                    "(SELECT count(*) FROM booking_seats s WHERE s.booking_id=b.id)"
                 ),
                 {"id": event_id},
             )
@@ -43,7 +46,8 @@ def accounting(database, event_id, capacity, available):
         assert (
             connection.scalar(
                 text(
-                    "SELECT count(*) FROM booking_seats s JOIN bookings b ON b.id=s.booking_id WHERE s.active <> (b.status='confirmed')"
+                    "SELECT count(*) FROM booking_seats s JOIN bookings b ON b.id=s.booking_id "
+                    "WHERE s.active <> (b.status='confirmed')"
                 )
             )
             == 0
@@ -231,7 +235,9 @@ def test_database_rejects_duplicate_active_and_cross_event_associations(event_cl
         with pytest.raises(IntegrityError), database.begin() as connection:
             connection.execute(
                 text(
-                    "INSERT INTO booking_seats (booking_id, seat_id, event_id, label, position, active) VALUES (:booking,:seat,:event,'A1',1,true)"
+                    "INSERT INTO booking_seats "
+                    "(booking_id, seat_id, event_id, label, position, active) "
+                    "VALUES (:booking,:seat,:event,'A1',1,true)"
                 ),
                 {"booking": second["id"], "seat": seat_id, "event": event_id},
             )
@@ -299,6 +305,7 @@ def test_reserved_start_and_lock_timeout_never_change_allocations(
     from concurrent.futures import ThreadPoolExecutor
     from datetime import timedelta
     from threading import Event as Signal
+
     from event_helpers import NOW
 
     client, admin, customer = event_client

@@ -4,13 +4,10 @@ from typing import Annotated, Literal
 from uuid import UUID
 
 from pydantic import BaseModel, ConfigDict, Field, field_serializer, model_validator
-from sqlalchemy import select
-from sqlalchemy.orm import object_session
 
 from app.bookings.model import Booking
 from app.events.model import Event
 from app.events.schemas import MAX_SEATS
-from app.seating.model import BookingSeat
 from app.seating.schemas import SeatReference
 
 
@@ -67,19 +64,9 @@ class BookingResponse(BaseModel):
         return format(value, ".2f")
 
 
-def booking_response(booking: Booking, event: Event) -> BookingResponse:
-    session = object_session(booking)
-    assigned = (
-        list(
-            session.scalars(
-                select(BookingSeat)
-                .where(BookingSeat.booking_id == booking.id)
-                .order_by(BookingSeat.position)
-            )
-        )
-        if session is not None
-        else []
-    )
+def booking_response(
+    booking: Booking, event: Event, seats: list[SeatReference] | None = None
+) -> BookingResponse:
     return BookingResponse(
         id=booking.id,
         user_id=booking.user_id,
@@ -91,5 +78,5 @@ def booking_response(booking: Booking, event: Event) -> BookingResponse:
         booked_at=booking.booked_at,
         status=booking.status,
         cancelled_at=booking.cancelled_at,
-        seats=[SeatReference(id=seat.seat_id, label=seat.label) for seat in assigned],
+        seats=seats if seats is not None else [],
     )

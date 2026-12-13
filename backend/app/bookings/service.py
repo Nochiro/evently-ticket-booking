@@ -10,6 +10,7 @@ from app.database import Database
 from app.errors import ApiError
 from app.events.transactions import locked_event
 from app.seating.model import BookingSeat
+from app.seating.queries import assigned_seats
 from app.seating.service import choose_seats
 
 
@@ -56,7 +57,9 @@ def book_event(
                 )
             )
         session.flush()
-        result = booking_response(booking, event)
+        result = booking_response(
+            booking, event, assigned_seats(session, [booking.id]).get(booking.id, [])
+        )
     return result
 
 
@@ -85,5 +88,7 @@ def cancel_booking(
             seat.active = False
         event.available_seats += booking.tickets
         session.flush()
-        result = booking_response(booking, event)
+        result = booking_response(
+            booking, event, assigned_seats(session, [booking.id]).get(booking.id, [])
+        )
     return result

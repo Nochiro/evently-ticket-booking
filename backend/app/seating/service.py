@@ -1,6 +1,6 @@
 from uuid import UUID
 
-from sqlalchemy import select
+from sqlalchemy import Select, select
 from sqlalchemy.exc import OperationalError
 from sqlalchemy.orm import Session
 
@@ -38,7 +38,7 @@ def append_seats(session: Session, event: Event, count: int) -> None:
         )
 
 
-def available_query(event_id: UUID):
+def available_query(event_id: UUID) -> Select[tuple[EventSeat]]:
     return (
         select(EventSeat)
         .where(

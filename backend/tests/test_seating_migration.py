@@ -16,19 +16,24 @@ def test_upgrade_preserves_phase5_bookings_and_no_metadata_drift(database):
     with database.begin() as connection:
         connection.execute(
             text(
-                "INSERT INTO users (id,name,email,password_hash,role) VALUES (:user,'Migration fixture','migration@example.com','test-only-unused','customer')"
+                "INSERT INTO users (id,name,email,password_hash,role) VALUES "
+                "(:user,'Migration fixture','migration@example.com','test-only-unused','customer')"
             ),
             identity,
         )
         connection.execute(
             text(
-                "INSERT INTO events (id,event_code,name,venue,category,event_datetime,ticket_price,total_capacity,available_seats) VALUES (:event,'OLD','Old event','Hall','Music','2035-01-01T00:00:00Z',0.10,3,1)"
+                "INSERT INTO events (id,event_code,name,venue,category,event_datetime,"
+                "ticket_price,total_capacity,available_seats) VALUES "
+                "(:event,'OLD','Old event','Hall','Music','2035-01-01T00:00:00Z',0.10,3,1)"
             ),
             identity,
         )
         connection.execute(
             text(
-                "INSERT INTO bookings (id,user_id,event_id,tickets,unit_price_snapshot,total_price,booked_at,status,cancelled_at) VALUES (:booking,:user,:event,2,0.10,0.20,'2026-01-01T00:00:00Z','confirmed',NULL)"
+                "INSERT INTO bookings (id,user_id,event_id,tickets,unit_price_snapshot,"
+                "total_price,booked_at,status,cancelled_at) VALUES "
+                "(:booking,:user,:event,2,0.10,0.20,'2026-01-01T00:00:00Z','confirmed',NULL)"
             ),
             identity,
         )
@@ -44,7 +49,8 @@ def test_upgrade_preserves_phase5_bookings_and_no_metadata_drift(database):
         assert tuple(
             connection.execute(
                 text(
-                    "SELECT id,tickets,unit_price_snapshot::text,total_price::text,status FROM bookings"
+                    "SELECT id,tickets,unit_price_snapshot::text,total_price::text,status "
+                    "FROM bookings"
                 )
             ).one()
         ) == (identity["booking"], 2, "0.10", "0.20", "confirmed")
