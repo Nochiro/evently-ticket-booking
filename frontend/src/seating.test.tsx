@@ -85,3 +85,13 @@ it('moves the mobile booking shortcut to the available seat map', async () => {
   await user.click(screen.getByRole('button', { name: 'Choose tickets' }))
   expect(seat('A1')).toHaveFocus()
 })
+
+it('refreshes the event counter with the map when focus returns to a sold-out event', async () => {
+  let changed = false
+  network(path => path.endsWith('/seats') ? json(SEATS.map(seat => ({ ...seat, available: !changed }))) : path === `/api/events/${EVENT.id}` ? json({ ...RESERVED, available_seats: changed ? 0 : 4 }) : undefined)
+  const user = await open(); await screen.findByRole('button', { name: 'Seat A1, available' })
+  await user.click(seat('A1')); changed = true
+  act(() => window.dispatchEvent(new Event('focus')))
+  expect(await screen.findByText('Sold out', { exact: true })).toBeVisible()
+  expect(screen.getByRole('button', { name: 'Booking unavailable' })).toBeDisabled()
+})
