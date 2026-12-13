@@ -13,6 +13,8 @@ invalid headers cannot fall back to cookies.
   with current DB role, absolute expiry, and no renewal; invalid/expired -> 401.
 - DELETE `/api/auth/session`: trusted Origin plus session-bound `X-CSRF-Token`;
   returns 204 and deletes the exact cookie scope; no server-side revocation.
+  With no cookie, a trusted-Origin retry returns 204 to confirm the empty browser;
+  any present cookie, including an expired one, still requires CSRF proof.
 - Cookie-authenticated domain POST/PUT/DELETE requires both trusted Origin and
   matching CSRF header, otherwise 403 `CSRF_REJECTED` before mutation. Bearer
   clients require neither cookies nor CSRF headers.

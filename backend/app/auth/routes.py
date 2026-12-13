@@ -94,11 +94,15 @@ def browser_session(
 @router.delete(
     "/session",
     status_code=204,
-    dependencies=[Depends(require_cookie_csrf)],
+    dependencies=[Depends(require_browser_origin)],
     responses={403: {"model": ErrorResponse}},
 )
 def browser_logout(request: Request, response: Response) -> None:
     settings = request.app.state.settings
+    # Retrying a lost deletion response is safe when no credential remains.
+    # Any existing cookie still requires its own CSRF proof, even if expired.
+    if cookie_name(settings) in request.cookies:
+        require_cookie_csrf(request)
     response.delete_cookie(
         cookie_name(settings),
         path="/",

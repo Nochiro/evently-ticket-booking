@@ -29,6 +29,8 @@ services:
   migrate:
     <<: *backend
     environment:
+      EVENTLY_ENVIRONMENT: ${EVENTLY_ENVIRONMENT:-development}
+      EVENTLY_CORS_ORIGINS: '${EVENTLY_CORS_ORIGINS:-["http://localhost:5173"]}'
       EVENTLY_JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       EVENTLY_DATABASE_URL: postgresql+psycopg://evently_dev:${DEV_DB_PASSWORD:?Set DEV_DB_PASSWORD in .env}@db:5432/evently_dev
     command: [alembic, upgrade, head]
@@ -39,9 +41,10 @@ services:
   backend:
     <<: *backend
     environment:
+      EVENTLY_ENVIRONMENT: ${EVENTLY_ENVIRONMENT:-development}
       EVENTLY_JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
       EVENTLY_DATABASE_URL: postgresql+psycopg://evently_dev:${DEV_DB_PASSWORD:?Set DEV_DB_PASSWORD in .env}@db:5432/evently_dev
-      EVENTLY_CORS_ORIGINS: '["http://localhost:5173"]'
+      EVENTLY_CORS_ORIGINS: '${EVENTLY_CORS_ORIGINS:-["http://localhost:5173"]}'
     ports: ["127.0.0.1:8000:8000"]
     depends_on:
       migrate: {condition: service_completed_successfully}

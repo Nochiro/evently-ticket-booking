@@ -35,6 +35,9 @@ An expired session prompts sign-in. Transient restoration failures offer an
 explicit safe read retry. Neither restoration nor 401 handling replays mutations.
 Logout waits for cookie deletion before reporting success; a failed deletion
 must remain visible and retryable. Stale reads must not restore a signed-out user.
+If a deletion acknowledgement was lost after the browser applied Set-Cookie,
+a deliberate trusted-Origin logout retry with no cookie safely returns 204.
+Any present cookie still requires its matching CSRF header, even when expired.
 
 Cookies reduce token theft by script but XSS can still act as the user and read
 CSRF metadata. Logout deletes this browser's credential, without revoking a
