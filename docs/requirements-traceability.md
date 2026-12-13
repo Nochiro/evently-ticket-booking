@@ -1,5 +1,11 @@
 # Requirements and planned acceptance evidence
 
+Urgent Phase 7 follow-up, R01/R02/R14/R15 T101: preserve strict settings and
+initialization guards while logging only allowlisted failure codes for PORT,
+settings fields/JSON, database construction/acknowledgement and admin fields.
+Define failure/redaction expectations before implementation. Render root cause
+is unconfirmed; no production configuration values are requested or logged.
+
 Phase 7 (R01/R02/R09/R11/R14/R15): T97 production SPA/static/API boundaries and
 caching; T98 migrate-before-serve, sanitized failures and repeat startup; T99
 explicit production seed/admin guards, future dates and preservation; T100 actual

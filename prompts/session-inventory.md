@@ -1,5 +1,10 @@
 # AI session inventory
 
+Urgent Phase 7 startup-diagnostics follow-up continues this same exact native
+thread. Owner authorizes focused tests and local commits only; no push/deploy.
+Preserve earlier archives unchanged and include this complete follow-up in a new
+post-final original. No real Render credentials or environment values were read.
+
 Phase 7 continues the exact Phase 6 native thread
 `01a26ded-864a-7472-a822-093f20eed33b`, source
 `C:\Users\Admin\.codex\sessions\2026\12\13\rollout-2026-12-13T11-13-33-01a26ded-864a-7472-a822-093f20eed33b.jsonl`.
