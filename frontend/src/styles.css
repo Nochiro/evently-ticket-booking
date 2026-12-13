@@ -256,9 +256,9 @@ p { margin-block: 0 16px; }
 .seat-key.selected { background: var(--color-accent); border-color: var(--color-accent); }
 .seat-key.booked { background: #dadbd5; border-color: var(--color-muted); }
 .seat-map { overflow: auto; max-height: 440px; border: 1px solid var(--color-control-border); border-radius: 6px; padding: 16px 12px 20px; background: var(--color-canvas); scrollbar-gutter: stable; }
-.seat-stage { border-top: 3px solid var(--color-ink); border-radius: 50% 50% 0 0; text-align: center; color: var(--color-muted); padding-top: 8px; margin: 0 12px 28px; font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; }
+.seat-stage { border-top: 3px solid var(--color-ink); border-radius: 50% 50% 0 0; text-align: center; color: var(--color-muted); padding-top: 8px; margin: 0 12px 16px; font-size: .6875rem; letter-spacing: .1em; text-transform: uppercase; }
 .seat-row { display: flex; align-items: center; gap: 6px; width: max-content; min-width: 100%; margin-top: 8px; }
-.seat-row-label { width: 26px; flex-shrink: 0; color: var(--color-muted); font-size: .75rem; text-align: center; }
+.seat-row-label { position: sticky; left: 0; z-index: 1; background: var(--color-canvas); width: 26px; flex-shrink: 0; color: var(--color-muted); font-size: .75rem; text-align: center; }
 .seat { position: relative; display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border: 1px solid var(--color-control-border); border-bottom-width: 4px; border-radius: 6px 6px 3px 3px; background: white; color: var(--color-ink); font-size: .75rem; font-weight: 650; }
 .seat span { position: absolute; right: 3px; top: 0; font-size: .6rem; }
 .seat.after-aisle { margin-left: 16px; }

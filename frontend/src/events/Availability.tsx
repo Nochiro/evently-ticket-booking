@@ -8,7 +8,7 @@ export function Availability({ event, started, detail = false }: { event: EventI
   const soldOut = event.available_seats === 0
   return <p className={`availability ${started || soldOut ? 'unavailable' : ''}`}>
     {started ? detail ? 'This event has started' : 'Started' : soldOut ? 'Sold out' : <>
-      {event.available_seats} seats available
+      {event.available_seats} {event.available_seats === 1 ? event.seating_mode === 'reserved' ? 'seat' : 'ticket' : 'seats'} available
       {event.available_seats === 1 && <span className="last-place">{event.seating_mode === 'reserved' ? 'Last seat' : 'Last ticket'}</span>}
     </>}
   </p>

@@ -28,8 +28,8 @@ export function ReservedBooking(props: BookingFormProps) {
     {lost.length > 0 && <Notice><p>No longer available: {lost.map(seat => seat.label).join(', ')}. Choose alternatives.</p></Notice>}
     {!!rows.length && <p className="layout-dimensions">{rows.length} rows · up to {props.event.seat_columns} seats per row</p>}
     <div className="seat-legend" aria-label="Seat states"><span><i className="seat-key" />Available</span><span><i className="seat-key selected" />Selected ✓</span><span><i className="seat-key booked" />Booked ×</span></div>
+    <div className="seat-stage">{['film', 'cinema'].includes(props.event.category.toLowerCase()) ? 'Screen / front' : 'Stage / front'}</div>
     <div className="seat-map" role="region" aria-label="Seat map, scroll horizontally for wider rows" tabIndex={0}>
-      <div className="seat-stage">{['film', 'cinema'].includes(props.event.category.toLowerCase()) ? 'Screen / front' : 'Stage / front'}</div>
       {rows.map(row => <div className="seat-row" role="group" aria-label={`Row ${(map.data ?? []).find(seat => seat.row_number === row)!.label.replace(/\d+$/, '')}`} key={row}>
         <span className="seat-row-label" aria-hidden="true">{(map.data ?? []).find(seat => seat.row_number === row)!.label.replace(/\d+$/, '')}</span>
         {(map.data ?? []).filter(seat => seat.row_number === row).map(seat => {
