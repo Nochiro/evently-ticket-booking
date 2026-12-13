@@ -69,6 +69,10 @@ def test_seed_creates_varied_real_occupancy_and_is_idempotent(event_client, data
 def test_seed_preserves_customer_activity_and_unrelated_events(event_client, database):
     client, admin, customer = event_client
     other = create_event(client, admin)
+    unrelated = client.post(
+        f"/api/events/{other['id']}/book", json={"tickets": 2}, headers=customer
+    ).json()
+    other_after_booking = client.get(f"/api/events/{other['id']}", headers=customer).json()
     seed(client)
     flagship = catalogue(client, customer)["DEMO5B-STORIES"]
     path = f"/api/events/{flagship['id']}"
@@ -78,7 +82,11 @@ def test_seed_preserves_customer_activity_and_unrelated_events(event_client, dat
     seed(client)
     assert_inventory(database, flagship["id"], capacity=40, available=0)
     assert client.get(path, headers=customer).json()["ticket_price"] == "99.99"
-    assert client.get(f"/api/events/{other['id']}", headers=customer).json() == other
+    current_other = client.get(f"/api/events/{other['id']}", headers=customer).json()
+    assert current_other == other_after_booking
+    assert_inventory(database, other["id"], capacity=10, available=8)
+    history = client.get("/api/bookings/me", headers=customer).json()
+    assert next(item for item in history if item["id"] == unrelated["id"]) == unrelated
     cancel = f"/api/bookings/{booked.json()['id']}/cancel"
     assert client.post(cancel, headers=customer).status_code == 200
     seed(client)
@@ -166,3 +174,111 @@ def test_demo_cli_refuses_production_without_exposing_configuration(monkeypatch,
     monkeypatch.setenv("EVENTLY_ENVIRONMENT", "production")
     assert main(["--confirm-demo"]) == 1
     assert "postgresql" not in capsys.readouterr().err
+
+
+def test_seed_resumes_after_interrupted_setup_without_duplicate_bookings(
+    event_client, database, monkeypatch
+):
+    from app import demo
+
+    client, _, customer = event_client
+    original_book = demo.book_event
+    calls = 0
+
+    def interrupted(*args, **kwargs):
+        nonlocal calls
+        calls += 1
+        if calls == 3:
+            raise RuntimeError("simulated interruption between service transactions")
+        return original_book(*args, **kwargs)
+
+    monkeypatch.setattr(demo, "book_event", interrupted)
+    with pytest.raises(RuntimeError, match="simulated interruption"):
+        seed(client)
+    monkeypatch.setattr(demo, "book_event", original_book)
+    seed(client)
+    assert len(catalogue(client, customer)) == 7
+    with database.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM bookings")) == 7
+    for code, (capacity, available, _, _) in EXPECTED.items():
+        assert_inventory(
+            database,
+            catalogue(client, customer)[code]["id"],
+            capacity=capacity,
+            available=available,
+        )
+
+
+def test_parallel_seed_commands_create_only_one_initial_booking_per_event(event_client, database):
+    from concurrent.futures import ThreadPoolExecutor
+    from threading import Barrier
+
+    client, _, customer = event_client
+    barrier = Barrier(2)
+    with api_instances(client) as clients:
+
+        def setup(instance):
+            barrier.wait(timeout=10)
+            return seed(instance)
+
+        with ThreadPoolExecutor(max_workers=2) as executor:
+            outcomes = list(executor.map(setup, clients))
+    assert outcomes[0] == outcomes[1]
+    with database.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM bookings")) == 7
+    for code, (capacity, available, _, _) in EXPECTED.items():
+        assert_inventory(
+            database,
+            catalogue(client, customer)[code]["id"],
+            capacity=capacity,
+            available=available,
+        )
+
+
+def test_seed_refuses_a_conflicting_fictional_identity(event_client, database):
+    from app.demo import DEMO_EMAIL
+
+    client, _, _ = event_client
+    with database.begin() as connection:
+        connection.execute(
+            text("UPDATE users SET email=:email WHERE role='customer'"), {"email": DEMO_EMAIL}
+        )
+    with pytest.raises(ValueError, match="identity is already in use"):
+        seed(client)
+    with database.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM events")) == 0
+
+
+def test_seed_refuses_a_conflicting_event_code_without_modifying_it(event_client, database):
+    client, admin, customer = event_client
+    original = create_event(client, admin, event_code="DEMO5B-STORIES")
+    with pytest.raises(ValueError, match="event code is already in use"):
+        seed(client)
+    assert client.get(f"/api/events/{original['id']}", headers=customer).json() == original
+    assert_inventory(database, original["id"], capacity=10, available=10)
+
+
+def test_general_admission_keeps_quantity_only_contract_and_seed_preserves_it(
+    event_client, database
+):
+    client, _, customer = event_client
+    seed(client)
+    item = catalogue(client, customer)["DEMO5B-FESTIVAL"]
+    booked = client.post(f"/api/events/{item['id']}/book", json={"tickets": 2}, headers=customer)
+    assert booked.status_code == 201
+    assert booked.json()["seats"] == []
+    assert booked.json()["total_price"] == "1500.00"
+    seed(client)
+    assert_inventory(database, item["id"], capacity=500, available=318)
+
+
+def test_unknown_seed_target_is_refused_before_connection_or_writes(
+    event_client, database, monkeypatch
+):
+    client, _, _ = event_client
+    engine = client.app.state.database.engine
+    monkeypatch.setattr(engine, "url", engine.url.set(host="unknown-db"))
+    with pytest.raises(ValueError, match="Unrecognized demonstration database"):
+        seed(client)
+    with database.connect() as connection:
+        assert connection.scalar(text("SELECT count(*) FROM events")) == 0
